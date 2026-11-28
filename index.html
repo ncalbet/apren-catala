@@ -1592,11 +1592,11 @@ function langDe(l) { return l === 'ca' ? '' : ` lang="${l}"`; }
 // ══ FASE 2: LA INTERFÍCIE EN L'IDIOMA TRIAT ══
 // Pla aprovat el 18/11/2026: la barra, l'Inici, l'exercici i l'A1, en castellà o en anglès
 // per a qui ho ha triat. Té un interruptor propi i apagat: la tria ja és encesa, i sense
-// interruptor cada tros sortiria traduït en pujar-lo. S'encén sola el dilluns 30/11/2026, dia
-// de Madrid (decisió de l'usuari, 20/11; es pot avançar). INTERFICIE_DES_DE: AAAAMMDD, o null
-// per deixar-la apagada sense data.
+// interruptor cada tros sortiria traduït en pujar-lo. S'encén el dissabte 28/11/2026, dia de
+// Madrid (decisió de l'usuari del 28/11: avançada del dilluns 30/11, la data del 20/11).
+// INTERFICIE_DES_DE: AAAAMMDD, o null per deixar-la apagada sense data.
 // INTERFICIE_ACTIU = true/false el força; null = segons la data. «let» per les proves.
-const INTERFICIE_DES_DE = 20261130;
+const INTERFICIE_DES_DE = 20261128;
 let INTERFICIE_ACTIU = null;
 function interficieActiva(ms = Date.now()) {
   if (!idiomesActius(ms)) return false;
