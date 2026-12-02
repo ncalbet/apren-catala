@@ -2422,7 +2422,8 @@ function iniciRatxaHTML() {
       </div>${render7DayHistory(idiomaInterficie(), true)}
     </div>`;
 }
-// Els nivells en una fila. El nom sencer («Practicar Nivell B1») va a l'aria-label.
+// Els nivells en una fila i, a la segona, l'IEC i el Repàs, a mitges (bústia #138: el repàs surt de
+// les accions). El nom sencer («Practicar Nivell B1») va a l'aria-label.
 function iniciNivellsHTML() {
   const boto = (id, text, nom) => `<button type="button" class="ct-btn secondary" onclick="showTab('${id}')" aria-label="${nom}">${text}</button>`;
   return `<div class="ct-card ct-inici-nivells"${langTxi()}>
@@ -2430,8 +2431,15 @@ function iniciNivellsHTML() {
       <div class="ct-inici-fila">${NIVELLS_CEFR.filter(l => DATA[l]).map(l => {
         const N = l.toUpperCase();
         return boto(l, N, txi('practicaNivell', `Practicar Nivell ${N}`, { nivell: N }));
-      }).join('')}${boto('iec', 'IEC', 'Novetats IEC')}</div>
+      }).join('')}</div>
+      <div class="ct-inici-fila">${boto('iec', 'IEC', 'Novetats IEC')}<button type="button" class="ct-btn secondary" onclick="reviewLevel='all';showTab('review')">${txi('despRepasNom', 'Repàs')}</button></div>
     </div>`;
+}
+// La sessió a mitges que és el repte d'avui encara pendent: l'Inici nou no en fa línia, perquè el botó
+// del repte ja la continua (startDailySession porta els que falten).
+function sessioEsDelRepte(saved) {
+  const dc = getDailyChallenge();
+  return !!saved && dc.completed.length < dc.ids.length && saved.ids.every(id => dc.ids.includes(id));
 }
 function iniciSessioHTML(saved) {
   return `<div class="ct-card ct-inici-mitges"${langTxi()}>
@@ -2471,7 +2479,10 @@ function renderMenu() {
   const saved = getSavedSession();
   const pseudo = escText(getPseudo());
   const nou = iniciNouActiu();
-  const resumeBanner = !saved ? '' : nou ? iniciSessioHTML(saved) : `
+  // A l'Inici nou, la línia de la sessió a mitges no surt si és el repte; si surt, fa de «continua» i
+  // el recorregut no hi és (bústia #138, decisió de l'usuari del 2/12).
+  const liniaSessio = nou && !!saved && !sessioEsDelRepte(saved);
+  const resumeBanner = !saved ? '' : nou ? (liniaSessio ? iniciSessioHTML(saved) : '') : `
     <div class="ct-card"${langTxi()} style="padding:16px 18px;margin-bottom:16px;border:1px solid var(--c1-line);background:var(--surface);">
       <div style="font-size:14px;font-weight:600;color:var(--heading);margin-bottom:4px;">⏸️ ${pseudo ? txi('sessioMitgesNom', `${pseudo}, tens una sessió a mitges`, { nom: pseudo }) : txi('sessioMitges', 'Tens una sessió a mitges')}</div>
       <div style="font-size:13px;color:var(--muted);margin-bottom:12px;">${txi('sessioMitgesCos', `Exercici ${saved.idx + 1} de ${saved.ids.length}. Vols continuar on ho vas deixar?`, { i: saved.idx + 1, n: saved.ids.length })}</div>
@@ -2562,8 +2573,7 @@ function renderMenu() {
     <div class="ct-card ct-inici-accions"${langTxi()}>
       <div class="ct-inici-hola">${salutacio}</div>
       ${iniciRepteHTML('8px')}
-      ${iniciRecorregutHTML('8px')}
-      ${iniciRepasHTML(repasSessio, repasToca, '0 0 8px')}
+      ${liniaSessio ? '' : iniciRecorregutHTML('8px')}
     </div>
     ${lligaTargetaHTML('10px')}
     ${iniciRatxaHTML()}
