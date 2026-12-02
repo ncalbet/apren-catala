@@ -907,11 +907,11 @@ let AVIS_RECORREGUTS_ACTIU = false;
 let AVIS_A1_ACTIU = false;
 // L'Inici simplificat (bústia #127; decidit sobre maqueta el 2/12/2026, ordre C): les accions,
 // la lliga, la ratxa compacta i els nivells en una fila; la sessió a mitges, en una línia a dalt,
-// i la resta d'avisos, a sota. S'encén sol el dilluns 7/12/2026, dia de Madrid; abans, l'Inici
-// d'abans, sense cap canvi. INICI_NOU_ACTIU el força (true/false); null = segons la data.
+// i la resta d'avisos, a sota. S'encén el dimecres 2/12/2026, dia de Madrid (l'usuari l'avança
+// del 7/12 el mateix 2/12); abans, l'Inici d'abans, sense cap canvi. INICI_NOU_ACTIU el força (true/false); null = segons la data.
 // «let» per les proves. (AQUÍ DALT pel mateix motiu que els de Ko-fi: renderMenu() el llegeix
 // en arrencar.)
-const INICI_NOU_DES_DE = 20261207;
+const INICI_NOU_DES_DE = 20261202;
 let INICI_NOU_ACTIU = null;
 function iniciNouActiu(ms = Date.now()) {
   return INICI_NOU_ACTIU ?? diaMadrid(ms) >= INICI_NOU_DES_DE;
