@@ -487,6 +487,30 @@
     .ct-modal p { font-size:15px;color:var(--text);margin:0 0 20px;line-height:1.5; }
     .ct-modal-btns { display:flex;gap:8px; }
     .ct-modal-btns button { flex:1; }
+    /* L'INICI SIMPLIFICAT (vegeu iniciNouActiu): les accions, la ratxa compacta, els nivells en
+       una fila i els avisos en una línia. Amb dues classes perquè guanyin a .ct-card i a .ct-btn
+       també dins de les media queries. */
+    .ct-card.ct-inici-accions { text-align:center;padding:16px 16px 8px;margin-bottom:10px; }
+    .ct-inici-hola { font-family:'Fraunces',serif;font-size:22px;color:var(--heading);margin-bottom:12px; }
+    .ct-card.ct-inici-mitges { display:flex;align-items:center;gap:10px;padding:6px 12px;margin-bottom:10px;font-size:12px; }
+    .ct-inici-mitges span { flex:1;min-width:0;font-weight:600;color:var(--heading); }
+    .ct-inici-mitges .ct-btn { font-size:12px;padding:6px 10px;flex-shrink:0; }
+    .ct-inici-descarta { background:none;border:none;color:var(--muted);cursor:pointer;font:inherit;text-decoration:underline;padding:8px 0;flex-shrink:0; }
+    .ct-card.ct-inici-ratxa { padding:10px 14px 8px;margin-bottom:10px; }
+    .ct-inici-ratxa-cap { display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--heading); }
+    .ct-inici-ratxa-cap span { color:var(--muted); }
+    .ct-card.ct-inici-nivells { padding:10px 14px 12px;margin-bottom:10px; }
+    .ct-inici-titol { font-size:12px;font-weight:600;color:var(--heading);margin-bottom:6px; }
+    /* Amb la lletra gran del sistema, els botons baixen de línia en lloc de sortir-se'n. */
+    .ct-inici-fila { display:flex;flex-wrap:wrap;gap:6px; }
+    .ct-inici-fila .ct-btn { flex:1 1 38px;padding:8px 2px;font-size:13px;font-weight:600; }
+    .ct-card.ct-inici-avis { display:flex;align-items:center;gap:8px;padding:7px 12px;margin-bottom:10px; }
+    .ct-inici-avis a { flex:1;min-width:0;font-size:12px;font-weight:600;text-decoration:none;padding:4px 0; }
+    .ct-inici-avis button { background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;line-height:1;padding:4px 6px;flex-shrink:0; }
+    .ct-card.ct-inici-avis.ambre { background:var(--accent-amber-bg);border-left:3px solid #f59e0b; }
+    .ct-inici-avis.ambre a { color:var(--accent-amber-text); }
+    .ct-card.ct-inici-avis.blau { background:var(--accent-blue-bg);border-left:3px solid var(--accent-blue-text); }
+    .ct-inici-avis.blau a { color:var(--accent-blue-text); }
   </style>
 </head>
 <body>
