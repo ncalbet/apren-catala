@@ -905,6 +905,17 @@ let AVIS_RECORREGUTS_ACTIU = false;
 // començaven per l'A2. «let» perquè les proves el puguin encendre.
 // (AQUÍ DALT pel mateix motiu que els de Ko-fi: renderMenu() el llegeix en arrencar.)
 let AVIS_A1_ACTIU = false;
+// L'Inici simplificat (bústia #127; decidit sobre maqueta el 2/12/2026, ordre C): les accions,
+// la lliga, la ratxa compacta i els nivells en una fila; la sessió a mitges, en una línia a dalt,
+// i la resta d'avisos, a sota. S'encén sol el dilluns 7/12/2026, dia de Madrid; abans, l'Inici
+// d'abans, sense cap canvi. INICI_NOU_ACTIU el força (true/false); null = segons la data.
+// «let» per les proves. (AQUÍ DALT pel mateix motiu que els de Ko-fi: renderMenu() el llegeix
+// en arrencar.)
+const INICI_NOU_DES_DE = 20261207;
+let INICI_NOU_ACTIU = null;
+function iniciNouActiu(ms = Date.now()) {
+  return INICI_NOU_ACTIU ?? diaMadrid(ms) >= INICI_NOU_DES_DE;
+}
 // L'enllaç «Creus que la teva resposta era bona? Avisa'ns» de després d'un error
 // (mostraCorreccioDubtosa). S'encén sol el dilluns 5/10/2026, dia de Madrid: decisió
 // de l'usuari el 2/10, que l'avança del 14/10. Abans d'aquell dia no surt.
@@ -1106,6 +1117,11 @@ const TRADUCCIONS = {
     gels1: '1 protector de racha · te salvan la racha si te saltas un día',
     gelsN: '{n} protectores de racha · te salvan la racha si te saltas un día',
     practicaNivell: 'Practicar nivel {nivell}',
+    // L'Inici simplificat (#127)
+    sessioMitgesCurt: 'Sesión a medias ({i}/{n})',
+    ratxaCurta1: 'Tu racha: 1 día', ratxaCurtaN: 'Tu racha: {n} días',
+    gelCurt1: '1 protector', gelCurtN: '{n} protectores',
+    kofiLinia: '¿Te ha sido útil? Haz una aportación',
     repasToca1: 'Hoy te toca repasar 1 ejercicio', repasTocaN: 'Hoy te toca repasar {n} ejercicios',
     repasNoToca: 'Hoy no te toca ningún repaso · Adelanta algunos',
     // La pantalla de Repàs (22/11, fora d'abast 1). Els noms del domini, els de l'ajuda.
@@ -1429,6 +1445,11 @@ const TRADUCCIONS = {
     gels1: '1 streak freeze · they save your streak if you miss a day',
     gelsN: '{n} streak freezes · they save your streak if you miss a day',
     practicaNivell: 'Practise level {nivell}',
+    // L'Inici simplificat (#127)
+    sessioMitgesCurt: 'Unfinished session ({i}/{n})',
+    ratxaCurta1: 'Your streak: 1 day', ratxaCurtaN: 'Your streak: {n} days',
+    gelCurt1: '1 freeze', gelCurtN: '{n} freezes',
+    kofiLinia: 'Found it useful? Support the app',
     repasToca1: 'Today you have 1 exercise to review', repasTocaN: 'Today you have {n} exercises to review',
     repasNoToca: 'Nothing to review today · Get ahead on some',
     // La pantalla de Repàs (22/11, fora d'abast 1). Els noms del domini, els de l'ajuda.
@@ -2355,6 +2376,76 @@ function toggleLevelsMenu() {
 }
 
 // ══ MENU PRINCIPAL ══
+// El repte d'avui, el recorregut i el botó de repàs, per a l'Inici d'abans i el nou. `sota` i
+// `marge`: l'espai que deixen a sota (el nou va més atapeït).
+function iniciRepteHTML(sota) {
+  const dc = getDailyChallenge();
+  const dcDone = dc.completed.length === dc.ids.length;
+  // repassos i nous només hi són amb recorregut
+  const falten = dc.ids.length - dc.completed.length, nRep = (dc.repassos || []).length, nNous = (dc.nous || []).length;
+  const cat = nNous ? escText(findExerciseById(dc.nous[0]).category) : '';
+  return dcDone
+    ? `<div style="background:var(--accent-green-bg);border:1px solid #059669;border-radius:10px;padding:10px 14px;margin-bottom:${sota};display:flex;align-items:center;gap:8px;font-size:13px;color:var(--accent-green-text);font-weight:600;">✅ ${txi('repteCompletat', 'Repte diari completat! +50 XP')}</div>`
+    : `<button class="ct-btn primary" style="width:100%;margin:0 0 ${sota};line-height:1.35;" onclick="startDailySession()">🎯 ${dc.completed.length ? (falten === 1 ? txi('continuaRepte1', `Continua el repte (${faltenDelRepte(dc)})`) : txi('continuaRepteN', `Continua el repte (${faltenDelRepte(dc)})`, { n: falten })) : txi('repteDiari', `Repte diari (0/${dc.ids.length} fets)`, { n: dc.ids.length })}${dc.recorregut ? `<span style="display:block;font-size:12px;font-weight:400;opacity:0.85;margin-top:2px;">${[
+        nRep ? (nRep === 1 ? txi('repteRepas1', '1 repàs') : txi('repteRepassos', `${nRep} repassos`, { n: nRep })) : '',
+        nNous ? txi('repteNous', `${nNous} de «${cat}»`, { n: nNous, cat }) : '',
+      ].filter(Boolean).join(' · ')}</span>` : ''}</button>`;
+}
+// El recorregut que segueixes, amb on ets. Si no en segueixes cap (per lliure) o ja l'has fet
+// sencer, un enllaç discret per veure'ls tots. Qui encara no n'ha triat cap (undefined) ja té
+// l'avís de novetat.
+function iniciRecorregutHTML(sota) {
+  const r = recorregutActiu();
+  const seg = r && seguentDelRecorregut(r.id);
+  if (seg) return `<button class="ct-btn secondary" style="width:100%;margin:0 0 ${sota};border-width:2px;line-height:1.35;" onclick="continuaRecorregut('${r.id}')">
+            <span style="display:block;font-weight:600;">▶ ${txi('continuaRecorregut', `Continua el recorregut ${r.nivell}`, { nivell: r.nivell })}</span>
+            <span style="display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:2px;">${seg.cat}</span>
+          </button>`;
+  return progress.recorregut !== undefined
+    ? `<button type="button" onclick="obreTriaRecorregut()" style="display:block;margin:2px auto ${sota};background:none;border:none;color:var(--muted);font-size:13px;text-decoration:underline;cursor:pointer;padding:4px 8px;">🧭 ${txi('miraRecorreguts', 'Mira els recorreguts')}</button>`
+    : '';
+}
+function iniciRepasHTML(items, toca, marge) {
+  return items.length > 0 ? `<button class="ct-btn secondary" style="width:100%;margin:${marge};background:var(--accent-green-bg);border-color:#059669;color:#059669;" onclick="reviewLevel='all';showTab('review')"><svg class="ct-hico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg> ${toca ? (items.length === 1 ? txi('repasToca1', 'Avui et toca repassar 1 exercici') : txi('repasTocaN', `Avui et toca repassar ${exercicis(items.length)}`, { n: items.length })) : txi('repasNoToca', 'Avui no et toca cap repàs · Avança\'n alguns')}</button>` : '';
+}
+// ── Només de l'Inici nou (iniciNouActiu) ──
+// La ratxa compacta: el recompte i els gels en una línia, i els set dies. També la veu qui és
+// nou (decisió de l'usuari, 2/12).
+function iniciRatxaHTML() {
+  const n = progress.streak, g = progress.freezes;
+  return `<div class="ct-card ct-inici-ratxa"${langTxi()}>
+      <div class="ct-inici-ratxa-cap">
+        <strong style="font-weight:600;">🔥 ${n === 1 ? txi('ratxaCurta1', 'La teva ratxa: 1 dia') : txi('ratxaCurtaN', `La teva ratxa: ${n} dies`, { n })}</strong>
+        <span>🛡️ ${g === 1 ? txi('gelCurt1', '1 gel') : txi('gelCurtN', `${g} gels`, { n: g })}</span>
+      </div>${render7DayHistory(idiomaInterficie(), true)}
+    </div>`;
+}
+// Els nivells en una fila. El nom sencer («Practicar Nivell B1») va a l'aria-label.
+function iniciNivellsHTML() {
+  const boto = (id, text, nom) => `<button type="button" class="ct-btn secondary" onclick="showTab('${id}')" aria-label="${nom}">${text}</button>`;
+  return `<div class="ct-card ct-inici-nivells"${langTxi()}>
+      <div class="ct-inici-titol">${txi('barraNivellsNom', 'Nivells')}</div>
+      <div class="ct-inici-fila">${NIVELLS_CEFR.filter(l => DATA[l]).map(l => {
+        const N = l.toUpperCase();
+        return boto(l, N, txi('practicaNivell', `Practicar Nivell ${N}`, { nivell: N }));
+      }).join('')}${boto('iec', 'IEC', 'Novetats IEC')}</div>
+    </div>`;
+}
+function iniciSessioHTML(saved) {
+  return `<div class="ct-card ct-inici-mitges"${langTxi()}>
+      <span>⏸️ ${txi('sessioMitgesCurt', `Sessió a mitges (${saved.idx + 1}/${saved.ids.length})`, { i: saved.idx + 1, n: saved.ids.length })}</span>
+      <button type="button" class="ct-btn primary" onclick="resumeSavedSession()">${txi('continuar', 'Continuar')}</button>
+      <button type="button" class="ct-inici-descarta" onclick="clearActiveSession();renderMenu()">${txi('descartar', 'Descartar')}</button>
+    </div>`;
+}
+// Un avís en una línia: l'enllaç i ✕.
+function iniciAvisHTML(color, atributs, enllac, tanca) {
+  return `<div class="ct-card ct-inici-avis ${color}"${atributs}>
+      ${enllac}
+      <button type="button" onclick="${tanca}" aria-label="${txi('tancar', 'Tancar')}">✕</button>
+    </div>`;
+}
+
 function renderMenu() {
   const lv = getLevel(progress.xp);
   // Numerador i denominador han de recórrer EL MATEIX corpus (els nivells, sense el
@@ -2377,7 +2468,8 @@ function renderMenu() {
   const repasToca = getReviewPool('all').length > 0;
   const saved = getSavedSession();
   const pseudo = escText(getPseudo());
-  const resumeBanner = saved ? `
+  const nou = iniciNouActiu();
+  const resumeBanner = !saved ? '' : nou ? iniciSessioHTML(saved) : `
     <div class="ct-card"${langTxi()} style="padding:16px 18px;margin-bottom:16px;border:1px solid var(--c1-line);background:var(--surface);">
       <div style="font-size:14px;font-weight:600;color:var(--heading);margin-bottom:4px;">⏸️ ${pseudo ? txi('sessioMitgesNom', `${pseudo}, tens una sessió a mitges`, { nom: pseudo }) : txi('sessioMitges', 'Tens una sessió a mitges')}</div>
       <div style="font-size:13px;color:var(--muted);margin-bottom:12px;">${txi('sessioMitgesCos', `Exercici ${saved.idx + 1} de ${saved.ids.length}. Vols continuar on ho vas deixar?`, { i: saved.idx + 1, n: saved.ids.length })}</div>
@@ -2385,7 +2477,7 @@ function renderMenu() {
         <button class="ct-btn primary" style="flex:1;min-width:140px;" onclick="resumeSavedSession()">▶ ${txi('continuar', 'Continuar')}</button>
         <button class="ct-btn secondary" style="flex:1;min-width:140px;" onclick="clearActiveSession();renderMenu()">${txi('descartar', 'Descartar')}</button>
       </div>
-    </div>` : '';
+    </div>`;
   // Avís de novetat dels recorreguts per a qui no n'ha triat mai (usuaris d'abans
   // dels recorreguts), si AVIS_RECORREGUTS_ACTIU. Surt fins que en tria un o el tanca
   // (tancar-lo = «Vaig per lliure»), i mentre hi és, cap altre avís no s'hi apila
@@ -2436,17 +2528,21 @@ function renderMenu() {
   const diesPracticats = (progress.practiceHistory || []).length;
   // La valoració a Google Play: veure valoracioToca(). Sense cap frase que pregunti si
   // agrada l'app (guia de Google) ni res a canvi (política de Play).
-  const valoracioBanner = valoracioToca() ? `
+  const valoracioBanner = !valoracioToca() ? '' : nou ? iniciAvisHTML('blau', ` id="avis-valoracio"${langTxi()}`,
+    `<a href="https://play.google.com/store/apps/details?id=cat.aprencatala.app" target="_blank" rel="noopener" onclick="valoracioFeta()">⭐ ${txi('valoraTitol', 'Valora AprènCatalà a Google&nbsp;Play')} →</a>`,
+    'valoracioTanca()') : `
     <div class="ct-card" id="avis-valoracio"${langTxi()} style="padding:14px 16px;margin-bottom:16px;border-left:3px solid var(--accent-blue-text);background:var(--accent-blue-bg);display:flex;align-items:flex-start;gap:12px;">
       <div style="flex:1;min-width:0;">
         <div style="font-size:14px;font-weight:600;color:var(--accent-blue-text);">⭐ ${txi('valoraTitol', 'Valora AprènCatalà a Google&nbsp;Play')}</div>
         <a href="https://play.google.com/store/apps/details?id=cat.aprencatala.app" target="_blank" rel="noopener" onclick="valoracioFeta()" class="ct-btn primary" style="font-size:13px;padding:8px 14px;margin-top:10px;text-decoration:none;white-space:nowrap;">${txi('valoraBoto', 'Valora-la')}</a>
       </div>
       <button onclick="valoracioTanca()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:20px;padding:0 4px;line-height:1;flex-shrink:0;" aria-label="${txi('tancar', 'Tancar')}">✕</button>
-    </div>` : '';
+    </div>`;
   // El botó va a sota del text: al costat, en un mòbil, el text quedava en una
   // columna d'una paraula per línia (bústia, 08/10).
-  const kofiBanner = shouldShowKofiBanner() ? `
+  const kofiBanner = !shouldShowKofiBanner() ? '' : nou ? iniciAvisHTML('ambre', langTxi(),
+    `<a href="https://ko-fi.com/aprencatala" target="_blank" rel="noopener">☕ ${txi('kofiLinia', "T'ha estat útil? Fes una aportació")} →</a>`,
+    'dismissKofiBanner()') : `
     <div class="ct-card"${langTxi()} style="padding:14px 16px;margin-bottom:16px;border-left:3px solid #f59e0b;background:var(--accent-amber-bg);display:flex;align-items:flex-start;gap:12px;">
       <span style="font-size:24px;flex-shrink:0;display:flex;color:var(--accent-amber-text);"><svg class="ct-hico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg></span>
       <div style="flex:1;min-width:0;">
@@ -2455,9 +2551,28 @@ function renderMenu() {
         <a href="https://ko-fi.com/aprencatala" target="_blank" rel="noopener" class="ct-btn primary" style="font-size:13px;padding:8px 14px;margin-top:10px;text-decoration:none;white-space:nowrap;">${txi('kofiBoto', 'Fes una aportació')}</a>
       </div>
       <button onclick="dismissKofiBanner()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:20px;padding:0 4px;line-height:1;flex-shrink:0;" aria-label="${txi('tancar', 'Tancar')}">✕</button>
-    </div>` : '';
+    </div>`;
   window.scrollTo(0, 0);
-  document.getElementById('ct-body').innerHTML = `
+  const salutacio = pseudo ? txi('holaNom', `Hola, ${pseudo}!`, { nom: pseudo }) : txi('hola', 'Hola!');
+  // L'Inici nou (#127): les accions, la lliga, la ratxa, els nivells i, a sota, els avisos.
+  document.getElementById('ct-body').innerHTML = nou ? `
+    ${resumeBanner}
+    <div class="ct-card ct-inici-accions"${langTxi()}>
+      <div class="ct-inici-hola">${salutacio}</div>
+      ${iniciRepteHTML('8px')}
+      ${iniciRecorregutHTML('8px')}
+      ${iniciRepasHTML(repasSessio, repasToca, '0 0 8px')}
+    </div>
+    ${lligaTargetaHTML('10px')}
+    ${iniciRatxaHTML()}
+    ${iniciNivellsHTML()}
+    ${correctorTargetaHTML()}
+    ${lligaPistaHTML()}
+    ${avisRecorreguts}
+    ${avisA1}
+    ${novetatsBanner}
+    ${valoracioBanner}
+    ${kofiBanner}` : `
     ${resumeBanner}
     ${lligaPistaHTML()}
     ${avisRecorreguts}
@@ -2470,38 +2585,13 @@ function renderMenu() {
     <!-- Fase 2 (18/11): la targeta, en l'idioma triat amb txi(). En català: els rangs, els
          temes i «Novetats IEC» (decisió de l'usuari, 18/11). -->
     <div class="ct-card"${langTxi()} style="text-align:center;padding:32px 24px;">
-      <div style="font-family:'Fraunces',serif;font-size:30px;color:var(--heading);margin-bottom:8px;">${pseudo ? txi('holaNom', `Hola, ${pseudo}!`, { nom: pseudo }) : txi('hola', 'Hola!')}</div>
+      <div style="font-family:'Fraunces',serif;font-size:30px;color:var(--heading);margin-bottom:8px;">${salutacio}</div>
       <p style="color:var(--muted);font-size:14px;margin-bottom:24px;line-height:1.6;">
         ${txi('iniciDescripcio', `Exercicis de nivell ${nivellsCEFRText()} de català amb repetició espaiada.<br>Cada tema inclou teoria + exercicis pràctics.`, { nivells: nivellsCEFRText(idiomaInterficie()) })}
       </p>
       <!-- Primer, el que toca fer avui (fase 3 del pla): el repte i el recorregut. -->
-      ${(()=>{
-        const dc = getDailyChallenge();
-        const dcDone = dc.completed.length === dc.ids.length;
-        // repassos i nous només hi són amb recorregut
-        const falten = dc.ids.length - dc.completed.length, nRep = (dc.repassos || []).length, nNous = (dc.nous || []).length;
-        const cat = nNous ? escText(findExerciseById(dc.nous[0]).category) : '';
-        return dcDone
-          ? `<div style="background:var(--accent-green-bg);border:1px solid #059669;border-radius:10px;padding:10px 14px;margin-bottom:10px;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--accent-green-text);font-weight:600;">✅ ${txi('repteCompletat', 'Repte diari completat! +50 XP')}</div>`
-          : `<button class="ct-btn primary" style="width:100%;margin:0 0 10px;line-height:1.35;" onclick="startDailySession()">🎯 ${dc.completed.length ? (falten === 1 ? txi('continuaRepte1', `Continua el repte (${faltenDelRepte(dc)})`) : txi('continuaRepteN', `Continua el repte (${faltenDelRepte(dc)})`, { n: falten })) : txi('repteDiari', `Repte diari (0/${dc.ids.length} fets)`, { n: dc.ids.length })}${dc.recorregut ? `<span style="display:block;font-size:12px;font-weight:400;opacity:0.85;margin-top:2px;">${[
-              nRep ? (nRep === 1 ? txi('repteRepas1', '1 repàs') : txi('repteRepassos', `${nRep} repassos`, { n: nRep })) : '',
-              nNous ? txi('repteNous', `${nNous} de «${cat}»`, { n: nNous, cat }) : '',
-            ].filter(Boolean).join(' · ')}</span>` : ''}</button>`;
-      })()}
-      ${(()=>{
-        // El recorregut que segueixes, amb on ets. Si no en segueixes cap (per lliure)
-        // o ja l'has fet sencer, un enllaç discret per veure'ls tots. Qui encara no
-        // n'ha triat cap (undefined) ja té l'avís de novetat a dalt.
-        const r = recorregutActiu();
-        const seg = r && seguentDelRecorregut(r.id);
-        if (seg) return `<button class="ct-btn secondary" style="width:100%;margin:0 0 10px;border-width:2px;line-height:1.35;" onclick="continuaRecorregut('${r.id}')">
-            <span style="display:block;font-weight:600;">▶ ${txi('continuaRecorregut', `Continua el recorregut ${r.nivell}`, { nivell: r.nivell })}</span>
-            <span style="display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:2px;">${seg.cat}</span>
-          </button>`;
-        return progress.recorregut !== undefined
-          ? `<button type="button" onclick="obreTriaRecorregut()" style="display:block;margin:2px auto 10px;background:none;border:none;color:var(--muted);font-size:13px;text-decoration:underline;cursor:pointer;padding:4px 8px;">🧭 ${txi('miraRecorreguts', 'Mira els recorreguts')}</button>`
-          : '';
-      })()}
+      ${iniciRepteHTML('10px')}
+      ${iniciRecorregutHTML('10px')}
       <div style="height:14px;"></div>
       <div style="display:flex;gap:12px;justify-content:center;margin-bottom:24px;flex-wrap:wrap;">
         <div style="background:var(--accent-blue-bg);border-radius:12px;padding:16px 22px;min-width:100px;">
@@ -2528,7 +2618,7 @@ function renderMenu() {
       <button class="ct-btn secondary" style="width:100%;margin:0 0 10px;" onclick="showTab('b2')">${txi('practicaNivell', 'Practicar Nivell B2', { nivell: 'B2' })}</button>
       <button class="ct-btn secondary" style="width:100%;margin:0 0 10px;" onclick="showTab('c1')">${txi('practicaNivell', 'Practicar Nivell C1', { nivell: 'C1' })}</button>
       <button class="ct-btn secondary" style="width:100%;margin:0 0 10px;" onclick="showTab('iec')"><svg class="ct-hico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> Novetats IEC</button>
-      ${repasSessio.length > 0 ? `<button class="ct-btn secondary" style="width:100%;margin:0;background:var(--accent-green-bg);border-color:#059669;color:#059669;" onclick="reviewLevel='all';showTab('review')"><svg class="ct-hico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg> ${repasToca ? (repasSessio.length === 1 ? txi('repasToca1', 'Avui et toca repassar 1 exercici') : txi('repasTocaN', `Avui et toca repassar ${exercicis(repasSessio.length)}`, { n: repasSessio.length })) : txi('repasNoToca', 'Avui no et toca cap repàs · Avança\'n alguns')}</button>` : ''}
+      ${iniciRepasHTML(repasSessio, repasToca, '0')}
     </div>`;
   lligaRefrescaTargeta();
   correctorRefrescaTargeta();
@@ -4880,7 +4970,7 @@ function getMidnightCountdown() {
 }
 
 // idioma: el dels noms dels dies (la fase 2, a l'Inici); a Progrés, sempre el català.
-function render7DayHistory(idioma = 'ca') {
+function render7DayHistory(idioma = 'ca', compacta = false) {
   const history = new Set(progress.practiceHistory || []);
   const frozen = new Set(progress.frozenDays || []);
   // Finestra mòbil dels últims 7 dies, en ordre cronològic (avui a la dreta)
@@ -4890,8 +4980,11 @@ function render7DayHistory(idioma = 'ca') {
     d.setDate(d.getDate() - i);
     days.push(d);
   }
+  // compacta: la de l'Inici nou, més baixa. Progrés (i l'Inici d'abans), la de sempre.
+  const m = compacta ? { aire: 6, fora: '7px 0 0', alt: 20, radi: 6, lletra: 12, sota: 2 }
+    : { aire: 8, fora: '16px 0', alt: 36, radi: 8, lletra: 18, sota: 4 };
   return `
-    <div style="display:flex;gap:8px;justify-content:center;margin:16px 0;">
+    <div style="display:flex;gap:${m.aire}px;justify-content:center;margin:${m.fora};">
       ${days.map(d => {
         const ds = d.toDateString();
         const done = history.has(ds);
@@ -4899,12 +4992,12 @@ function render7DayHistory(idioma = 'ca') {
         const label = d.toLocaleDateString(idioma, { weekday: 'short' });
         const isToday = ds === new Date().toDateString();
         return `<div style="text-align:center;flex:1;">
-          <div style="height:36px;border-radius:8px;background:${done ? '#059669' : 'var(--track)'};
-            display:flex;align-items:center;justify-content:center;font-size:18px;
+          <div style="height:${m.alt}px;border-radius:${m.radi}px;background:${done ? '#059669' : 'var(--track)'};
+            display:flex;align-items:center;justify-content:center;font-size:${m.lletra}px;
             border:${isToday ? '2px solid var(--c1-line)' : '2px solid transparent'};">
             ${done ? '✓' : iced ? '🛡️' : (isToday ? '·' : '')}
           </div>
-          <div style="font-size:9px;color:var(--muted);margin-top:4px;text-transform:capitalize;">${label}</div>
+          <div style="font-size:9px;color:var(--muted);margin-top:${m.sota}px;text-transform:capitalize;">${label}</div>
         </div>`;
       }).join('')}
     </div>`;
@@ -5759,10 +5852,10 @@ function lligaObreDesDeTargeta() {
   if (lligaConvida()) lligaParticipa();
   else showTab('lliga');
 }
-function lligaTargetaHTML() {
+function lligaTargetaHTML(sota = '16px') {
   if (!lligaVisible()) return '';
   return `<button id="lliga-targeta" class="ct-card" onclick="lligaObreDesDeTargeta()"
-    style="width:100%;display:flex;align-items:center;gap:14px;padding:14px 18px;margin-bottom:16px;cursor:pointer;text-align:left;font:inherit;color:inherit;">${lligaTargetaInner()}</button>`;
+    style="width:100%;display:flex;align-items:center;gap:14px;padding:14px 18px;margin-bottom:${sota};cursor:pointer;text-align:left;font:inherit;color:inherit;">${lligaTargetaInner()}</button>`;
 }
 // Actualitza només la targeta (no tota la portada) quan arriben les dades.
 async function lligaRefrescaTargeta() {
