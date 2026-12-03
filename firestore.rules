@@ -275,6 +275,121 @@ service cloud.firestore {
       }
     }
 
+    // ═══════════════════ JOC DIARI (des del 3/12/2026; encara no és encès) ═══════════════════
+    //
+    // Un repte al dia: 16 paraules en 4 grups. Decisions: Catala/Documentacio/Producte/joc-diari.md.
+    // Els noms de les col·leccions són neutres («joc…») a posta: el nom del joc pot canviar.
+    //
+    // ⚠️ El nombre JOC_TEMPS_MIN (segons) ha de ser el mateix que JOC_TEMPS_MIN de joc.js.
+    // tests_joc.cjs en prova la paritat.
+
+    // Els reptes els escriu l'administració (clau d'admin, salta les regles), mai el repo
+    // públic: si fossin en un fitxer de l'app, tothom podria llegir les solucions de tots els
+    // dies. Cada repte només es pot llegir mentre és el del dia: obre i tanca són la mitjanit de
+    // Madrid, en UTC, i les posa l'script que el desa. Sense sessió també: es pot jugar sense
+    // compte. Només «get»: no es poden llistar.
+    //   jocReptes/{AAAAMMDD} = { num, dia, setmana, obre, tanca, grups: [4 × {nom, paraules, explicacio, teoria}] }
+    match /jocReptes/{dia} {
+      allow get: if request.time >= resource.data.obre && request.time < resource.data.tanca;
+    }
+
+    // Es pot desar el resultat d'un dia mentre el repte és obert i fins a una hora després de
+    // tancar-se: qui acaba a les 23:58 i es fa el compte llavors no el perd (decisió del 3/12).
+    // El repte ha de ser de la setmana on es desa.
+    function jocDiaObert(setmana, dia) {
+      let r = get(/databases/$(database)/documents/jocReptes/$(dia)).data;
+      return r.setmana == setmana
+        && request.time >= r.obre
+        && request.time < r.tanca + duration.value(1, 'h');
+    }
+
+    // El resultat d'un dia: e = errors (0 a 4; el quart acaba la partida sense resoldre-la),
+    // t = segons, d'un mínim que no es pot fer jugant de debò fins al temps que fa que el repte
+    // és obert.
+    function jocResultatValid(x, dia) {
+      return x is map && x.keys().hasOnly(['e', 't'])
+        && enterEntre(x.e, 0, 4)
+        && x.t is int && x.t >= 20
+        && x.t <= (request.time - get(/databases/$(database)/documents/jocReptes/$(dia)).data.obre).seconds();
+    }
+
+    // El document privat de qui juga: els seus resultats amb el registre d'intents de cada
+    // dia (g: un text per intent, «índexs de les 4 paraules@mil·lisegons»). Només el
+    // propietari; l'script setmanal de trampes el llegeix amb la clau d'admin. És d'aquí d'on
+    // surten les estadístiques personals, també per a qui no surt al rànquing.
+    //   jocPrivat/{uid} = { ultim: 'AAAAMMDD', dies: { AAAAMMDD: {e, t, g: [...]} } }
+    function jocIntentValid(g, i) {
+      return g.size() <= i || (g[i] is string && g[i].matches('^[0-9]{1,2}(,[0-9]{1,2}){3}@[0-9]{1,8}$'));
+    }
+    function jocDiaPrivatValid(x) {
+      return x is map && x.keys().hasOnly(['e', 't', 'g'])
+        && enterEntre(x.e, 0, 4) && x.t is int && x.t >= 0
+        && x.g is list && x.g.size() >= 1 && x.g.size() <= 8
+        && jocIntentValid(x.g, 0) && jocIntentValid(x.g, 1) && jocIntentValid(x.g, 2)
+        && jocIntentValid(x.g, 3) && jocIntentValid(x.g, 4) && jocIntentValid(x.g, 5)
+        && jocIntentValid(x.g, 6) && jocIntentValid(x.g, 7);
+    }
+    // Només s'hi afegeix un dia cada cop (ultim), i un dia desat no es toca.
+    function jocPrivatValid(nou, vell) {
+      return nou.keys().hasOnly(['ultim', 'dies'])
+        && nou.ultim is string && nou.ultim.matches('^[0-9]{8}$')
+        && nou.dies is map
+        && nou.dies.diff(vell).affectedKeys().hasOnly([nou.ultim])
+        && !(nou.ultim in vell)
+        && jocDiaPrivatValid(nou.dies[nou.ultim]);
+    }
+    match /jocPrivat/{userId} {
+      allow read, delete: if signat() && request.auth.uid == userId;
+      allow create: if signat() && request.auth.uid == userId
+        && jocPrivatValid(request.resource.data, {});
+      allow update: if signat() && request.auth.uid == userId
+        && jocPrivatValid(request.resource.data, resource.data.dies);
+    }
+
+    // Rànquing: un document per participant i setmana (de dilluns a diumenge, com la lliga),
+    // amb el pseudònim i els resultats dels dies que ha jugat. El rànquing del dia i el de la
+    // setmana surten de la mateixa lectura. Ningú no hi surt amb l'uid: el lid és el de la
+    // lliga, que també té qui no hi participa (lliga.dins = false). Per sortir-hi cal el
+    // pseudònim reservat (perfilCoherent).
+    //
+    // UNA partida per compte i dia: un dia s'afegeix una sola vegada i no es toca més, i
+    // només si al document privat ja hi ha el registre d'aquell dia (getAfter: van en un
+    // lot). Qui esborra el document i el torna a crear el mateix dia pot canviar el resultat
+    // d'aquell dia: atura la trampa matussera, no la feta amb cura (decisió del 3/12); l'script
+    // setmanal ho veu perquè el registre privat no hi quadra.
+    //   jocSetmanes/{AAAA-MM-DD}/participants/{lid} = { pseudonim, clau, ultim, dies: { AAAAMMDD: {e, t} } }
+    function jocDiaNou(setmana, nou, vell) {
+      return nou.ultim is string && nou.ultim.matches('^[0-9]{8}$')
+        && nou.dies is map
+        && nou.dies.diff(vell).affectedKeys().hasOnly([nou.ultim])
+        && !(nou.ultim in vell)
+        && jocDiaObert(setmana, nou.ultim)
+        && jocResultatValid(nou.dies[nou.ultim], nou.ultim)
+        && nou.ultim in getAfter(/databases/$(database)/documents/jocPrivat/$(request.auth.uid)).data.dies;
+    }
+    match /jocSetmanes/{setmana} {
+      match /participants/{lid} {
+        allow read: if signat();
+        allow create: if propietariLid(lid)
+          && request.resource.data.keys().hasOnly(['pseudonim', 'clau', 'ultim', 'dies'])
+          && perfilCoherent(request.resource.data)
+          && jocDiaNou(setmana, request.resource.data, {});
+        allow update: if propietariLid(lid)
+          && request.resource.data.keys().hasOnly(['pseudonim', 'clau', 'ultim', 'dies'])
+          && perfilCoherent(request.resource.data)
+          && (
+            // Canvi de pseudònim: els resultats no es toquen.
+            (request.resource.data.dies == resource.data.dies
+              && request.resource.data.ultim == resource.data.ultim)
+            ||
+            // Un dia nou.
+            jocDiaNou(setmana, request.resource.data, resource.data.dies)
+          );
+        // Sortir del rànquing o esborrar el compte.
+        allow delete: if propietariLid(lid);
+      }
+    }
+
     // ═══════════════════ ENQUESTA DEL CORRECTOR (30/10/2026) ═══════════════════
     //
     // Un document per persona, només seu: quina enquesta, quan, i les respostes tal com
