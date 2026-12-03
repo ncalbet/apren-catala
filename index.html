@@ -597,6 +597,7 @@
 
 <script src="teoria_traduida.js"></script>
 <script src="exercicis_traduits.js"></script>
+<script src="joc.js"></script>
 <script src="data.js"></script>
 <script>
 // El formatador de dates de Madrid (partsMadrid, diaMadrid, més avall). Es crea una sola
@@ -2393,7 +2394,7 @@ function showTab(tab) {
     document.getElementById('drop-' + tab).classList.add('active');
   } else if (tab === 'review') {
     document.getElementById('nav-levels').classList.add('active');
-  } else if (tab === 'lliga' || tab === 'corrector') {
+  } else if (tab === 'lliga' || tab === 'corrector' || tab === 'joc') {
     document.getElementById('nav-menu').classList.add('active');
   } else if (tab === 'help') {
     // L'Ajuda ja no té pestanya pròpia (Material: màxim 5 destinacions): viu dins del Perfil
@@ -2416,6 +2417,7 @@ function showTab(tab) {
   else if (tab === 'profile') renderProfile();
   else if (tab === 'lliga') renderLliga();
   else if (tab === 'corrector') renderCorrector();
+  else if (tab === 'joc' && typeof renderJoc === 'function') renderJoc();
   else renderProgress();
 }
 function toggleLevelsMenu() {
@@ -6730,6 +6732,10 @@ function showAuthSplash() {
 // compte (COMPTE_A_ENTRADA, o sempre que no hi hagi la targeta del final). Abans de tot,
 // la tria de l'idioma de les explicacions (idiomesActius()), si encara no se n'ha triat cap.
 function pantallaInicial() {
+  // L'enllaç propi del joc diari (?joc) hi va directament, també abans de l'acollida (decisió
+  // del 3/12: el joc es pot jugar sense compte i l'enllaç es salta l'acollida). Amb typeof:
+  // si joc.js no s'ha pogut carregar, l'app ha d'arrencar igualment.
+  if (typeof jocVolObrir === 'function' && jocVolObrir()) return 'joc';
   if (!shouldShowOnboarding()) return 'inici';
   if (calTriarIdioma()) return 'idioma';
   const compteEntrada = COMPTE_A_ENTRADA || !compteAlFinal();
@@ -6737,7 +6743,8 @@ function pantallaInicial() {
 }
 function obrePantallaInicial() {
   const inicial = pantallaInicial();
-  if (inicial === 'idioma') renderTriaIdioma();
+  if (inicial === 'joc') showTab('joc');
+  else if (inicial === 'idioma') renderTriaIdioma();
   else if (inicial === 'compte') showAuthSplash();
   else if (inicial === 'acollida') renderOnboarding();
   else renderMenu();

@@ -448,6 +448,18 @@ window.fbLligaCompta = async () => {
   catch (e) { return null; }
 };
 
+// ── Joc diari (3/12/2026; encara no és encès) ──
+// El repte d'un dia (AAAAMMDD), del servidor o res. Les regles només deixen llegir el del dia
+// i no demanen sessió: es pot jugar sense compte. Torna null si no hi és o no es pot llegir.
+window.fbJocRepte = async (dia) => {
+  try {
+    const snap = await getDocFromServer(doc(db, 'jocReptes', dia));
+    if (!snap.exists()) return null;
+    const d = snap.data();
+    return { num: d.num, grups: d.grups };
+  } catch (e) { console.warn('[Joc] Error llegint el repte:', e.code); return null; }
+};
+
 // En esborrar el compte: punts de totes les setmanes, perfil públic, identitat i
 // reserva del pseudònim. Les setmanes les dona index.html (lligaTotesLesSetmanes).
 // Tot es fa ABANS d'esborrar lligaIds, perquè les regles el necessiten per saber
