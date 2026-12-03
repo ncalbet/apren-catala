@@ -205,6 +205,18 @@ const EXERCICIS_TRADUITS = {
         en: '‘Bona tarda’ is the afternoon greeting; in the morning, ‘Bon dia’, and at night, ‘Bona nit’.',
       },
     },
+    {
+      question: {
+        ca: 'En quin moment del dia parlen?',
+        es: '¿En qué momento del día hablan?',
+        en: 'What time of day are they talking?',
+      },
+      theory: {
+        ca: "«Bona nit» és la salutació de la nit o de quan algú se'n va a dormir.",
+        es: '«Bona nit» es lo que se dice por la noche o cuando alguien se va a dormir.',
+        en: '‘Bona nit’ is what you say at night, or when someone is going to bed.',
+      },
+    },
   ],
   'a1-u01-08': [
     {
@@ -217,6 +229,32 @@ const EXERCICIS_TRADUITS = {
         ca: '«No gaire bé» és una de les tres respostes a «Com estàs?»; «necessito descansar» ho confirma.',
         es: '«No gaire bé» es una de las tres respuestas a «Com estàs?»; «necessito descansar» (necesito descansar) lo confirma.',
         en: '‘No gaire bé’ is one of the three replies to ‘Com estàs?’; ‘necessito descansar’ (I need to rest) confirms it.',
+      },
+    },
+    {
+      question: {
+        ca: 'Com està en Jan?',
+        es: '¿Cómo está Jan?',
+        en: 'How is Jan feeling?',
+      },
+      theory: {
+        ca: '«Així així» és una de les tres respostes a «Com estàs?»; «tinc molta feina» ho explica.',
+        es: '«Així així» es una de las tres respuestas a «Com estàs?»; «tinc molta feina» (tengo mucho trabajo) lo explica.',
+        en: "‘Així així’ is one of the three replies to ‘Com estàs?’; ‘tinc molta feina’ (I've got a lot of work) explains why.",
+      },
+    },
+  ],
+  'a1-u01-09': [
+    {
+      question: {
+        ca: 'Quan es tornaran a veure?',
+        es: '¿Cuándo se volverán a ver?',
+        en: 'When will they see each other again?',
+      },
+      theory: {
+        ca: 'Ella no pot demà i ell no pot dijous: es veuen divendres («Fins divendres!»).',
+        es: 'Ella no puede venir mañana y él no puede el jueves, así que se verán el viernes («Fins divendres!»).',
+        en: "She can't come tomorrow and he can't come on Thursday, so they'll meet on Friday (‘Fins divendres!’).",
       },
     },
   ],
@@ -438,6 +476,18 @@ const EXERCICIS_TRADUITS = {
         en: '‘Pots repetir-ho?’ asks someone to say the same thing again. Spelling means saying the letters one by one.',
       },
     },
+    {
+      question: {
+        ca: "Què demana l'home?",
+        es: '¿Qué pide el hombre?',
+        en: 'What does the man ask for?',
+      },
+      theory: {
+        ca: "«Com es diu això en català?» demana la paraula catalana d'una cosa.",
+        es: '«Com es diu això en català?» sirve para preguntar cómo se dice algo en catalán.',
+        en: '‘Com es diu això en català?’ asks what something is called in Catalan.',
+      },
+    },
   ],
   'a1-u02-08': [
     {
@@ -450,6 +500,32 @@ const EXERCICIS_TRADUITS = {
         ca: "«Què vol dir…?» demana el significat d'una paraula. Després demana «més a poc a poc».",
         es: '«Què vol dir…?» pregunta el significado de una palabra. Después pide «més a poc a poc».',
         en: '‘Què vol dir…?’ asks what a word means. Then they ask for ‘més a poc a poc’.',
+      },
+    },
+    {
+      question: {
+        ca: 'Què demana primer?',
+        es: '¿Qué pide primero?',
+        en: 'What do they ask about first?',
+      },
+      theory: {
+        ca: "Primer demana «més a poc a poc»; després, com s'escriu «sala».",
+        es: 'Primero pide que le hablen «més a poc a poc» (más despacio); después pregunta cómo se escribe «sala».',
+        en: 'First she asks them to speak ‘més a poc a poc’ (more slowly); then she asks how to spell ‘sala’.',
+      },
+    },
+  ],
+  'a1-u02-09': [
+    {
+      question: {
+        ca: "Com s'escriu el cognom de la Marta?",
+        es: '¿Cómo se escribe el apellido de Marta?',
+        en: "How do you spell Marta's surname?",
+      },
+      theory: {
+        ca: '«Ve baixa, i, ela, a» és «Vila»: comença amb «v» i té una sola «l».',
+        es: '«Ve baixa, i, ela, a» deletrea «Vila»: con «v» y una sola «l».',
+        en: '‘Ve baixa, i, ela, a’ spells ‘Vila’: it starts with ‘v’ and has only one ‘l’.',
       },
     },
   ],
@@ -643,6 +719,18 @@ const EXERCICIS_TRADUITS = {
         en: "‘Soc de’ says where you're from; ‘visc a’, where you live now.",
       },
     },
+    {
+      question: {
+        ca: 'On viu en Samir?',
+        es: '¿Dónde vive Samir?',
+        en: 'Where does Samir live?',
+      },
+      theory: {
+        ca: "«Visc a Tarragona»: «soc de» diu d'on és; «visc a», on viu.",
+        es: '«Visc a Tarragona» (vivo en Tarragona): «soc de» dice de dónde es alguien, y «visc a», dónde vive.',
+        en: '‘Visc a Tarragona’ (I live in Tarragona): ‘soc de’ tells you where someone is from, and ‘visc a’ where they live.',
+      },
+    },
   ],
   'a1-u03-08': [
     {
@@ -655,6 +743,32 @@ const EXERCICIS_TRADUITS = {
         ca: "L'edat es diu amb «tenir»: «tinc trenta anys». «Trenta» i «tretze» sonen semblants: escolta el final de la paraula.",
         es: 'La edad se dice con «tenir»: «tinc trenta anys». «Trenta» (30) y «tretze» (13) suenan parecido: escucha el final de la palabra.',
         en: 'Age is expressed with ‘tenir’ (to have): ‘tinc trenta anys’. ‘Trenta’ (30) and ‘tretze’ (13) sound alike: listen to the end of the word.',
+      },
+    },
+    {
+      question: {
+        ca: 'Quants anys té la Laura?',
+        es: '¿Cuántos años tiene Laura?',
+        en: 'How old is Laura?',
+      },
+      theory: {
+        ca: "«Tinc vint anys»: l'edat es diu amb «tenir». Dotze i dos són dels germans.",
+        es: '«Tinc vint anys» (tengo veinte años): la edad se dice con «tenir». Su hermano tiene doce años y su hermana, dos.',
+        en: "‘Tinc vint anys’ (I'm twenty): in Catalan, age goes with ‘tenir’ (to have). Her brother is twelve and her sister is two.",
+      },
+    },
+  ],
+  'a1-u03-09': [
+    {
+      question: {
+        ca: 'Quina llengua parla només una mica?',
+        es: '¿Qué idioma habla solo un poco?',
+        en: 'Which language does she only speak a little?',
+      },
+      theory: {
+        ca: '«Parla japonès i anglès, i una mica de català»: el català, només una mica.',
+        es: '«Parla japonès i anglès, i una mica de català» (habla japonés e inglés, y un poco de catalán): el catalán lo habla solo un poco.',
+        en: "‘Parla japonès i anglès, i una mica de català’ (she speaks Japanese and English, and a little Catalan): it's Catalan she only speaks a little.",
       },
     },
   ],
@@ -840,6 +954,18 @@ const EXERCICIS_TRADUITS = {
         en: '‘El meu germà’ is a son of my parents. ‘Aquest’ introduces someone who is close by.',
       },
     },
+    {
+      question: {
+        ca: 'Qui és la Rosa?',
+        es: '¿Quién es Rosa?',
+        en: 'Who is Rosa?',
+      },
+      theory: {
+        ca: "«Aquesta senyora és la seva àvia, la Rosa»: és l'àvia d'en Pol.",
+        es: '«Aquesta senyora és la seva àvia, la Rosa» (esta señora es su abuela, Rosa), así que es la abuela de Pol.',
+        en: "‘Aquesta senyora és la seva àvia, la Rosa’ (this lady is his grandmother, Rosa), so she's Pol's grandmother.",
+      },
+    },
   ],
   'a1-u04-08': [
     {
@@ -852,6 +978,32 @@ const EXERCICIS_TRADUITS = {
         ca: "Cada peça va amb una persona: l'amiga, «una jaqueta vermella»; la seva parella, «un jersei verd»; el seu fill, «una camisa blava».",
         es: 'Cada prenda va con una persona: la amiga, «una jaqueta vermella»; su pareja, «un jersei verd»; su hijo, «una camisa blava».',
         en: 'Each item of clothing goes with one person: the friend, ‘una jaqueta vermella’; her partner, ‘un jersei verd’; her son, ‘una camisa blava’.',
+      },
+    },
+    {
+      question: {
+        ca: 'Què porta la germana?',
+        es: '¿Qué lleva la hermana?',
+        en: 'What is the sister wearing?',
+      },
+      theory: {
+        ca: '«La meva germana porta una jaqueta negra.»',
+        es: '«La meva germana porta una jaqueta negra.» (Mi hermana lleva una chaqueta negra.)',
+        en: '‘La meva germana porta una jaqueta negra.’ (My sister is wearing a black jacket.)',
+      },
+    },
+  ],
+  'a1-u04-09': [
+    {
+      question: {
+        ca: 'De qui és el jersei?',
+        es: '¿De quién es el jersey?',
+        en: 'Whose sweater is it?',
+      },
+      theory: {
+        ca: '«Aquell jersei gris» és «del meu pare»: el jersei és del seu pare.',
+        es: '«Aquell jersei gris» es «del meu pare» (de mi padre), así que el jersey es de su padre.',
+        en: "‘Aquell jersei gris’ is ‘del meu pare’ (my father's), so the sweater is her father's.",
       },
     },
   ],
@@ -1061,6 +1213,18 @@ const EXERCICIS_TRADUITS = {
         en: "In a conversation, the right place may be the last one mentioned: ‘No hi és’ (it isn't there) rules out the first.",
       },
     },
+    {
+      question: {
+        ca: 'On són les claus?',
+        es: '¿Dónde están las llaves?',
+        en: 'Where are the keys?',
+      },
+      theory: {
+        ca: 'Al final les troba «damunt de la taula del menjador».',
+        es: 'Al final las encuentra «damunt de la taula del menjador» (encima de la mesa del comedor).',
+        en: 'In the end he finds them ‘damunt de la taula del menjador’ (on the dining-room table).',
+      },
+    },
   ],
   'a1-u05-08': [
     {
@@ -1073,6 +1237,32 @@ const EXERCICIS_TRADUITS = {
         ca: '«El llibre és sota el llit». Les claus són «dins de la bossa», i la bossa, «damunt de la taula».',
         es: '«El llibre és sota el llit» (el libro está debajo de la cama). Las llaves están «dins de la bossa» (dentro de la bolsa), y la bolsa, «damunt de la taula» (encima de la mesa).',
         en: '‘El llibre és sota el llit’ (the book is under the bed). The keys are ‘dins de la bossa’ (in the bag), and the bag is ‘damunt de la taula’ (on the table).',
+      },
+    },
+    {
+      question: {
+        ca: 'On és el bolígraf?',
+        es: '¿Dónde está el bolígrafo?',
+        en: 'Where is the pen?',
+      },
+      theory: {
+        ca: '«El bolígraf és al costat del llum.»',
+        es: '«El bolígraf és al costat del llum.» (El bolígrafo está al lado de la lámpara.)',
+        en: '‘El bolígraf és al costat del llum.’ (The pen is next to the lamp.)',
+      },
+    },
+  ],
+  'a1-u05-09': [
+    {
+      question: {
+        ca: 'Què hi ha al menjador?',
+        es: '¿Qué hay en el comedor?',
+        en: "What's in the dining room?",
+      },
+      theory: {
+        ca: '«Un menjador amb un sofà gran»: al menjador hi ha un sofà.',
+        es: '«Un menjador amb un sofà gran» (un comedor con un sofá grande): el sofá está en el comedor.',
+        en: '‘Un menjador amb un sofà gran’ (a dining room with a big sofa): the sofa is in the dining room.',
       },
     },
   ],
@@ -1246,6 +1436,18 @@ const EXERCICIS_TRADUITS = {
         en: "‘Davant de l'estació’ (in front of the station) says where the place is; ‘continua recte’ (go straight on) and ‘gira a la dreta’ (turn right) say how to get there.",
       },
     },
+    {
+      question: {
+        ca: 'Què hi ha al costat del mercat?',
+        es: '¿Qué hay al lado del mercado?',
+        en: "What's next to the market?",
+      },
+      theory: {
+        ca: "«El mercat és al costat de l'escola»; la plaça és davant.",
+        es: "«El mercat és al costat de l'escola» (el mercado está al lado de la escuela); la plaza está delante.",
+        en: "‘El mercat és al costat de l'escola’ (the market is next to the school); the square is in front of it.",
+      },
+    },
   ],
   'a1-u06-08': [
     {
@@ -1258,6 +1460,32 @@ const EXERCICIS_TRADUITS = {
         ca: '«El taller de català és al tercer pis». La biblioteca és al segon, i la inscripció, al primer.',
         es: '«El taller de català és al tercer pis». La biblioteca está en el segundo, y la inscripción, en el primero.',
         en: '‘El taller de català és al tercer pis’ (the Catalan workshop is on the third floor). The library is on the second, and registration is on the first.',
+      },
+    },
+    {
+      question: {
+        ca: 'On és el taller de cuina?',
+        es: '¿Dónde está el taller de cocina?',
+        en: 'Where is the cooking workshop?',
+      },
+      theory: {
+        ca: '«El taller de cuina és al primer pis.»',
+        es: '«El taller de cuina és al primer pis.» (El taller de cocina está en el primer piso.)',
+        en: '‘El taller de cuina és al primer pis.’ (The cooking workshop is on the first floor.)',
+      },
+    },
+  ],
+  'a1-u06-09': [
+    {
+      question: {
+        ca: 'Què hi ha davant de casa seva?',
+        es: '¿Qué hay delante de su casa?',
+        en: "What's in front of her house?",
+      },
+      theory: {
+        ca: 'Casa seva és «davant dels jardins»; el centre cívic és al costat.',
+        es: 'Su casa está «davant dels jardins» (delante de los jardines); el centro cívico está al lado.',
+        en: 'Her house is ‘davant dels jardins’ (in front of the gardens); the community centre is next to it.',
       },
     },
   ],
@@ -1455,6 +1683,18 @@ const EXERCICIS_TRADUITS = {
         en: 'Each time of day goes with its own activity: ‘a la tarda vaig a classe’ (in the afternoon I go to class).',
       },
     },
+    {
+      question: {
+        ca: 'Què fa la Sara a la tarda?',
+        es: '¿Qué hace Sara por la tarde?',
+        en: 'What does Sara do in the afternoon?',
+      },
+      theory: {
+        ca: '«A la tarda treballo en una botiga.» La classe és al matí.',
+        es: '«A la tarda treballo en una botiga.» (Por la tarde trabajo en una tienda.) La clase la tiene por la mañana.',
+        en: '‘A la tarda treballo en una botiga.’ (In the afternoon I work in a shop.) Her class is in the morning.',
+      },
+    },
   ],
   'a1-u07-08': [
     {
@@ -1467,6 +1707,32 @@ const EXERCICIS_TRADUITS = {
         ca: '«Treballo a la tarda». Al matí estudia i al vespre fa esport.',
         es: '«Treballo a la tarda» (trabajo por la tarde). Por la mañana estudia y al anochecer hace deporte.',
         en: '‘Treballo a la tarda’ (I work in the afternoon). In the morning they study, and in the evening they do sport.',
+      },
+    },
+    {
+      question: {
+        ca: 'Quan estudia?',
+        es: '¿Cuándo estudia?',
+        en: 'When do they study?',
+      },
+      theory: {
+        ca: '«Estudio al vespre, a casa»; a la tarda treballa.',
+        es: '«Estudio al vespre, a casa» (estudio por la noche, en casa); trabaja por la tarde.',
+        en: '‘Estudio al vespre, a casa’ (I study in the evening, at home); he works in the afternoon.',
+      },
+    },
+  ],
+  'a1-u07-09': [
+    {
+      question: {
+        ca: 'Què no fa mai el diumenge?',
+        es: '¿Qué no hace nunca los domingos?',
+        en: 'What do they never do on Sundays?',
+      },
+      theory: {
+        ca: '«Diumenge descanso: no cuino mai!» Dina a casa de la seva mare.',
+        es: '«Diumenge descanso: no cuino mai!» (los domingos descanso: ¡no cocino nunca!). Come en casa de su madre.',
+        en: "‘Diumenge descanso: no cuino mai!’ (on Sundays I rest: I never cook!). She has lunch at her mother's.",
       },
     },
   ],
@@ -1652,6 +1918,18 @@ const EXERCICIS_TRADUITS = {
         en: '‘A les sis de la tarda’ (at six in the evening) gives the time; ‘els dimarts’ (on Tuesdays) says which day it happens every week.',
       },
     },
+    {
+      question: {
+        ca: 'A quina hora és la classe dels dissabtes?',
+        es: '¿A qué hora es la clase de los sábados?',
+        en: 'What time is the Saturday class?',
+      },
+      theory: {
+        ca: '«Els dissabtes, a les deu del matí.»',
+        es: '«Els dissabtes, a les deu del matí.» (Los sábados, a las diez de la mañana.)',
+        en: '‘Els dissabtes, a les deu del matí.’ (On Saturdays, at ten in the morning.)',
+      },
+    },
   ],
   'a1-u08-08': [
     {
@@ -1664,6 +1942,32 @@ const EXERCICIS_TRADUITS = {
         ca: '«Dijous obrim a les nou». A la una tanquen, i a les deu obren dissabte.',
         es: '«Dijous obrim a les nou» (el jueves abrimos a las nueve). A la una cierran, y el sábado abren a las diez.',
         en: '‘Dijous obrim a les nou’ (on Thursday we open at nine). They close at one, and on Saturday they open at ten.',
+      },
+    },
+    {
+      question: {
+        ca: 'A quina hora obre la biblioteca dimarts?',
+        es: '¿A qué hora abre la biblioteca el martes?',
+        en: 'What time does the library open on Tuesday?',
+      },
+      theory: {
+        ca: '«Dimarts obrim a les deu del matí»; a les vuit tanquen.',
+        es: '«Dimarts obrim a les deu del matí» (el martes abrimos a las diez de la mañana); a las ocho cierran.',
+        en: '‘Dimarts obrim a les deu del matí’ (on Tuesday we open at ten in the morning); it closes at eight.',
+      },
+    },
+  ],
+  'a1-u08-09': [
+    {
+      question: {
+        ca: 'A quina hora surt el tren de Lleida?',
+        es: '¿A qué hora sale el tren de Lleida?',
+        en: 'What time does the Lleida train leave?',
+      },
+      theory: {
+        ca: '«Dos quarts de deu» són les 9.30: ha passat mitja hora després de les nou.',
+        es: '«Dos quarts de deu» son las 9.30, las nueve y media: han pasado dos cuartos de la hora que va de las nueve a las diez.',
+        en: '‘Dos quarts de deu’ is 9.30, half past nine: two quarters of the way from nine to ten.',
       },
     },
   ],
@@ -1873,6 +2177,18 @@ const EXERCICIS_TRADUITS = {
         en: '‘Set euros amb cinquanta’ is €7.50. Watch out for pairs that sound alike: ‘set’ and ‘disset’ (7 and 17), ‘quinze’ and ‘cinquanta’ (15 and 50).',
       },
     },
+    {
+      question: {
+        ca: 'Quant val tot?',
+        es: '¿Cuánto vale todo?',
+        en: 'How much is it altogether?',
+      },
+      theory: {
+        ca: '«Dotze euros amb vint»: dotze, no dos ni tretze.',
+        es: '«Dotze euros amb vint» (12,20 €): doce, no dos ni trece.',
+        en: '‘Dotze euros amb vint’ (€12.20): twelve, not two or thirteen.',
+      },
+    },
   ],
   'a1-u09-08': [
     {
@@ -1885,6 +2201,32 @@ const EXERCICIS_TRADUITS = {
         ca: '«Peres a dos euros el quilo». «Dos» i «dotze» sonen semblants: a dotze hi ha el formatge.',
         es: '«Peres a dos euros el quilo» (peras a dos euros el kilo). «Dos» y «dotze» (2 y 12) suenan parecido: a doce euros está el queso.',
         en: '‘Peres a dos euros el quilo’ (pears at two euros a kilo). ‘Dos’ and ‘dotze’ (2 and 12) sound alike: the cheese is twelve euros.',
+      },
+    },
+    {
+      question: {
+        ca: 'Quant val el quilo de taronges?',
+        es: '¿Cuánto vale el kilo de naranjas?',
+        en: 'How much is a kilo of oranges?',
+      },
+      theory: {
+        ca: '«Taronges a tres euros el quilo.»',
+        es: '«Taronges a tres euros el quilo.» (Naranjas a tres euros el kilo.)',
+        en: '‘Taronges a tres euros el quilo.’ (Oranges, three euros a kilo.)',
+      },
+    },
+  ],
+  'a1-u09-09': [
+    {
+      question: {
+        ca: 'Què no ha de comprar?',
+        es: '¿Qué no tiene que comprar?',
+        en: "What don't they need to buy?",
+      },
+      theory: {
+        ca: '«Arròs, no: encara en tenim un paquet.»',
+        es: '«Arròs, no: encara en tenim un paquet.» (Arroz no, que todavía nos queda un paquete.)',
+        en: "‘Arròs, no: encara en tenim un paquet.’ (Not rice, though: we've still got a packet.)",
       },
     },
   ],
@@ -2082,6 +2424,18 @@ const EXERCICIS_TRADUITS = {
         en: 'Marta orders ‘un cafè amb llet’ (a coffee with milk); the other person orders ‘un te sense sucre’ (tea without sugar) and ‘un entrepà de formatge’ (a cheese sandwich).',
       },
     },
+    {
+      question: {
+        ca: 'Què demana en Jordi?',
+        es: '¿Qué pide Jordi?',
+        en: 'What does Jordi order?',
+      },
+      theory: {
+        ca: 'En Jordi demana «un suc de taronja»; la resta ho demana ella.',
+        es: 'Jordi pide «un suc de taronja» (un zumo de naranja); lo demás lo pide ella.',
+        en: 'Jordi orders ‘un suc de taronja’ (an orange juice); she orders the rest.',
+      },
+    },
   ],
   'a1-u10-08': [
     {
@@ -2094,6 +2448,32 @@ const EXERCICIS_TRADUITS = {
         ca: '«No gaire» vol dir que agrada poc: el te. El cafè li agrada més, i les maduixes, molt.',
         es: '«No gaire» quiere decir que gusta poco: el té. El café le gusta más, y las fresas, mucho.',
         en: "‘No gaire’ means not much: that's the tea. They like coffee more, and strawberries a lot.",
+      },
+    },
+    {
+      question: {
+        ca: 'Què no li agrada gens?',
+        es: '¿Qué no le gusta nada?',
+        en: "What don't they like at all?",
+      },
+      theory: {
+        ca: "«No m'agrada gens» va pel peix; la sopa i les maduixes li agraden.",
+        es: "«No m'agrada gens» (no me gusta nada) va por el pescado; la sopa y las fresas le gustan.",
+        en: "‘No m'agrada gens’ (I don't like it at all) is about the fish; he likes the soup and the strawberries.",
+      },
+    },
+  ],
+  'a1-u10-09': [
+    {
+      question: {
+        ca: 'Què no li agrada a la Rita?',
+        es: '¿Qué no le gusta a Rita?',
+        en: "What doesn't Rita like?",
+      },
+      theory: {
+        ca: "«A la Rita no li agraden els tomàquets»; el formatge és d'en Pol.",
+        es: '«A la Rita no li agraden els tomàquets» (a Rita no le gustan los tomates); el que no come queso es Pol.',
+        en: "‘A la Rita no li agraden els tomàquets’ (Rita doesn't like tomatoes); it's Pol who doesn't eat cheese.",
       },
     },
   ],
@@ -2303,6 +2683,18 @@ const EXERCICIS_TRADUITS = {
         en: "‘Em fa mal el cap’ (my head hurts) says which part of the body hurts; ‘tinc fred’ (I'm cold) is a feeling.",
       },
     },
+    {
+      question: {
+        ca: 'Què li passa a en Marc?',
+        es: '¿Qué le pasa a Marc?',
+        en: "What's wrong with Marc?",
+      },
+      theory: {
+        ca: "«Em fan mal les cames»: amb més d'una part del cos, «fan».",
+        es: '«Em fan mal les cames» (me duelen las piernas): con más de una parte del cuerpo, se usa «fan».',
+        en: '‘Em fan mal les cames’ (my legs hurt): with more than one body part, you use ‘fan’.',
+      },
+    },
   ],
   'a1-u11-08': [
     {
@@ -2315,6 +2707,32 @@ const EXERCICIS_TRADUITS = {
         ca: '«Plou i fa fred». Les altres dues van amb «no»: «no fa sol», «no neva».',
         es: '«Plou i fa fred» (llueve y hace frío). Las otras dos van con «no»: «no fa sol» (no hace sol), «no neva» (no nieva).',
         en: "‘Plou i fa fred’ (it's raining and it's cold). The other two go with ‘no’: ‘no fa sol’ (it isn't sunny), ‘no neva’ (it isn't snowing).",
+      },
+    },
+    {
+      question: {
+        ca: 'Quin temps fa avui?',
+        es: '¿Qué tiempo hace hoy?',
+        en: "What's the weather like today?",
+      },
+      theory: {
+        ca: '«Fa sol i fa calor»; no plou ni fa fred.',
+        es: '«Fa sol i fa calor» (hace sol y hace calor); no llueve ni hace frío.',
+        en: "‘Fa sol i fa calor’ (it's sunny and hot); it's neither raining nor cold.",
+      },
+    },
+  ],
+  'a1-u11-09': [
+    {
+      question: {
+        ca: 'Què no cal portar?',
+        es: '¿Qué no hace falta llevar?',
+        en: "What don't they need to bring?",
+      },
+      theory: {
+        ca: '«No cal portar menjar: dinem en un restaurant.»',
+        es: '«No cal portar menjar: dinem en un restaurant.» (No hace falta llevar comida: comeremos en un restaurante.)',
+        en: "‘No cal portar menjar: dinem en un restaurant.’ (No need to bring food: we're having lunch at a restaurant.)",
       },
     },
   ],
@@ -2500,6 +2918,18 @@ const EXERCICIS_TRADUITS = {
         en: 'The first suggestion (Sunday) is turned down; they go with the second: ‘dijous a la tarda’ (Thursday afternoon).',
       },
     },
+    {
+      question: {
+        ca: 'Quan queden?',
+        es: '¿Cuándo quedan?',
+        en: 'When are they meeting?',
+      },
+      theory: {
+        ca: 'Ella no pot dissabte i ell no pot divendres: queden diumenge al matí.',
+        es: 'Ella no puede el sábado y él no puede el viernes, así que quedan el domingo por la mañana.',
+        en: "She can't make Saturday and he can't make Friday, so they meet on Sunday morning.",
+      },
+    },
   ],
   'a1-u12-08': [
     {
@@ -2512,6 +2942,32 @@ const EXERCICIS_TRADUITS = {
         ca: 'Dimecres no pot i dijous tampoc; proposa «divendres a les set».',
         es: 'El miércoles no puede y el jueves tampoco; propone «divendres a les set» (el viernes a las siete).',
         en: 'Wednesday and Thursday are no good for Anna; the suggestion is ‘divendres a les set’ (Friday at seven).',
+      },
+    },
+    {
+      question: {
+        ca: 'Quin dia proposa quedar?',
+        es: '¿Qué día propone para quedar?',
+        en: 'What day does Carla suggest meeting up?',
+      },
+      theory: {
+        ca: 'Dilluns i dimarts no pot: proposa dimecres a les sis.',
+        es: 'El lunes y el martes no puede, así que propone el miércoles a las seis.',
+        en: 'Monday and Tuesday are no good for Carla, so she suggests Wednesday at six.',
+      },
+    },
+  ],
+  'a1-u12-09': [
+    {
+      question: {
+        ca: 'On queden?',
+        es: '¿Dónde quedan?',
+        en: 'Where are they meeting?',
+      },
+      theory: {
+        ca: 'Queden «davant de la biblioteca», que és al costat del parc.',
+        es: 'Quedan «davant de la biblioteca» (delante de la biblioteca), que está al lado del parque.',
+        en: "They're meeting ‘davant de la biblioteca’ (in front of the library), which is next to the park.",
       },
     },
   ],
