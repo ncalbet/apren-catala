@@ -3229,6 +3229,15 @@ const DATA = {
       theory:'«No gaire bé» és una de les tres respostes a «Com estàs?»; «necessito descansar» ho confirma.',
       example:'—Com estàs? —No gaire bé.' },
 
+    { id:'a1-u01-09', type:'listen', level:'a1', category:'Salutacions',
+      question:'Quan es tornaran a veure?',
+      text:"—Adeu, Laia! Fins demà! —Demà no puc venir: treballo. Fins dijous! —Dijous? Jo dijous no vinc. Ens veiem divendres, doncs. —D'acord. Fins divendres!",
+      audio:'a1/a1-u01-09-v1.mp3',
+      options:['Divendres','Dijous','Demà'],
+      correct:0,
+      theory:'Ella no pot demà i ell no pot dijous: es veuen divendres («Fins divendres!»).',
+      example:'—Fins demà! —Demà no puc. Fins divendres!' },
+
     // ── DEMANAR AJUDA ──
     { id:'a1-u02-01', type:'choice', level:'a1', category:'Demanar ajuda',
       question:'No has sentit bé el nom. Què demanes?',
@@ -3309,6 +3318,15 @@ const DATA = {
       correct:0,
       theory:"«Què vol dir…?» demana el significat d'una paraula. Després demana «més a poc a poc».",
       example:'Perdona, què vol dir «taller»?' },
+
+    { id:'a1-u02-09', type:'listen', level:'a1', category:'Demanar ajuda',
+      question:"Com s'escriu el cognom de la Marta?",
+      text:"—Bon dia. Em dic Marta Vila. —Com s'escriu el cognom, si us plau? —Ve baixa, i, ela, a. —Molt bé. Gràcies!",
+      audio:'a1/a1-u02-09-v1.mp3',
+      options:['Vila','Bila','Villa'],
+      correct:0,
+      theory:'«Ve baixa, i, ela, a» és «Vila»: comença amb «v» i té una sola «l».',
+      example:"—Com s'escriu? —Ve baixa, i, ela, a." },
 
     // ── PRESENTACIONS ──
     { id:'a1-u03-01', type:'choice', level:'a1', category:'Presentacions',
@@ -3391,6 +3409,15 @@ const DATA = {
       theory:"L'edat es diu amb «tenir»: «tinc trenta anys». «Trenta» i «tretze» sonen semblants: escolta el final de la paraula.",
       example:'Tinc trenta anys.' },
 
+    { id:'a1-u03-09', type:'listen', level:'a1', category:'Presentacions',
+      question:'Quina llengua parla només una mica?',
+      text:'Us presento la meva companya de classe. Es diu Yuki. És del Japó, però viu a Vic. Parla japonès i anglès, i una mica de català.',
+      audio:'a1/a1-u03-09-v1.mp3',
+      options:['El català',"L'anglès",'El japonès'],
+      correct:0,
+      theory:'«Parla japonès i anglès, i una mica de català»: el català, només una mica.',
+      example:'Parlo àrab i francès, i una mica de català.' },
+
     // ── PERSONES PROPERES ──
     { id:'a1-u04-01', type:'choice', level:'a1', category:'Persones properes',
       question:'Completa: «La meva germana és ___».',
@@ -3471,6 +3498,15 @@ const DATA = {
       correct:0,
       theory:"Cada peça va amb una persona: l'amiga, «una jaqueta vermella»; la seva parella, «un jersei verd»; el seu fill, «una camisa blava».",
       example:'Ella porta una jaqueta vermella.' },
+
+    { id:'a1-u04-09', type:'listen', level:'a1', category:'Persones properes',
+      question:'De qui és el jersei?',
+      text:'—De qui és aquesta bossa? —És de la meva germana. —I aquell jersei gris? —Aquell és del meu pare. I les sabates negres són de la meva àvia.',
+      audio:'a1/a1-u04-09-v1.mp3',
+      options:['Del seu pare','De la seva germana','De la seva àvia'],
+      correct:0,
+      theory:'«Aquell jersei gris» és «del meu pare»: el jersei és del seu pare.',
+      example:'Aquesta bossa és de la meva germana.' },
 
     // ── CASA I OBJECTES ──
     { id:'a1-u05-01', type:'choice', level:'a1', category:'Casa i objectes',
@@ -3555,6 +3591,15 @@ const DATA = {
       theory:'«El llibre és sota el llit». Les claus són «dins de la bossa», i la bossa, «damunt de la taula».',
       example:'El llibre és sota el llit.' },
 
+    { id:'a1-u05-09', type:'listen', level:'a1', category:'Casa i objectes',
+      question:'Què hi ha al menjador?',
+      text:'Es lloga un pis al centre. Té una cuina petita, un menjador amb un sofà gran i dos dormitoris. Al bany hi ha una dutxa. Al dormitori gran hi ha un llit i un armari.',
+      audio:'a1/a1-u05-09-v1.mp3',
+      options:['Un sofà','Una dutxa','Un armari'],
+      correct:0,
+      theory:'«Un menjador amb un sofà gran»: al menjador hi ha un sofà.',
+      example:'Al bany hi ha una dutxa.' },
+
     // ── EL BARRI ──
     { id:'a1-u06-01', type:'choice', level:'a1', category:'El barri',
       question:'Necessites trobar el mercat. Què preguntes?',
@@ -3633,6 +3678,15 @@ const DATA = {
       correct:0,
       theory:'«El taller de català és al tercer pis». La biblioteca és al segon, i la inscripció, al primer.',
       example:'El taller és al tercer pis.' },
+
+    { id:'a1-u06-09', type:'listen', level:'a1', category:'El barri',
+      question:'Què hi ha davant de casa seva?',
+      text:"Hola, Rita! Per venir a casa meva, baixa de l'autobús a la plaça. Gira a la dreta i continua recte. Casa meva és al costat del centre cívic, davant dels jardins.",
+      audio:'a1/a1-u06-09-v1.mp3',
+      options:['Els jardins','El centre cívic','La plaça'],
+      correct:0,
+      theory:'Casa seva és «davant dels jardins»; el centre cívic és al costat.',
+      example:'El forn és davant dels jardins.' },
 
     // ── RUTINES ──
     { id:'a1-u07-01', type:'fill', level:'a1', category:'Rutines',
@@ -3717,6 +3771,15 @@ const DATA = {
       theory:'«Treballo a la tarda». Al matí estudia i al vespre fa esport.',
       example:'Al matí estudio i a la tarda treballo.' },
 
+    { id:'a1-u07-09', type:'listen', level:'a1', category:'Rutines',
+      question:'Què no fa mai el diumenge?',
+      text:'—Què fas els caps de setmana? —Dissabte al matí camino amb una amiga. Sovint llegeixo al parc. I diumenge descanso: no cuino mai! Dino a casa de la meva mare.',
+      audio:'a1/a1-u07-09-v1.mp3',
+      options:['Cuinar','Caminar','Llegir'],
+      correct:0,
+      theory:'«Diumenge descanso: no cuino mai!» Dina a casa de la seva mare.',
+      example:'Diumenge no cuino mai.' },
+
     // ── DIES I HORES ──
     { id:'a1-u08-01', type:'reading', level:'a1', category:'Dies i hores',
       question:'A quina hora obre dissabte?',
@@ -3797,6 +3860,15 @@ const DATA = {
       correct:0,
       theory:'«Dijous obrim a les nou». A la una tanquen, i a les deu obren dissabte.',
       example:'Dijous obrim a les nou del matí.' },
+
+    { id:'a1-u08-09', type:'listen', level:'a1', category:'Dies i hores',
+      question:'A quina hora surt el tren de Lleida?',
+      text:'Atenció, si us plau. El tren de Girona surt a un quart de deu. El tren de Lleida surt a dos quarts de deu, i el de Reus, a tres quarts de deu.',
+      audio:'a1/a1-u08-09-v1.mp3',
+      options:['A les 9.30','A les 9.15','A les 9.45'],
+      correct:0,
+      theory:'«Dos quarts de deu» són les 9.30: ha passat mitja hora després de les nou.',
+      example:'El tren surt a dos quarts de deu.' },
 
     // ── COMPRES ──
     { id:'a1-u09-01', type:'choice', level:'a1', category:'Compres',
@@ -3881,6 +3953,15 @@ const DATA = {
       theory:'«Peres a dos euros el quilo». «Dos» i «dotze» sonen semblants: a dotze hi ha el formatge.',
       example:'Les peres, a dos euros el quilo.' },
 
+    { id:'a1-u09-09', type:'listen', level:'a1', category:'Compres',
+      question:'Què no ha de comprar?',
+      text:"Hola, Laia! Avui compres tu, oi? Necessitem mig quilo de pastanagues, un litre de llet i dues ampolles d'aigua. Arròs, no: encara en tenim un paquet.",
+      audio:'a1/a1-u09-09-v1.mp3',
+      options:['Arròs','Llet','Aigua'],
+      correct:0,
+      theory:'«Arròs, no: encara en tenim un paquet.»',
+      example:"Necessitem un litre de llet i un paquet d'arròs." },
+
     // ── MENJAR I BEURE ──
     { id:'a1-u10-01', type:'choice', level:'a1', category:'Menjar i beure',
       question:'No vols sucre al te. Què demanes?',
@@ -3959,6 +4040,15 @@ const DATA = {
       correct:0,
       theory:'«No gaire» vol dir que agrada poc: el te. El cafè li agrada més, i les maduixes, molt.',
       example:"—T'agrada el te? —No gaire." },
+
+    { id:'a1-u10-09', type:'listen', level:'a1', category:'Menjar i beure',
+      question:'Què no li agrada a la Rita?',
+      text:"Hola, Marc! Per al sopar de divendres: a la Rita no li agraden els tomàquets, en Pol no menja formatge, i a mi m'agrada tot. Faig una truita de patates?",
+      audio:'a1/a1-u10-09-v1.mp3',
+      options:['Els tomàquets','El formatge','La truita'],
+      correct:0,
+      theory:"«A la Rita no li agraden els tomàquets»; el formatge és d'en Pol.",
+      example:"No m'agraden els tomàquets." },
 
     // ── NECESSITATS ──
     { id:'a1-u11-01', type:'choice', level:'a1', category:'Necessitats',
@@ -4043,6 +4133,15 @@ const DATA = {
       theory:'«Plou i fa fred». Les altres dues van amb «no»: «no fa sol», «no neva».',
       example:'Avui plou i fa fred.' },
 
+    { id:'a1-u11-09', type:'listen', level:'a1', category:'Necessitats',
+      question:'Què no cal portar?',
+      text:"Atenció! Demà anem d'excursió a la muntanya. Cal portar aigua i una jaqueta, perquè fa fred. No cal portar menjar: dinem en un restaurant.",
+      audio:'a1/a1-u11-09-v1.mp3',
+      options:['Menjar','Aigua','Una jaqueta'],
+      correct:0,
+      theory:'«No cal portar menjar: dinem en un restaurant.»',
+      example:'Cal portar aigua. No cal portar menjar.' },
+
     // ── QUEDAR AMB ALGÚ ──
     { id:'a1-u12-01', type:'reading', level:'a1', category:'Quedar amb algú',
       question:'On es trobaran?',
@@ -4123,6 +4222,15 @@ const DATA = {
       correct:0,
       theory:'Dimecres no pot i dijous tampoc; proposa «divendres a les set».',
       example:'Divendres a les set, davant del centre cívic?' },
+
+    { id:'a1-u12-09', type:'listen', level:'a1', category:'Quedar amb algú',
+      question:'On queden?',
+      text:"—Quedem diumenge? —Sí, em va bé. On quedem? Al parc o a la plaça? —A la plaça no: hi ha molta gent. Davant de la biblioteca, al costat del parc? —D'acord. Fins diumenge!",
+      audio:'a1/a1-u12-09-v1.mp3',
+      options:['Davant de la biblioteca','A la plaça','Al parc'],
+      correct:0,
+      theory:'Queden «davant de la biblioteca», que és al costat del parc.',
+      example:'Quedem al parc o a la plaça?' },
   ],
   b1: [
     // ── IMPERFET I PERIFRÀSTIC B1 ──
@@ -5149,6 +5257,15 @@ const DATA = {
       theory:"«Està nerviosa» és avui; «és tranquil·la», sempre, i «sembla segura», l'aparença.",
       example:'Avui la Marta està nerviosa.' },
 
+    { id:'a2-ses9', type:'listen', level:'a2', category:'Ser, estar i semblar',
+      question:'Com és el veí, de veritat?',
+      text:"Ahir vaig conèixer el meu nou veí. Sembla seriós, però és molt divertit: m'ho vaig passar molt bé parlant amb ell. Avui està una mica trist perquè ha perdut la feina.",
+      audio:'a2/a2-ses9-v1.mp3',
+      options:['Divertit','Seriós','Trist'],
+      correct:0,
+      theory:'«Sembla seriós, però és molt divertit»: és divertit; trist, només ho està avui.',
+      example:'Sembla seriós, però és molt divertit.' },
+
     // ── ADJECTIUS DE CARÀCTER ──
     { id:'a2-adc1', type:'choice', level:'a2', category:'Adjectius de caràcter',
       question:'Quina és la forma femenina correcta de «simpàtic»?',
@@ -5231,6 +5348,15 @@ const DATA = {
       correct:0,
       theory:'«Amable» surt a les dues llistes: en Joan és «simpàtic, divertit i amable»; la Núria, «seriosa, amable i força formal».',
       example:'En Joan i la Núria són amables.' },
+
+    { id:'a2-adc9', type:'listen', level:'a2', category:'Adjectius de caràcter',
+      question:'Com NO ha de ser la persona nova?',
+      text:'Busquem una persona per compartir pis. Som tres persones tranquil·les i ordenades. Volem algú sincer i obert. No volem gent impacient ni egocèntrica.',
+      audio:'a2/a2-adc9-v1.mp3',
+      options:['Impacient','Sincera','Oberta'],
+      correct:0,
+      theory:'«No volem gent impacient ni egocèntrica»; sincera i oberta, sí.',
+      example:'Busquem una persona sincera i oberta.' },
 
     // ── PASSAT PERIFRÀSTIC ──
     { id:'a2-pas1', type:'fill', level:'a2', category:'Passat perifràstic',
@@ -5375,6 +5501,15 @@ const DATA = {
       theory:'«No el trobo»: «el» substitueix «el telèfon». «Les tinc» són les claus.',
       example:'—I el teu telèfon? —No el trobo!' },
 
+    { id:'a2-pfa9', type:'listen', level:'a2', category:'Pronoms febles A2',
+      question:'A qui ha vist?',
+      text:"Hola, mama! Ja he vist la Laia: l'he trobada al mercat. En Marc, no l'he vist, però li he enviat un missatge. Les seves germanes, les veuré dissabte.",
+      audio:'a2/a2-pfa9-v1.mp3',
+      options:['La Laia','En Marc','Les germanes'],
+      correct:0,
+      theory:"«L'he trobada al mercat» és la Laia; en Marc, «no l'he vist»; les germanes, «les",
+      example:"Has vist la Laia? Sí, l'he vista al mercat." },
+
     // ── IMPERFET D'INDICATIU ──
     { id:'a2-imp1', type:'fill', level:'a2', category:"Imperfet d'indicatiu",
       question:"Omple amb l'imperfet correcte:",
@@ -5458,6 +5593,15 @@ const DATA = {
       theory:'«Els diumenges anàvem a la platja». La bicicleta era a la tarda, i el carrer, cada dia.',
       example:'Els diumenges anàvem a la platja.' },
 
+    { id:'a2-imp9', type:'listen', level:'a2', category:"Imperfet d'indicatiu",
+      question:'On treballava fa deu anys?',
+      text:'Fa deu anys vivia a Girona i treballava en una botiga. Cada dia hi anava en bicicleta. Ara visc a Tarragona i treballo en un hospital. I de petit, volia treballar en una escola!',
+      audio:'a2/a2-imp9-v1.mp3',
+      options:['En una botiga','En un hospital','En una escola'],
+      correct:0,
+      theory:'«Fa deu anys… treballava en una botiga»; ara treballa en un hospital.',
+      example:'Abans treballava en una botiga; ara treballo en un hospital.' },
+
     // ── LÈXIC A2: CARÀCTER I EMOCIONS ──
     { id:'a2-lex1', type:'choice', level:'a2', category:"Lèxic A2: caràcter i emocions",
       question:"Quina expressió s'usa per dir que algú sent molta vergonya i vol desaparèixer?",
@@ -5509,6 +5653,15 @@ const DATA = {
       theory:"«Vam veure una pel·lícula» és ahir. Al concert «no hi va anar», i al teatre va anar-hi abans-d'ahir.",
       example:'Ahir vam veure una pel·lícula.' },
 
+    { id:'a2-pas9', type:'listen', level:'a2', category:'Passat perifràstic',
+      question:'Quan va anar a Montserrat?',
+      text:"Hola, Joan! Vaig arribar a Barcelona fa una setmana. El primer dia vaig visitar la Sagrada Família, i fa dos dies vam anar a Montserrat amb uns amics. L'any passat no vaig poder venir, però aquest any sí!",
+      audio:'a2/a2-pas9-v1.mp3',
+      options:['Fa dos dies','Fa una setmana',"L'any passat"],
+      correct:0,
+      theory:'«Fa dos dies vam anar a Montserrat»; fa una setmana va arribar.',
+      example:'Fa dos dies vam anar a Montserrat.' },
+
     { id:'a2-lex4', type:'reading', level:'a2', category:"Lèxic A2: caràcter i emocions",
       text:"Un dia vaig anar a buscar el meu nebot a l'escola. Llavors, un senyor gran em va dir que el nen havia estat molt bo. Jo li vaig dir: «Quin avi tan simpàtic que tens!». El nen, molt enfadat, em va respondre: «No és el meu avi, és el meu pare!». La veritat és que em vaig posar molt vermella.",
       audio:'a2/a2-lex4-v1.mp3',
@@ -5544,6 +5697,15 @@ const DATA = {
       correct:0,
       theory:"«No estic trista: estic cansada» i «una mica nerviosa». Qui està content és l'altre.",
       example:'Estic cansada i una mica nerviosa.' },
+
+    { id:'a2-lex8', type:'listen', level:'a2', category:'Lèxic A2: caràcter i emocions',
+      question:"Com es va quedar l'altra noia?",
+      text:'Dissabte vaig anar a una festa amb un vestit nou. Quan vaig arribar, una altra noia portava el mateix vestit! Ella es va quedar molt sorpresa. Jo em vaig posar vermella: estava molt avergonyida. Per sort, ningú no es va enfadar: al final, vam riure totes dues.',
+      audio:'a2/a2-lex8-v1.mp3',
+      options:['Sorpresa','Avergonyida','Enfadada'],
+      correct:0,
+      theory:'«Ella es va quedar molt sorpresa»; avergonyida, la que parla.',
+      example:'Es va quedar molt sorpresa.' },
 
 
     // PREGUNTES I INTERROGACIÓ
@@ -5621,6 +5783,15 @@ const DATA = {
       correct:0,
       theory:"L'última pregunta és «quant costa?», que demana el preu. «On» demana el lloc, i «quan», el moment.",
       example:'—I quant costa? —Trenta euros.' },
+
+    { id:'a2-pi9', type:'listen', level:'a2', category:'Preguntes i interrogació',
+      question:'Quina pregunta no respon?',
+      text:'—Bon dia! És una enquesta de la biblioteca. Quants anys té? —Quaranta-dos. —On viu? —Aquí, a Sabadell. —I on treballa? —Ui, això prefereixo no dir-ho.',
+      audio:'a2/a2-pi9-v1.mp3',
+      options:['On treballa','Quants anys té','On viu'],
+      correct:0,
+      theory:'A «On treballa?» respon «prefereixo no dir-ho».',
+      example:'—On treballa? —Prefereixo no dir-ho.' },
   ],
 
   b2: [
