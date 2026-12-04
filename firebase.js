@@ -153,6 +153,7 @@ window.fbDeleteAccount = async (password) => {
   const esborraEnquesta = () => deleteDoc(doc(db, 'enquestes', user.uid)).catch(() => {});
 
   const wipe = async () => {
+    await esborraJoc(user);
     await esborraLliga(user);
     await esborraEnquesta();
     await deleteDoc(ref).catch(() => {}); // potser ja esborrat en un intent previ
@@ -160,8 +161,9 @@ window.fbDeleteAccount = async (password) => {
   };
 
   try {
-    // La lliga primer: per saber què cal esborrar es llegeix el document de
+    // El joc i la lliga primer: per saber què cal esborrar es llegeix el document de
     // l'usuari, i les regles demanen que el lid encara existeixi.
+    await esborraJoc(user);
     await esborraLliga(user);
     await esborraEnquesta();
     await deleteDoc(ref);
@@ -277,6 +279,7 @@ async function llegeixEstatLliga(user) {
   }
   const d = snap.exists() ? snap.data() : {};
   return { lid: d.lliga?.lid || null, dins: !!d.lliga?.dins, clau: d.pseudonimClau || null,
+           jocRanquing: !!d.jocRanquing,
            camps: Object.keys(d).length, pendents: snap.metadata.hasPendingWrites };
 }
 
@@ -323,6 +326,12 @@ window.fbReservaPseudonim = async (pseudonim, clau) => {
     // Si ja és a la lliga, el perfil públic mostra el pseudònim nou.
     if (estat.dins && estat.lid) {
       await setDoc(doc(db, 'lligaPerfils', estat.lid), { pseudonim, clau }, { merge: true });
+    }
+    // I el rànquing del joc d'aquesta setmana, si hi surt (les setmanes passades es queden amb
+    // el d'abans). Si aquesta setmana encara no hi ha jugat, no hi ha res a canviar.
+    if (estat.jocRanquing && estat.lid && window.setmanaMadrid) {
+      await updateDoc(doc(db, 'jocSetmanes', window.setmanaMadrid(Date.now()), 'participants', estat.lid),
+        { pseudonim, clau }).catch(() => {});
     }
     return { ok: true };
   } catch (e) {
@@ -458,6 +467,144 @@ window.fbJocRepte = async (dia) => {
     const d = snap.data();
     return { num: d.num, grups: d.grups };
   } catch (e) { console.warn('[Joc] Error llegint el repte:', e.code); return null; }
+};
+
+// El que el núvol sap del joc d'aquest compte: el lid i la reserva del pseudònim (els de la
+// lliga), si ha triat sortir al rànquing, i els resultats de cada dia (jocPrivat: {e, t, g}).
+// Del servidor o res; null si no s'ha pogut llegir.
+window.fbJocEstat = async () => {
+  const user = auth.currentUser;
+  if (!user) return null;
+  try {
+    const [e, priv] = await Promise.all([
+      llegeixEstatLliga(user),
+      getDocFromServer(doc(db, 'jocPrivat', user.uid)),
+    ]);
+    return { lid: e.lid, clau: e.clau, ranquing: e.jocRanquing,
+             dies: priv.exists() ? (priv.data().dies || {}) : {} };
+  } catch (e) { console.warn('[Joc] Error llegint l\'estat:', e.code); return null; }
+};
+
+// Desa el resultat d'un dia: al document privat (sempre) i, si es dona «perfil» ({lid,
+// pseudonim, clau}), al rànquing de la setmana. Tots dos en un lot: les regles demanen que el
+// registre privat hi sigui (getAfter). Es pot cridar tantes vegades com calgui: el que ja hi
+// és no es torna a escriure.
+//   dia 'AAAAMMDD', setmana 'AAAA-MM-DD', r {e, t, g}
+// Torna { ok: true, publica } (publica: si el dia és al rànquing), { ok: false, reason:
+// 'un-altre', remot } si el núvol ja té un altre resultat d'aquell dia (jugat en un altre
+// dispositiu: mana aquell), o { ok: false, reason } si no s'ha pogut.
+// Si el rànquing es denega (el dia ja és tancat, o el pseudònim ja no és seu), el resultat es
+// desa igualment al document privat, per a les estadístiques: publica = false.
+window.fbJocPuja = async (dia, setmana, r, perfil) => {
+  const user = auth.currentUser;
+  if (!user) return { ok: false, reason: 'no-user' };
+  const privRef = doc(db, 'jocPrivat', user.uid);
+  try {
+    const priv = await getDocFromServer(privRef);
+    const remot = priv.exists() ? (priv.data().dies || {})[dia] : undefined;
+    if (remot && (remot.e !== r.e || remot.t !== r.t)) return { ok: false, reason: 'un-altre', remot };
+    let pRef = null;
+    if (perfil) {
+      pRef = doc(db, 'jocSetmanes', setmana, 'participants', perfil.lid);
+      const ps = await getDocFromServer(pRef);
+      if (ps.exists() && dia in (ps.data().dies || {})) pRef = null;   // ja hi és
+    }
+    const escriu = async (ambPublica) => {
+      const lot = writeBatch(db);
+      if (!remot) lot.set(privRef, { ultim: dia, dies: { [dia]: { e: r.e, t: r.t, g: r.g } } }, { merge: true });
+      if (ambPublica) {
+        lot.set(pRef, { pseudonim: perfil.pseudonim, clau: perfil.clau, ultim: dia,
+                        dies: { [dia]: { e: r.e, t: r.t } } }, { merge: true });
+      }
+      if (!remot || ambPublica) await lot.commit();
+    };
+    if (!pRef) { await escriu(false); return { ok: true, publica: !!perfil }; }
+    try { await escriu(true); return { ok: true, publica: true }; }
+    catch (e) {
+      if (e.code !== 'permission-denied') throw e;
+      await escriu(false);
+      return { ok: true, publica: false };
+    }
+  } catch (e) {
+    console.warn('[Joc] Error desant el resultat:', e.code);
+    return { ok: false, reason: e.code || e.message };
+  }
+};
+
+// Entrar al rànquing del joc: el pseudònim (el de la lliga i de tota l'app) i, si el compte
+// encara no en té, el lid de la lliga, amb lliga.dins = false (no entra a la Lliga). Mateix lot
+// que fbLligaEntra: les regles no deixen canviar el lid un cop posat ni tenir-ne dos.
+window.fbJocEntraRanquing = async (pseudonim, clau) => {
+  const user = auth.currentUser;
+  if (!user) return { ok: false, reason: 'no-user' };
+  const r = await window.fbReservaPseudonim(pseudonim, clau);
+  if (!r.ok) return r;
+  try {
+    let { lid } = await llegeixEstatLliga(user);
+    const meu = doc(db, 'users', user.uid);
+    if (!lid) {
+      lid = nouLid();
+      const lot = writeBatch(db);
+      lot.set(meu, { lliga: { lid, dins: false }, jocRanquing: true }, { merge: true });
+      lot.set(doc(db, 'lligaIds', lid), { uid: user.uid });
+      await lot.commit();
+    } else {
+      await setDoc(meu, { jocRanquing: true }, { merge: true });
+    }
+    return { ok: true, lid };
+  } catch (e) {
+    console.warn('[Joc] Error entrant al rànquing:', e.code);
+    return { ok: false, reason: e.code || e.message };
+  }
+};
+
+// El rànquing d'una setmana: pseudònim i resultats de cada dia de tothom qui hi surt.
+// Del servidor o res: si falla, llança (qui crida ho diu).
+window.fbJocRanquing = async (setmana) => {
+  const s = await getDocsFromServer(collection(db, 'jocSetmanes', setmana, 'participants'));
+  return s.docs.map(d => ({ lid: d.id, pseudonim: d.data().pseudonim || '', dies: d.data().dies || {} }));
+};
+
+// Els resultats de totes les setmanes al rànquing del joc (les setmanes les dona joc.js). Per
+// sortir del rànquing i en esborrar el compte. Abans d'esborrar lligaIds i el document de
+// l'usuari: les regles hi miren el lid per saber que és seu.
+async function esborraRanquingJoc(user) {
+  const { lid } = await llegeixEstatLliga(user);
+  if (!lid) return;
+  const setmanes = window.jocTotesLesSetmanes?.() || [];
+  await Promise.all(setmanes.map(s =>
+    deleteDoc(doc(db, 'jocSetmanes', s, 'participants', lid)).catch(() => {})));
+}
+
+// Sortir del rànquing: retira el consentiment. S'esborren els resultats de totes les setmanes
+// (hi porten el pseudònim); les estadístiques (jocPrivat) es queden.
+window.fbJocSurtRanquing = async () => {
+  const user = auth.currentUser;
+  if (!user) return { ok: false, reason: 'no-user' };
+  try {
+    await esborraRanquingJoc(user);
+    await setDoc(doc(db, 'users', user.uid), { jocRanquing: false }, { merge: true });
+    return { ok: true };
+  } catch (e) {
+    console.warn('[Joc] Error sortint del rànquing:', e.code);
+    return { ok: false, reason: e.code || e.message };
+  }
+};
+
+// En esborrar el compte: el rànquing de totes les setmanes i el document privat.
+async function esborraJoc(user) {
+  try {
+    await esborraRanquingJoc(user);
+    await deleteDoc(doc(db, 'jocPrivat', user.uid)).catch(() => {});
+  } catch (e) { console.warn('[Joc] Error esborrant les dades del joc:', e.code); }
+}
+
+// Apunta d'on ha vingut un compte nou (ara, només «joc»: vegeu jocArribatPelJoc a joc.js).
+window.fbDesaOrigen = async (origen) => {
+  const user = auth.currentUser;
+  if (!user) return;
+  try { await setDoc(doc(db, 'users', user.uid), { origen }, { merge: true }); }
+  catch (e) { console.warn('[FB] Error desant l\'origen:', e.code); }
 };
 
 // En esborrar el compte: punts de totes les setmanes, perfil públic, identitat i
