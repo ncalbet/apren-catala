@@ -514,10 +514,11 @@
     .ct-card.ct-inici-avis.blau { background:var(--accent-blue-bg);border-left:3px solid var(--accent-blue-text); }
     .ct-inici-avis.blau a { color:var(--accent-blue-text); }
     /* ── Joc diari (joc.js, 3/12/2026) ──
-       Colors propis dels grups, del més fàcil al més difícil: blau verdós, ambre, vermell i
-       blau marí (en fosc, pissarra: el marí no es distingiria de la targeta). Tots amb text
-       blanc per sobre de 4,5:1. No són els del joc del NYT a posta (decisió del 3/12). Si es
-       canvien, cal canviar també els quadrats de JOC_QUADRATS (joc.js). */
+       Colors dels grups, del més fàcil al més difícil: verd, blau, taronja i granat, una escala
+       que s'entén sola (proposta de l'usuari, 4/12). El vermell és granat perquè no es confongui
+       amb el taronja, tampoc amb daltonisme (protanopia i deuteranopia, simulades): la distància
+       mínima entre dos grups és la mateixa que amb els colors d'abans. Tots amb text blanc per
+       sobre de 4,5:1. Si es canvien, cal canviar també els quadrats de JOC_QUADRATS (joc.js). */
     .joc { max-width:520px;margin:0 auto; }
     .joc-tauler { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px; }
     .joc-fitxa { min-width:0;min-height:58px;padding:4px 3px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface-2);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;line-height:1.15;cursor:pointer;-webkit-tap-highlight-color:transparent; }
@@ -526,11 +527,10 @@
     .joc-fitxa.sel { background:var(--c1);border-color:var(--c1);color:#fff; }
     [data-theme="dark"] .joc-fitxa.sel { background:#fbbf24;border-color:#fbbf24;color:#1a2433; }
     .joc-grup { border-radius:10px;padding:10px 12px;margin-bottom:6px;color:#fff;text-align:center; }
-    .joc-g0 { background:#0e7490; }
-    .joc-g1 { background:#b45309; }
-    .joc-g2 { background:#be123c; }
-    .joc-g3 { background:#1a2f4e; }
-    [data-theme="dark"] .joc-g3 { background:#475569; }
+    .joc-g0 { background:#047857; }
+    .joc-g1 { background:#1d4ed8; }
+    .joc-g2 { background:#c2410c; }
+    .joc-g3 { background:#7f1d1d; }
     .joc-grup-nom { font-weight:700;font-size:14px;letter-spacing:0.02em; }
     .joc-grup-paraules { font-size:14px;margin-top:2px; }
     .joc-grup-explica { font-size:13px;margin-top:6px;line-height:1.45;opacity:0.95; }
