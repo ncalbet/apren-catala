@@ -541,6 +541,43 @@
     .joc-punt.fet { background:var(--danger);border-color:var(--danger); }
     .joc-botons { display:flex;gap:8px; }
     .joc-botons .ct-btn { flex:1;padding:11px 6px; }
+    /* Al final: el rànquing del dia, el de la setmana i les estadístiques (part 2, 4/12/2026) */
+    .joc-extres { margin-top:18px; }
+    .joc-pestanyes { display:flex;gap:4px;background:var(--surface-2);border-radius:10px;padding:3px;margin-bottom:12px; }
+    .joc-pestanya { flex:1;border:none;background:none;border-radius:8px;padding:8px 4px;font-family:inherit;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer; }
+    .joc-pestanya.activa { background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,0.08); }
+    /* Al fosc, --surface i --surface-2 són gairebé el mateix to: la pestanya activa, més clara. */
+    [data-theme="dark"] .joc-pestanya.activa { background:#3a4b66;color:#fff; }
+    .joc-nota { font-size:14px;color:var(--text-soft);line-height:1.55;margin:0 0 12px; }
+    .joc-llista { margin-bottom:10px; }
+    .joc-fila { display:flex;align-items:center;gap:10px;padding:9px 10px;border-bottom:1px solid var(--border); }
+    .joc-fila.meva { background:var(--accent-blue-bg);color:var(--accent-blue-text);border-radius:10px;border-bottom-color:transparent;font-weight:700; }
+    .joc-fila-pos { width:26px;text-align:center;font-weight:700;color:var(--muted);flex-shrink:0; }
+    .joc-fila.meva .joc-fila-pos { color:var(--accent-blue-text); }
+    .joc-fila-nom { flex:1;min-width:0;overflow-wrap:anywhere; }
+    .joc-fila-sota { font-size:12px;font-weight:400;color:var(--muted);margin-top:1px; }
+    .joc-fila.meva .joc-fila-sota { color:var(--accent-blue-text); }
+    .joc-fila-dada { flex-shrink:0;font-size:14px;font-weight:600;text-align:right; }
+    .joc-com { font-size:13px;color:var(--muted);margin:6px 0 14px; }
+    .joc-com summary { cursor:pointer;padding:4px 0; }
+    .joc-com p { margin:4px 0 0;line-height:1.5; }
+    .joc-etiqueta { font-size:11px;font-weight:700;color:var(--muted);letter-spacing:0.5px;display:block;margin-bottom:4px; }
+    .joc-error { font-size:13px;color:var(--danger);min-height:18px;margin:6px 0; }
+    .joc-enllac { background:none;border:none;color:var(--muted);font-size:13px;text-decoration:underline;cursor:pointer;padding:4px 0;font-family:inherit; }
+    /* Estadístiques: cinc xifres i la distribució. Una sola sèrie: un sol color, sense llegenda,
+       amb el nombre escrit al costat de cada barra (amb el color del text, no el de la barra). */
+    .joc-xifres { display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:16px; }
+    .joc-xifra { text-align:center;background:var(--surface-2);border-radius:10px;padding:10px 2px; }
+    .joc-xifra-n { font-family:'Fraunces',serif;font-size:22px;color:var(--heading);line-height:1.1; }
+    .joc-xifra-t { font-size:11px;color:var(--muted);margin-top:3px;line-height:1.2; }
+    .joc-barres-titol { font-size:13px;color:var(--text-soft);margin-bottom:8px; }
+    .joc-barra-fila { display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:13px;color:var(--text-soft); }
+    .joc-barra-fila.avui { font-weight:700;color:var(--text); }
+    .joc-barra-nom { width:68px;flex-shrink:0; }
+    .joc-barra-pista { flex:1;min-width:0;height:14px; }
+    .joc-barra { height:100%;background:#2563eb;border-radius:0 4px 4px 0; }
+    [data-theme="dark"] .joc-barra { background:#3b82f6; }
+    .joc-barra-n { width:28px;flex-shrink:0;text-align:right; }
   </style>
 </head>
 <body>
