@@ -23,7 +23,7 @@ const JOC_NOM = 'Lligacaps';
 const JOC_OBERTURA = null;
 // Segons. Ha de ser el mateix que el mínim de jocResultatValid a firestore.rules
 // (tests_joc.cjs en prova la paritat).
-const JOC_TEMPS_MIN = 20;
+const JOC_TEMPS_MIN = 10;
 const JOC_ERRORS_MAX = 4;
 const JOC_KEY = 'cat_joc_v1';
 const JOC_ENLLAC = 'app.aprencatala.cat/?joc';

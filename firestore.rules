@@ -309,7 +309,7 @@ service cloud.firestore {
     function jocResultatValid(x, dia) {
       return x is map && x.keys().hasOnly(['e', 't'])
         && enterEntre(x.e, 0, 4)
-        && x.t is int && x.t >= 20
+        && x.t is int && x.t >= 10
         && x.t <= (request.time - get(/databases/$(database)/documents/jocReptes/$(dia)).data.obre).seconds();
     }
 
