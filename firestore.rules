@@ -57,10 +57,18 @@ service cloud.firestore {
         && (!('correctorVoluntari' in pr) || textFins(pr.correctorVoluntari, 40))
         && (!('idioma' in pr) || pr.idioma in ['ca', 'es', 'en']);
     }
+    // origen i jocRanquing (joc diari, 4/12/2026): «joc» si el compte es va fer després d'arribar
+    // a l'app per l'enllaç del joc; i si la persona ha triat sortir al rànquing del joc. ⚠️ Com
+    // l'idioma: un cop n'hi hagi de desats, no es poden treure d'aquí. I aquestes regles s'han de
+    // publicar ABANS d'encendre el joc (JOC_OBERTURA): si no, el primer desat d'un d'aquests dos
+    // camps es denega.
     function usuariValid(d) {
       return d.keys().hasOnly(['progress', 'progressAt', 'profile', 'lliga', 'pseudonimClau',
                                'fcmToken', 'notificacionsActives', 'notifHour', 'notifFrequency',
-                               'notifLastSent', 'notifLastMilestone', 'notifSendCount'])
+                               'notifLastSent', 'notifLastMilestone', 'notifSendCount',
+                               'origen', 'jocRanquing'])
+        && (!('origen' in d) || d.origen in ['joc'])
+        && (!('jocRanquing' in d) || d.jocRanquing is bool)
         && (!('progress' in d) || d.progress is map)
         && (!('progressAt' in d) || d.progressAt is number)
         && (!('profile' in d) || perfilValid(d.profile))
