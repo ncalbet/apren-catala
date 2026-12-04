@@ -6743,7 +6743,11 @@ function pantallaInicial() {
 }
 function obrePantallaInicial() {
   const inicial = pantallaInicial();
-  if (inicial === 'joc') showTab('joc');
+  if (inicial === 'joc') {
+    // Qui hi arriba sense haver fet servir mai l'app, «ha arribat pel joc» (origen del compte).
+    if (shouldShowOnboarding()) jocApuntaArribada();
+    showTab('joc');
+  }
   else if (inicial === 'idioma') renderTriaIdioma();
   else if (inicial === 'compte') showAuthSplash();
   else if (inicial === 'acollida') renderOnboarding();
@@ -8276,6 +8280,8 @@ document.addEventListener('visibilitychange', () => {
 const REFRESCOS_SESSIO = [
   user => { if (user) return lligaRefrescaTargeta(); },   // en sortir, ja ho fa el gestor de sota
   user => correctorSessioCanvia(user),
+  // El joc diari: puja la partida jugada sense compte i, si s'hi és, torna a pintar el joc.
+  user => { if (typeof jocSessioCanvia === 'function') jocSessioCanvia(user); },
 ];
 function refrescaAmbSessio(user) {
   return Promise.allSettled(REFRESCOS_SESSIO.map(f => { try { return Promise.resolve(f(user)); } catch (e) { return Promise.resolve(); } }));
@@ -8358,6 +8364,8 @@ async function sincronitzaProgres() {
       if (!cloud) {
         // Primer inici de sessió: el progrés d'aquí puja al núvol
         window.fbSaveProgress?.(progress);
+        // I, si va arribar a l'app pel joc diari, el compte ho apunta (decisió del 3/12).
+        if (typeof jocArribatPelJoc === 'function' && jocArribatPelJoc()) window.fbDesaOrigen?.('joc');
         return;
       }
       carregaProgresNuvol(cloud);
