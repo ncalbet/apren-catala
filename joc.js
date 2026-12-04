@@ -15,7 +15,11 @@
 //
 // Aquest fitxer es carrega abans de l'script d'index.html i només declara constants i
 // funcions: no fa res en carregar-se. Fa servir, en cridar-les, funcions d'index.html
-// (escText, diaMadrid, obreTeoriaTema, _setNav).
+// (escText, diaMadrid, obreTeoriaTema, _navState; i, per al rànquing, getPseudo,
+// pseudonimValid, clauPseudonim, PSEUDO_*, desaLligaLocal, showConfirm, showAlert,
+// fbHandleSignIn, showEmailAuthModal i _googleSVG) i les de firebase.js (window.fbJoc*).
+// index.html li crida jocSessioCanvia (en iniciar o tancar la sessió), jocApuntaArribada i
+// jocArribatPelJoc.
 
 const JOC_NOM = 'Lligacaps';
 // L'interruptor: el dia que s'encén (ms) o null mentre és apagat. Apagat, només el veu qui
@@ -144,6 +148,106 @@ function jocTextCompartir(repte, p) {
   return `${JOC_NOM} núm. ${repte.num}\n${files.join('\n')}\n${resum}\n${JOC_ENLLAC}`;
 }
 
+// ── Resultats, rànquings i estadístiques (part 2, 4/12/2026) ──
+
+// El resultat d'una partida acabada, tal com es desa: e = errors (4 = no resolta; el quart
+// error l'acaba), t = segons, g = el registre d'intents. El temps, com a mínim JOC_TEMPS_MIN:
+// les regles no n'admeten menys, i una partida perduda de quatre tocs ràpids també s'ha de
+// poder desar (només hi perd: el temps desempata a favor de qui en fa menys).
+function jocResultat(p) {
+  return { e: p.errors, t: Math.max(jocSegons(p) || 0, JOC_TEMPS_MIN), g: p.intents.slice() };
+}
+
+// Refà una partida des del registre d'intents (la d'avui jugada en un altre dispositiu): el
+// mateix resultat, el mateix ordre de grups trobats i el mateix temps.
+function jocPartidaDeRegistre(clau, g) {
+  let p = jocPartidaNova(clau, 0);
+  for (const t of g || []) {
+    const [sel, ms] = String(t).split('@');
+    p = jocIntenta(p, sel.split(',').map(Number), +ms || 0).partida;
+  }
+  return p;
+}
+
+// Dates dels reptes (AAAAMMDD, el dia de Madrid). Sense hores: amb UTC no hi ha canvis d'hora.
+function jocDataDe(dia) {
+  const s = String(dia);
+  return new Date(Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8)));
+}
+function jocSumaDies(dia, n) {
+  const t = jocDataDe(dia);
+  t.setUTCDate(t.getUTCDate() + n);
+  return t.toISOString().slice(0, 10).replace(/-/g, '');
+}
+// La setmana d'un dia: el seu dilluns, AAAA-MM-DD. És el camp «setmana» de cada repte a
+// Firestore i el nom del document del rànquing (com la lliga).
+function jocSetmanaDe(dia) {
+  const t = jocDataDe(dia);
+  t.setUTCDate(t.getUTCDate() - (t.getUTCDay() + 6) % 7);
+  return t.toISOString().slice(0, 10);
+}
+// Totes les setmanes on hi pot haver resultats d'aquest compte (per sortir del rànquing i per
+// esborrar el compte): des de la setmana que es va fer el joc fins a la d'avui.
+const JOC_PRIMERA_SETMANA = '2026-11-30';
+function jocTotesLesSetmanes(avui = String(diaMadrid(Date.now()))) {
+  const fins = jocSetmanaDe(avui), totes = [];
+  for (let s = JOC_PRIMERA_SETMANA; s <= fins; s = jocSetmanaDe(jocSumaDies(s.replace(/-/g, ''), 7))) totes.push(s);
+  return totes;
+}
+if (typeof window !== 'undefined') window.jocTotesLesSetmanes = jocTotesLesSetmanes;
+
+// Punts de la setmana per a cada dia jugat (decisió del 4/12): 5 sense errors, 4 amb un, 3 amb
+// dos, 2 amb tres i 1 si no es resol. Jugar sempre suma.
+const JOC_PUNTS = [5, 4, 3, 2, 1];
+function jocPuntsDia(e) { return JOC_PUNTS[Math.min(Math.max(e | 0, 0), JOC_ERRORS_MAX)]; }
+
+// Posicions amb empats: qui empata comparteix posició (1, 1, 3…), com la lliga.
+function jocAmbPosicions(files, igual) {
+  files.forEach((f, i) => { f.posicio = (i > 0 && igual(f, files[i - 1])) ? files[i - 1].posicio : i + 1; });
+  return files;
+}
+// El rànquing d'un dia: menys errors; si hi ha empat, menys temps.
+function jocRanquingDia(parts, dia) {
+  const files = parts.filter(p => p.dies && p.dies[dia])
+    .map(p => ({ lid: p.lid, pseudonim: p.pseudonim, e: p.dies[dia].e, t: p.dies[dia].t }));
+  files.sort((a, b) => a.e - b.e || a.t - b.t || a.pseudonim.localeCompare(b.pseudonim, 'ca'));
+  return jocAmbPosicions(files, (a, b) => a.e === b.e && a.t === b.t);
+}
+// El rànquing de la setmana: més punts; si hi ha empat, menys temps en total.
+function jocRanquingSetmana(parts) {
+  const files = parts.map(p => {
+    const dies = Object.values(p.dies || {});
+    return { lid: p.lid, pseudonim: p.pseudonim, dies: dies.length,
+             punts: dies.reduce((s, d) => s + jocPuntsDia(d.e), 0),
+             t: dies.reduce((s, d) => s + (d.t || 0), 0) };
+  }).filter(f => f.dies > 0);
+  files.sort((a, b) => b.punts - a.punts || a.t - b.t || a.pseudonim.localeCompare(b.pseudonim, 'ca'));
+  return jocAmbPosicions(files, (a, b) => a.punts === b.punts && a.t === b.t);
+}
+
+// Estadístiques personals (decisió del 4/12): partides, % de resoltes, perfectes, ratxa i
+// millor ratxa, i quantes n'has acabat amb 0, 1, 2 i 3 errors i quantes no has resolt.
+// La ratxa són dies SEGUITS JUGATS, guanyats o no. La d'ara continua viva si avui encara no
+// s'ha jugat i ahir sí.
+//   dies: { AAAAMMDD: { e } }
+function jocEstadistiques(dies, avui) {
+  const claus = Object.keys(dies || {}).filter(k => /^\d{8}$/.test(k)).sort();
+  const distribucio = [0, 0, 0, 0, 0];
+  for (const k of claus) distribucio[Math.min(Math.max(dies[k].e | 0, 0), JOC_ERRORS_MAX)]++;
+  let millor = 0, seguits = 0, abans = null;
+  for (const k of claus) {
+    seguits = (abans && jocSumaDies(abans, 1) === k) ? seguits + 1 : 1;
+    millor = Math.max(millor, seguits);
+    abans = k;
+  }
+  let ratxa = 0;
+  for (let d = (avui in dies) ? avui : jocSumaDies(avui, -1); d in dies; d = jocSumaDies(d, -1)) ratxa++;
+  const partides = claus.length;
+  const resoltes = partides - distribucio[JOC_ERRORS_MAX];
+  return { partides, resoltes, percent: partides ? Math.round(100 * resoltes / partides) : 0,
+           perfectes: distribucio[0], ratxa, millor, distribucio };
+}
+
 // ── Estat d'aquest dispositiu ──
 // { partides: { AAAAMMDD | 'prova': partida } }. La de prova no compta per a res.
 function jocLocal() {
@@ -158,6 +262,125 @@ function jocEsborraPartida(clau) {
   const l = jocLocal();
   if (l.partides) delete l.partides[clau];
   try { localStorage.setItem(JOC_KEY, JSON.stringify(l)); } catch (e) {}
+}
+// Les partides de debò acabades d'aquest dispositiu (no la de prova).
+function jocPartidesAcabades() {
+  return Object.values(jocLocal().partides || {}).filter(p => p && /^\d{8}$/.test(p.clau) && p.fi !== null);
+}
+
+// ── Qui arriba pel joc (decisió del 3/12: «el compte apunta que ha arribat pel joc») ──
+// Es diu que hi ha arribat qui obre l'app per primer cop amb l'enllaç del joc (encara sense
+// l'acollida feta). Si després es fa el compte, s'apunta origen: 'joc' (sincronitzaProgres
+// d'index.html, en el primer inici de sessió d'un compte sense progrés al núvol).
+function jocApuntaArribada() {
+  if (jocModeProva()) return;
+  const l = jocLocal();
+  if (l.arribada) return;
+  try { localStorage.setItem(JOC_KEY, JSON.stringify({ ...l, arribada: Date.now() })); } catch (e) {}
+}
+function jocArribatPelJoc() { return !!jocLocal().arribada; }
+
+// ── El núvol (part 2, 4/12/2026) ──
+// Amb sessió, cada partida acabada es puja al document privat (estadístiques i registre per a
+// l'script de trampes) i, si la persona ha triat sortir al rànquing, al de la setmana. Cada
+// partida porta al dispositiu:
+//   privat: true     ja és al document privat
+//   publica: true    ja és al rànquing; false: no hi ha pogut anar (dia tancat); sense: per fer
+// Sense sessió, la partida es queda aquí i es puja en iniciar-la: «si algú es fa el compte just
+// després de jugar, la partida d'aquell dia compta» (decisió del 3/12).
+let _jocEstat = null;          // { uid, lid, clau, ranquing, dies } del núvol (fbJocEstat)
+let _jocEstatCarregant = null; // la lectura en curs (una promesa)
+let _jocEstatIntentAt = 0;
+let _jocPujant = false;
+
+// Llegeix l'estat del núvol, un cop per sessió (o si es força). Sense connexió, ho torna a
+// provar com a molt cada 30 s: renderJoc la crida a cada toc.
+function jocRefrescaEstat(forca = false) {
+  const user = window.fbUser;
+  if (!user) return Promise.resolve(null);
+  if (_jocEstatCarregant) return _jocEstatCarregant;
+  if (!forca && _jocEstat && _jocEstat.uid === user.uid) return Promise.resolve(_jocEstat);
+  if (!forca && Date.now() - _jocEstatIntentAt < 30 * 1000) return Promise.resolve(null);
+  _jocEstatIntentAt = Date.now();
+  _jocEstatCarregant = (async () => {
+    let e = null;
+    try { e = await window.fbJocEstat?.(); } catch (err) { e = null; }
+    if (!e || !window.fbUser || window.fbUser.uid !== user.uid) return null;
+    _jocEstat = { ...e, dies: { ...(e.dies || {}) }, uid: user.uid };
+    jocAdoptaRemota();
+    return _jocEstat;
+  })().finally(() => { _jocEstatCarregant = null; });
+  return _jocEstatCarregant;
+}
+
+// La partida d'avui jugada en un altre dispositiu mana: és la que ja compta. Si aquí no se
+// n'havia començat cap (o no s'havia acabat, o n'hi ha una altra), es refà la d'allà.
+function jocAdoptaRemota() {
+  if (!_jocEstat || !_jocRepte || _jocRepte.prova) return false;
+  const clau = _jocRepte.clau, remot = _jocEstat.dies[clau];
+  if (!remot || !Array.isArray(remot.g)) return false;
+  const local = jocLocal().partides?.[clau];
+  if (local && local.fi !== null && local.errors === remot.e && jocResultat(local).t === remot.t) {
+    if (!local.privat) jocDesaPartida({ ...local, privat: true });
+    return false;
+  }
+  jocDesaPartida({ ...jocPartidaDeRegistre(clau, remot.g), privat: true });
+  _jocSel = [];
+  _jocMissatge = local ? 'Ja havies jugat el repte d\'avui en un altre dispositiu: compta aquella partida.' : '';
+  return true;
+}
+
+// Amb quin nom surt al rànquing: el pseudònim d'aquest dispositiu, si és el reservat del
+// compte. Si no (l'ha buidat, o el d'aquí és vell), aquell dia no va al rànquing.
+function jocPerfilRanquing() {
+  if (!_jocEstat || !_jocEstat.ranquing || !_jocEstat.lid) return null;
+  const pseudonim = typeof getPseudo === 'function' ? getPseudo() : '';
+  if (!pseudonimValid(pseudonim) || clauPseudonim(pseudonim) !== _jocEstat.clau) return null;
+  return { lid: _jocEstat.lid, pseudonim, clau: _jocEstat.clau };
+}
+
+// Puja el que falti de les partides acabades d'aquest dispositiu.
+async function jocPujaPendents() {
+  if (_jocPujant || !window.fbUser || !_jocEstat || _jocEstat.uid !== window.fbUser.uid) return;
+  _jocPujant = true;
+  let canvis = false;
+  try {
+    for (const p of jocPartidesAcabades().sort((a, b) => a.clau.localeCompare(b.clau))) {
+      const perfil = jocPerfilRanquing();
+      const volPublica = !!perfil && p.publica === undefined;
+      if (p.privat && !volPublica) continue;
+      const res = jocResultat(p);
+      const r = await window.fbJocPuja?.(p.clau, jocSetmanaDe(p.clau), res, volPublica ? perfil : null);
+      if (!r) break;
+      if (!r.ok && r.reason === 'un-altre') {
+        // Jugada en un altre dispositiu abans de pujar aquesta: mana aquella.
+        _jocEstat.dies[p.clau] = r.remot;
+        if (_jocRepte && p.clau === _jocRepte.clau) jocAdoptaRemota();
+        else jocDesaPartida({ ...p, privat: true });
+        canvis = true;
+        continue;
+      }
+      if (!r.ok) break;   // sense connexió: ja es tornarà a provar
+      _jocEstat.dies[p.clau] = res;
+      jocDesaPartida({ ...p, privat: true, ...(volPublica ? { publica: !!r.publica } : {}) });
+      canvis = true;
+    }
+  } finally {
+    _jocPujant = false;
+  }
+  if (canvis) _jocRanquing = null;
+}
+
+// En iniciar o tancar la sessió (REFRESCOS_SESSIO d'index.html). No torna cap promesa llarga:
+// l'Inici no ha d'esperar el joc. Sense partides per pujar i fora del joc, no llegeix res.
+function jocSessioCanvia(user) {
+  _jocEstat = null;
+  _jocEstatIntentAt = 0;
+  _jocRanquing = null;
+  if (typeof _navState !== 'undefined' && _navState.screen === 'joc') { renderJoc(); return; }
+  if (user && jocPartidesAcabades().some(p => !p.privat)) {
+    jocRefrescaEstat().then(e => e && jocPujaPendents());
+  }
 }
 
 // ── Quan es veu ──
@@ -177,6 +400,10 @@ let _jocRepte = null;        // el repte carregat (el d'avui o el de prova)
 let _jocCarregant = false;
 let _jocSel = [];            // la selecció en curs (no es desa)
 let _jocMissatge = '';
+let _jocPestanya = 'avui';   // al final: 'avui', 'setmana' o 'xifres'
+let _jocRanquing = null;     // { setmana, parts, t } o { setmana, error: true, t }
+let _jocRanquingCarregant = false;
+let _jocErrorRanquing = '';  // l'error d'entrar al rànquing
 
 async function jocCarregaRepte() {
   if (jocModeProva()) return { ...JOC_REPTE_PROVA, clau: 'prova' };
@@ -200,6 +427,9 @@ async function renderJoc() {
     try { _jocRepte = await jocCarregaRepte(); } catch (e) { _jocRepte = null; }
     _jocCarregant = false;
     _jocSel = []; _jocMissatge = '';
+    // Un repte nou (un dia nou): el que en sap el núvol es torna a llegir, per si ja s'ha jugat
+    // en un altre dispositiu.
+    _jocEstat = null; _jocEstatIntentAt = 0; _jocRanquing = null;
     if (_navState.screen !== 'joc') return;   // ja s'ha canviat de pantalla
     if (!_jocRepte) {
       body.innerHTML = `<div class="joc">${jocCapcaleraHTML()}<div class="ct-card"><p style="margin:0;">No s'ha pogut carregar el repte d'avui. Comprova la connexió i torna-ho a provar.</p>
@@ -213,7 +443,33 @@ async function renderJoc() {
       ${!p ? jocIniciHTML() : p.fi === null ? jocTaulerHTML(p) : jocFinalHTML(p)}
     </div>`;
   jocAjustaFitxes();
+  // Amb sessió: si la d'avui ja s'ha jugat en un altre dispositiu, es veu aquella; i, al final,
+  // la partida es puja i es carrega el rànquing. Res d'això torna a pintar si no ha canviat res.
+  if (window.fbUser && !_jocRepte.prova && !(_jocEstat && _jocEstat.uid === window.fbUser.uid)) {
+    jocRefrescaEstat().then(async e => {
+      if (e) await jocPujaPendents();
+      if (_navState.screen !== 'joc') return;
+      if (e) renderJoc();
+      else if (p && p.fi !== null) jocCarregaRanquing();   // sense l'estat, el rànquing igualment
+    });
+  } else if (p && p.fi !== null) {
+    jocCarregaRanquing();
+  }
 }
+
+// El rànquing de la setmana d'avui, del servidor. Un cop per minut com a molt, si no es força.
+async function jocCarregaRanquing(forca = false) {
+  if (!window.fbUser || _jocRanquingCarregant) return;
+  const setmana = jocSetmanaDe(jocAvui());
+  if (!forca && _jocRanquing && _jocRanquing.setmana === setmana && Date.now() - _jocRanquing.t < 60 * 1000) return;
+  _jocRanquingCarregant = true;
+  if (_jocEstat && !_jocPujant) await jocPujaPendents();
+  try { _jocRanquing = { setmana, parts: await window.fbJocRanquing(setmana), t: Date.now() }; }
+  catch (e) { _jocRanquing = { setmana, error: true, t: Date.now() }; }
+  _jocRanquingCarregant = false;
+  if (_navState.screen === 'joc' && document.getElementById('joc-extra')) renderJoc();
+}
+function jocAvui() { return _jocRepte && !_jocRepte.prova ? _jocRepte.clau : String(diaMadrid(Date.now())); }
 
 // Una paraula llarga no es talla per la meitat («Pedraforc|a»): es redueix la lletra de la
 // fitxa fins que hi cap, fins a 10 px. Si encara no hi cap, aleshores sí que es talla.
@@ -293,7 +549,115 @@ function jocFinalHTML(p) {
       ${_jocRepte.prova ? `<button type="button" class="ct-btn secondary" onclick="jocTornaAComencar()">Torna a començar</button>` : ''}
     </div>
     <div class="joc-missatge" role="status" aria-live="polite">${escText(_jocMissatge)}</div>
-    ${_jocRepte.prova ? '' : `<p style="color:var(--muted);font-size:14px;margin-top:10px;">Demà hi haurà un repte nou.</p>`}`;
+    ${_jocRepte.prova ? '' : `<p style="color:var(--muted);font-size:14px;margin-top:10px;">Demà hi haurà un repte nou.</p>`}
+    ${jocExtresHTML()}`;
+}
+
+// ── Al final: el rànquing del dia, el de la setmana i les estadístiques ──
+function jocExtresHTML() {
+  const pestanyes = [['avui', 'Avui'], ['setmana', 'Setmana'], ['xifres', 'Estadístiques']];
+  return `<div class="joc-extres">
+      <div class="joc-pestanyes" role="tablist">${pestanyes.map(([k, t]) =>
+        `<button type="button" role="tab" aria-selected="${_jocPestanya === k}" class="joc-pestanya${_jocPestanya === k ? ' activa' : ''}" onclick="jocTriaPestanya('${k}')">${t}</button>`).join('')}</div>
+      <div id="joc-extra" role="tabpanel">${_jocPestanya === 'xifres' ? jocXifresHTML() : jocRanquingHTML(_jocPestanya)}</div>
+    </div>`;
+}
+
+function jocRanquingHTML(quin) {
+  if (!window.fbUser) {
+    const google = typeof _googleSVG === 'string' ? _googleSVG : '';
+    return `<p class="joc-nota">Per sortir al rànquing cal un compte. Si te'l fas ara, la partida d'avui també hi compta.</p>
+      <button type="button" class="ct-btn primary" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px;" onclick="fbHandleSignIn()">${google} Continua amb Google</button>
+      <button type="button" class="ct-btn secondary" style="width:100%;margin:0;" onclick="showEmailAuthModal()">Entra amb correu i contrasenya</button>`;
+  }
+  const r = _jocRanquing;
+  if (!r || r.setmana !== jocSetmanaDe(jocAvui())) return `<p class="joc-nota">Carregant el rànquing…</p>`;
+  if (r.error) {
+    return `<p class="joc-nota">No s'ha pogut carregar el rànquing.</p>
+      <button type="button" class="ct-btn secondary" style="width:100%;margin:0;" onclick="jocCarregaRanquing(true)">Torna-ho a provar</button>`;
+  }
+  const lid = _jocEstat && _jocEstat.lid;
+  const files = quin === 'avui' ? jocRanquingDia(r.parts, jocAvui()) : jocRanquingSetmana(r.parts);
+  const llista = files.length
+    ? `<div class="joc-llista">${files.map(f => jocFilaHTML(f, quin, !!lid && f.lid === lid)).join('')}</div>`
+    : `<p class="joc-nota">${quin === 'avui' ? 'Avui encara no hi surt ningú.' : 'Aquesta setmana encara no hi surt ningú.'}</p>`;
+  const com = quin === 'avui'
+    ? 'Primer, qui ha fet menys errors; si hi ha empat, qui ha fet menys temps.'
+    : 'Cada dia que jugues suma: 5 punts si el resols sense errors, 4 amb un error, 3 amb dos, 2 amb tres i 1 si no el resols. Si hi ha empat, guanya qui ha fet menys temps en total. La setmana va de dilluns a diumenge.';
+  return `${llista}
+    <details class="joc-com"><summary>Com es classifica?</summary><p>${com}</p></details>
+    ${_jocEstat && _jocEstat.ranquing ? jocSurtHTML() : jocEntraHTML()}`;
+}
+
+function jocFilaHTML(f, quin, mi) {
+  const dada = quin === 'avui'
+    ? (f.e >= JOC_ERRORS_MAX ? 'No resolt' : `${jocErrorsText(f.e)} · ${jocFormataTemps(f.t)}`)
+    : `${f.punts} ${f.punts === 1 ? 'punt' : 'punts'}`;
+  const sota = quin === 'setmana'
+    ? `<div class="joc-fila-sota">${f.dies === 1 ? '1 dia' : `${f.dies} dies`} · ${jocFormataTemps(f.t)}</div>` : '';
+  return `<div class="joc-fila${mi ? ' meva' : ''}">
+      <div class="joc-fila-pos">${f.posicio}</div>
+      <div class="joc-fila-nom">${escText(f.pseudonim)}${mi ? ' (tu)' : ''}${sota}</div>
+      <div class="joc-fila-dada">${dada}</div>
+    </div>`;
+}
+
+// Entrar al rànquing és un acte propi (com «Participa!» a la lliga): tocar el botó. Amb un
+// pseudònim vàlid, només el botó; si no en té, el camp.
+function jocEntraHTML() {
+  if (_jocRepte && _jocRepte.prova) return `<p class="joc-nota">Al repte de prova, el rànquing només es mira.</p>`;
+  if (!_jocEstat) return '';   // encara no se sap si hi surt
+  const pseudo = typeof getPseudo === 'function' ? getPseudo() : '';
+  const valid = pseudonimValid(pseudo);
+  return `<div class="joc-entra">
+      ${valid
+        ? `<p class="joc-nota">No hi surts. Si hi entres, hi sortiràs com a <strong>${escText(pseudo)}</strong>, el teu pseudònim de l'app.</p>`
+        : `<p class="joc-nota">No hi surts. Per entrar-hi, tria un pseudònim: serà el mateix a tota l'app.</p>
+           <label for="joc-pseudo" class="joc-etiqueta">EL TEU PSEUDÒNIM</label>
+           <input id="joc-pseudo" class="ct-input" style="margin-top:0;" maxlength="${typeof PSEUDO_MAX === 'number' ? PSEUDO_MAX : 15}" placeholder="Com vols sortir al rànquing" value="${escText(pseudo)}">`}
+      <div id="joc-ranquing-error" role="alert" class="joc-error">${escText(_jocErrorRanquing)}</div>
+      <button type="button" id="joc-entra" class="ct-btn primary" style="width:100%;margin:0;" onclick="jocEntraRanquing()">Entra al rànquing</button>
+    </div>`;
+}
+function jocSurtHTML() {
+  return `<button type="button" class="joc-enllac" onclick="jocSurtRanquing()">Surt del rànquing</button>`;
+}
+
+// Els resultats de tots els dies: els del núvol i els d'aquest dispositiu (on discrepen, mana
+// el del núvol, que és el que compta).
+function jocDiesTots() {
+  const dies = {};
+  for (const p of jocPartidesAcabades()) dies[p.clau] = { e: p.errors };
+  if (_jocEstat && window.fbUser && _jocEstat.uid === window.fbUser.uid) {
+    for (const [k, v] of Object.entries(_jocEstat.dies || {})) dies[k] = { e: v.e };
+  }
+  return dies;
+}
+
+function jocXifresHTML() {
+  const dies = jocDiesTots();
+  const s = jocEstadistiques(dies, String(diaMadrid(Date.now())));
+  const nota = window.fbUser ? '' : `<p class="joc-nota">Són les d'aquest dispositiu. Amb un compte, es guarden al núvol i les veus a tot arreu.</p>`;
+  if (!s.partides) return `<p class="joc-nota">Encara no has acabat cap repte.</p>${nota}`;
+  const xifres = [[s.partides, 'Partides'], [`${s.percent} %`, 'Resoltes'], [s.perfectes, 'Perfectes'],
+                  [s.ratxa, 'Ratxa'], [s.millor, 'Millor ratxa']];
+  const etiquetes = ['0 errors', '1 error', '2 errors', '3 errors', 'No resolt'];
+  const max = Math.max(1, ...s.distribucio);
+  const avui = dies[jocAvui()];
+  const barres = s.distribucio.map((n, i) => {
+    const seva = avui && Math.min(avui.e, JOC_ERRORS_MAX) === i;
+    return `<div class="joc-barra-fila${seva ? ' avui' : ''}">
+        <div class="joc-barra-nom">${etiquetes[i]}</div>
+        <div class="joc-barra-pista"><div class="joc-barra" style="width:${n ? Math.max(4, Math.round(100 * n / max)) : 0}%"></div></div>
+        <div class="joc-barra-n">${n}</div>
+      </div>`;
+  }).join('');
+  return `<div class="joc-xifres">${xifres.map(([v, t]) =>
+      `<div class="joc-xifra"><div class="joc-xifra-n">${v}</div><div class="joc-xifra-t">${t}</div></div>`).join('')}</div>
+    <div class="joc-barres-titol">Com els has acabat${avui ? ' (en negreta, el d\'avui)' : ''}</div>
+    <div class="joc-barres">${barres}</div>
+    <p class="joc-nota" style="margin-top:10px;">La ratxa són els dies seguits que has jugat, resolts o no.</p>
+    ${nota}`;
 }
 
 // ── Accions ──
@@ -338,8 +702,65 @@ function jocComprova() {
   const r = jocIntenta(p, _jocSel, Date.now());
   _jocMissatge = JOC_MISSATGES[r.tipus] || '';
   if (r.tipus !== 'repetit') { jocDesaPartida(r.partida); _jocSel = []; }
-  if (r.partida.fi !== null) _jocMissatge = '';
+  if (r.partida.fi !== null) {
+    _jocMissatge = '';
+    _jocRanquing = null;   // el rànquing es torna a llegir, amb aquesta partida pujada
+    _jocPestanya = 'avui';
+  }
   renderJoc();
+}
+
+function jocTriaPestanya(k) {
+  _jocPestanya = ['avui', 'setmana', 'xifres'].includes(k) ? k : 'avui';
+  renderJoc();
+}
+
+async function jocEntraRanquing() {
+  if (!window.fbUser || (_jocRepte && _jocRepte.prova)) return;
+  const camp = document.getElementById('joc-pseudo');
+  const pseudo = (camp ? camp.value : getPseudo()).trim();
+  _jocErrorRanquing = '';
+  const error = text => {
+    _jocErrorRanquing = text;
+    const el = document.getElementById('joc-ranquing-error');
+    if (el) el.textContent = text;
+    const btn = document.getElementById('joc-entra');
+    if (btn) { btn.disabled = false; btn.textContent = 'Entra al rànquing'; }
+  };
+  if (!pseudonimValid(pseudo)) { error(PSEUDO_ERROR_FORMAT); return; }
+  const btn = document.getElementById('joc-entra');
+  if (btn) { btn.disabled = true; btn.textContent = 'Un moment…'; }
+  const clau = clauPseudonim(pseudo);
+  const r = await window.fbJocEntraRanquing?.(pseudo, clau);
+  if (!r || !r.ok) {
+    error(r && r.reason === 'agafat' ? PSEUDO_ERROR_AGAFAT : 'No s\'ha pogut entrar al rànquing. Comprova la connexió i torna-ho a provar.');
+    return;
+  }
+  // El pseudònim és el de tota l'app, com a la lliga (lligaEntraAmb).
+  const at = Date.now();
+  try { localStorage.setItem('cat_profile_v1', JSON.stringify({ pseudo, at })); } catch (e) {}
+  window.fbSaveProfile?.({ pseudo, at });
+  if (typeof desaLligaLocal === 'function') desaLligaLocal({ clau });
+  _jocEstat = { dies: {}, ...(_jocEstat || {}), uid: window.fbUser.uid, lid: r.lid, clau, ranquing: true };
+  await jocPujaPendents();   // la partida d'avui, al rànquing
+  _jocRanquing = null;
+  if (_navState.screen === 'joc') renderJoc();
+}
+
+// Sortir retira el consentiment: s'esborren els resultats del rànquing de totes les setmanes
+// (hi porten el pseudònim). Les estadístiques es queden. Si hi torna el mateix dia, la partida
+// d'avui hi torna a anar.
+function jocSurtRanquing() {
+  showConfirm('Si surts del rànquing, el teu pseudònim deixarà de sortir-hi i s\'esborraran els resultats que hi tenies. Les estadístiques es queden.', async () => {
+    const r = await window.fbJocSurtRanquing?.();
+    if (!r || !r.ok) { showAlert('No s\'ha pogut sortir del rànquing. Comprova la connexió i torna-ho a provar.'); return; }
+    if (_jocEstat) _jocEstat.ranquing = false;
+    const l = jocLocal();
+    for (const p of Object.values(l.partides || {})) if (p) delete p.publica;
+    try { localStorage.setItem(JOC_KEY, JSON.stringify(l)); } catch (e) {}
+    _jocRanquing = null;
+    if (_navState.screen === 'joc') renderJoc();
+  });
 }
 
 async function jocComparteix() {
