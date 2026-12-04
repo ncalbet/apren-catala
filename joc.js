@@ -29,7 +29,7 @@ const JOC_KEY = 'cat_joc_v1';
 const JOC_ENLLAC = 'app.aprencatala.cat/?joc';
 // Un quadrat per grup, del més fàcil al més difícil, per al resultat que es comparteix.
 // Han d'anar d'acord amb els colors .joc-g0 a .joc-g3 d'index.html.
-const JOC_QUADRATS = ['🟦', '🟧', '🟥', '⬛'];
+const JOC_QUADRATS = ['🟩', '🟦', '🟧', '🟥'];
 
 // El repte de prova: només per veure i provar la pantalla. No va mai a Firestore ni compta.
 const JOC_REPTE_PROVA = {
