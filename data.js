@@ -1468,9 +1468,10 @@
         title: 'L\'apòstrof',
         icon: '⚠️',
         rules: [
-          { label: 'el → l\' davant vocal o h muda', example: '«l\'home, l\'any, l\'estació, l\'hora»' },
+          { label: 'el, la → l\' davant vocal o h muda', example: '«l\'home, l\'any, l\'estació, l\'hora, l\'illa, l\'ungla»' },
           { label: 'de → d\' davant vocal o h muda', example: '«d\'estiu, d\'hivern, d\'un, d\'hora»' },
-          { label: 'NO s\'apostrofa davant i/u semiconsonàntiques', example: '«de ioga, de Wuhan, la universitat» (i/u inicials pronunciades com a consonants)' },
+          { label: 'la NO s\'apostrofa davant i/u àtones (amb h o sense)', example: '«la idea, la unió, la història, la humitat, la universitat» (però «l\'illa, l\'hora»: vocal tònica)' },
+          { label: 'NO s\'apostrofa davant i/u semiconsonàntiques', example: '«el iogurt, la iaia, la hiena, de ioga, de Wuhan» (i/u inicials pronunciades com a consonants)' },
         ]
       }
     ]
