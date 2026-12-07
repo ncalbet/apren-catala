@@ -427,6 +427,21 @@ window.fbLligaClassificacio = async (setmana) => {
   };
 };
 
+// Els punts de tothom en una setmana passada, per als rècords personals (7/12/2026): la
+// setmana amb més punts i la millor posició. Només els punts: sense els perfils, que no calen.
+// Del servidor o res, com la classificació.
+window.fbLligaResultats = async (setmana) => {
+  const [parts, w] = await Promise.all([
+    getDocsFromServer(collection(db, 'lliga', setmana, 'participants')),
+    getDocFromServer(doc(db, 'lliga', setmana)),
+  ]);
+  const wd = w.exists() ? w.data() : null;
+  return {
+    existeix: !!wd, tancada: !!(wd && wd.tancada), prova: !!(wd && wd.prova),
+    punts: Object.fromEntries(parts.docs.map(p => [p.id, p.data().punts || 0])),
+  };
+};
+
 // Quanta gent hi participa ara (per a la targeta de l'Inici). Una sola lectura.
 window.fbLligaCompta = async () => {
   try { return (await getCountFromServer(query(collection(db, 'lligaPerfils'), where('fora', '==', false)))).data().count; }

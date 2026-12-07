@@ -793,9 +793,27 @@ let progress = (function() {
     (v5.done || []).forEach(id => { mastery[id] = 3; });
     return { xp: v5.xp || 0, streak: v5.streak || 0, mastery, lastDay: v5.lastDay || null };
   }
-  return { xp: 0, streak: 0, mastery: {}, maxMastery: {}, lastDay: null, consec: 0, perfectSessions: 0, dailyChallenge: null, dcHistory: [], practiceHistory: [], freezes: 1, frozenDays: [] };
+  return { xp: 0, streak: 0, maxStreak: 0, mastery: {}, maxMastery: {}, lastDay: null, consec: 0, perfectSessions: 0, dailyChallenge: null, dcHistory: [], practiceHistory: [], freezes: 1, frozenDays: [] };
 })();
 if (progress.freezes === undefined) progress.freezes = 1; // gel de ratxa (sembra 1 als testers existents)
+
+// La ratxa més llarga (rècords personals, bústia #143–#144, 7/12/2026). Abans no es desava
+// enlloc i practiceHistory només guarda 30 dies: a qui ja practicava, el rècord li comença
+// amb la ratxa que té, i maxStreakDes (AAAA-MM-DD) diu des de quan es compta, perquè la
+// pantalla ho expliqui. Un progrés nou no en porta: el seu rècord és sencer.
+function avuiLocalISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function ratxaRecordAlDia(p) {
+  if (typeof p.maxStreak !== 'number') {
+    p.maxStreak = p.streak || 0;
+    if (p.lastDay) p.maxStreakDes = avuiLocalISO();
+  } else if ((p.streak || 0) > p.maxStreak) {
+    p.maxStreak = p.streak;
+  }
+}
+ratxaRecordAlDia(progress);
 
 // Rebliment retroactiu de maxMastery. El bonus de domini es paga la primera vegada que
 // un exercici arriba a 5, i qui decideix si és la primera vegada és maxMastery. Qui ja
@@ -4452,6 +4470,7 @@ function markDone(ok, xp, gairebe = false) {
     if (progress.streak > 0 && progress.streak % 5 === 0 && (progress.freezes || 0) < 3) {
       progress.freezes = (progress.freezes || 0) + 1;
     }
+    ratxaRecordAlDia(progress);
     progress.lastDay = today;
     if (!progress.practiceHistory) progress.practiceHistory = [];
     if (!progress.practiceHistory.includes(today)) {
@@ -5183,6 +5202,8 @@ function renderAchievements() {
         </div>`).join('')}
       </div>` : ''}
 
+      ${recordsHTML()}
+
       <details class="ct-acc">
         <summary><span>⭐ Assoliments generals <span style="font-size:13px;font-weight:400;color:var(--muted);">${unlocked.size}/${ACHIEVEMENTS.length}</span></span></summary>
         <div style="padding:8px 16px 14px;">${groupsHTML}</div>
@@ -5245,6 +5266,7 @@ function renderAchievements() {
         </div>
       </details>
     </div>`;
+  if (lligaVisible() && lligaDins()) lligaRecordsRefresca();
 }
 
 // Mostra notificació d'assoliment nou
@@ -5471,6 +5493,49 @@ function renderProgress() {
     </div>`;
 }
 
+// ── Els teus rècords (bústia #143–#144, 7/12/2026) ──
+// La ratxa més llarga, per a tothom; la setmana amb més punts i la millor posició, només per a
+// qui és a la lliga (decisió de l'usuari, 7/12). Un desplegable de Fites, damunt dels assoliments,
+// sense explicacions de més (decisió de l'usuari, 7/12). Les de la lliga es pinten amb el que
+// recorda el dispositiu i s'actualitzen soles quan arriben de Firestore.
+function recordFila(icona, nom, valor, sota) {
+  return `<div style="display:flex;align-items:baseline;gap:10px;padding:12px 0;border-bottom:1px solid var(--border);">
+    <span style="font-size:18px;flex-shrink:0;">${icona}</span>
+    <span style="flex:1;min-width:0;">
+      <span style="display:block;font-size:14px;color:var(--text);">${nom}</span>
+      ${sota ? `<span style="display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.5;">${sota}</span>` : ''}
+    </span>
+    <span style="font-size:15px;font-weight:700;color:var(--heading);flex-shrink:0;">${valor}</span>
+  </div>`;
+}
+function lligaRecordsFilesHTML(r) {
+  if (!r || !r.fins) return recordFila('🏆', 'Rècords de la lliga', '…');
+  if (!r.punts) return recordFila('🏆', 'Rècords de la lliga', '—', 'Encara no tens cap setmana tancada amb punts.');
+  return recordFila('⭐', 'Setmana amb més punts', `${formatXP(r.punts.valor)} punts`)
+    + recordFila('🏆', 'Millor posició a la lliga', `${r.posicio.valor}a`);
+}
+function recordsHTML() {
+  const n = progress.maxStreak || 0;
+  let des = '';
+  if (progress.maxStreakDes) {
+    const [y, m, d] = progress.maxStreakDes.split('-').map(Number);
+    des = `Es compta des del ${d}/${m}${y !== new Date().getFullYear() ? '/' + y : ''}`;
+  }
+  const lliga = lligaVisible() && lligaDins();
+  return `<details class="ct-acc">
+        <summary><span>🏅 Els teus rècords</span></summary>
+        <div style="padding:4px 16px 14px;">
+          ${recordFila('🔥', 'Ratxa més llarga', `${n} ${n === 1 ? 'dia' : 'dies'}`, des)}
+          ${lliga ? `<div id="records-lliga">${lligaRecordsFilesHTML(lligaRecordsLocal(lligaLocal().lid))}</div>` : ''}
+        </div>
+      </details>`;
+}
+async function lligaRecordsRefresca() {
+  const r = await lligaRecordsActualitza();
+  const el = document.getElementById('records-lliga');
+  if (r && el) el.innerHTML = lligaRecordsFilesHTML(r);
+}
+
 // ══ LLIGA SETMANAL ══
 // Disseny sencer: §4 de Catala/Documentacio/Producte/pla-millores-recorreguts.md. Qui fa complir les normes
 // (el sostre de 150 al dia, les dates de la setmana, els pseudònims únics) són les
@@ -5538,6 +5603,60 @@ function desaCacheLliga(c) {
   _lligaCache = c || null;
   try { c ? localStorage.setItem(LLIGA_CACHE_KEY, JSON.stringify(c)) : localStorage.removeItem(LLIGA_CACHE_KEY); } catch (e) {}
 }
+// ── Rècords personals de la lliga (bústia #143–#144, 7/12/2026) ──
+// La setmana amb més punts i la millor posició, de les setmanes tancades. A Firestore hi ha
+// els punts de cada setmana des de la primera: el rècord surt de l'historial sencer. La
+// posició es compta com el podi del cron: entre qui ha fet punts, amb els empats (1, 1, 3).
+// Es guarden al dispositiu i només es llegeixen les setmanes tancades que encara no s'hi han
+// comptat: la resta de la setmana, cap lectura. S'obliden en tancar la sessió (lligaOblida).
+// { lid, fins: l'última setmana comptada, punts: { valor, setmana }, posicio: { valor, setmana } }
+const LLIGA_RECORDS_KEY = 'cat_lliga_records_v1';
+let _lligaRecordsEnCurs = null;
+let _lligaRecordsIntentAt = 0;
+function lligaRecordsLocal(lid) {
+  const r = safeParse(LLIGA_RECORDS_KEY);
+  return r && r.lid === lid ? r : { lid, fins: null, punts: null, posicio: null };
+}
+// Suma una setmana als rècords. Un empat no és un rècord nou: es queda la setmana d'abans.
+function lligaRecordsAmb(r, setmana, totsPunts) {
+  const meus = totsPunts[r.lid] || 0;
+  if (!(meus > 0)) return r;
+  const posicio = 1 + Object.values(totsPunts).filter(p => p > meus).length;
+  if (!r.punts || meus > r.punts.valor) r = { ...r, punts: { valor: meus, setmana } };
+  if (!r.posicio || posicio < r.posicio.valor) r = { ...r, posicio: { valor: posicio, setmana } };
+  return r;
+}
+// Llegeix les setmanes tancades que falten i torna els rècords (els del dispositiu, si falla).
+// Una setmana que el cron encara no ha tancat (el dilluns de matinada) atura el recompte: es
+// torna a mirar al cap de 10 minuts com a mínim.
+function lligaRecordsActualitza() {
+  if (_lligaRecordsEnCurs) return _lligaRecordsEnCurs;
+  const lid = lligaLocal().lid;
+  if (!window.fbUser || !lid || !window.fbLligaResultats) return Promise.resolve(null);
+  let r = lligaRecordsLocal(lid);
+  const actual = setmanaMadrid(Date.now());
+  const pendents = lligaTotesLesSetmanes().filter(s => s < actual && (!r.fins || s > r.fins));
+  if (!pendents.length || Date.now() - _lligaRecordsIntentAt < 10 * 60 * 1000) return Promise.resolve(r);
+  _lligaRecordsIntentAt = Date.now();
+  _lligaRecordsEnCurs = (async () => {
+    try {
+      const res = await Promise.all(pendents.map(s => window.fbLligaResultats(s)));
+      for (let i = 0; i < pendents.length; i++) {
+        const x = res[i];
+        if (x.existeix && !x.tancada) break;
+        if (x.existeix && !x.prova) r = lligaRecordsAmb(r, pendents[i], x.punts);
+        r = { ...r, fins: pendents[i] };
+      }
+      try { localStorage.setItem(LLIGA_RECORDS_KEY, JSON.stringify(r)); } catch (e) {}
+      return r;
+    } catch (e) {
+      return r;   // sense connexió: els del dispositiu, i es torna a provar més tard
+    } finally {
+      _lligaRecordsEnCurs = null;
+    }
+  })();
+  return _lligaRecordsEnCurs;
+}
 
 // En obrir l'app, Firebase tarda uns segons a recuperar la sessió. Fins aleshores
 // window.fbUser val undefined (i null si no n'hi ha cap). El 28/09 la lliga tractava
@@ -5578,6 +5697,7 @@ function lligaOblida() {
   _lligaPrimeraSinc = null;
   desaLligaLocal({ lid: null, dins: false, clau: null, pendent: null });
   desaCacheLliga(null);
+  try { localStorage.removeItem(LLIGA_RECORDS_KEY); } catch (e) {}
   lligaApunta("sessió tancada: s'oblida la lliga");
 }
 // Registre de la lliga en aquest dispositiu (les últimes 40 coses), per esbrinar què
@@ -7904,7 +8024,7 @@ function resetProgress() {
     ? 'Segur que vols reiniciar tot el progrés, també el que tens desat al núvol? Aquesta acció no es pot desfer.'
     : 'Segur que vols reiniciar tot el progrés? Aquesta acció no es pot desfer.';
   showConfirm(msg, () => {
-    progress = { xp:0, streak:0, mastery:{}, maxMastery:{}, lastDay:null, consec:0, perfectSessions:0, dailyChallenge:null, dcHistory:[], practiceHistory:[], freezes:1, frozenDays:[] };
+    progress = { xp:0, streak:0, maxStreak:0, mastery:{}, maxMastery:{}, lastDay:null, consec:0, perfectSessions:0, dailyChallenge:null, dcHistory:[], practiceHistory:[], freezes:1, frozenDays:[] };
     saveProgress(); updateHeader(); renderProfile();   // el botó viu al Perfil: hi tornem
   });
 }
@@ -8291,6 +8411,13 @@ function fusionaProgres(aqui, nuvol) {
   const valorada = [a, b].find(p => p.valoracio && p.valoracio.fet);
   if (valorada) f.valoracio = valorada.valoracio;
   f.streak = ratxaFusionada(recent, altre, new Set(f.practiceHistory), new Set(f.frozenDays));
+  // La ratxa més llarga: la més alta de les dues, o la fusionada si les supera. Un costat sense
+  // maxStreak és d'abans dels rècords: el seu rècord es desconeix i es compta des d'avui.
+  // De les dates des de les quals es compta, la més antiga.
+  const des = [a, b].map(p => typeof p.maxStreak === 'number' ? p.maxStreakDes : (p.lastDay ? avuiLocalISO() : null))
+    .filter(Boolean).sort();
+  f.maxStreak = Math.max(a.maxStreak || a.streak || 0, b.maxStreak || b.streak || 0, f.streak || 0);
+  if (des.length) f.maxStreakDes = des[0]; else delete f.maxStreakDes;
   return f;
 }
 // La ratxa del que ha practicat més tard o, si continua sense forats la de l'altre (cada dia
