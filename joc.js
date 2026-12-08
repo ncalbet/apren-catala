@@ -104,7 +104,8 @@ function jocAvalua(partida, sel) {
 }
 
 // Aplica un intent: torna una partida nova (no toca la d'entrada) i el que ha passat.
-// Quan en queden 4, l'últim grup es resol sol. El quart error acaba la partida.
+// L'últim grup també s'ha de marcar, perquè qui juga en tingui el premi (bústia #156, 8/12/2026:
+// abans es resolia sol). El quart error acaba la partida.
 function jocIntenta(partida, sel, ara) {
   const r = jocAvalua(partida, sel);
   if (r.tipus === 'invalid' || r.tipus === 'repetit' || partida.fi !== null) return { partida, ...r };
@@ -115,11 +116,6 @@ function jocIntenta(partida, sel, ara) {
   if (r.tipus === 'encert') {
     p.trobats.push(r.grup);
     p.ordre = p.ordre.filter(i => jocGrupDe(i) !== r.grup);
-    if (p.trobats.length === 3) {
-      const ultim = [0, 1, 2, 3].find(g => !p.trobats.includes(g));
-      p.trobats.push(ultim);
-      p.ordre = [];
-    }
     if (p.trobats.length === 4) p.fi = ara;
   } else {
     p.errors++;
