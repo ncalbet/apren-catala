@@ -46,7 +46,7 @@ const JOC_REPTE_PROVA = {
     { nom: 'Muntanyes catalanes', paraules: ['Montseny', 'Montserrat', 'Pedraforca', 'Canigó'],
       explicacio: 'Són muntanyes dels Països Catalans.', teoria: null },
     { nom: 'Amb ela geminada', paraules: ['col·legi', 'il·lusió', 'novel·la', 'cel·la'],
-      explicacio: 'S\'escriuen amb ela geminada (l·l).', teoria: null },
+      explicacio: 'S\'escriuen amb ela geminada (l·l).', teoria: null, tipus: 'Ortografia' },
   ],
 };
 
@@ -496,8 +496,11 @@ function jocGrupHTML(g, ambExplicacio) {
   const gr = _jocRepte.grups[g];
   const teoria = ambExplicacio && gr.teoria && typeof THEORY !== 'undefined' && THEORY[gr.teoria]
     ? ` <button type="button" class="joc-teoria" data-tema="${escText(gr.teoria)}" onclick="obreTeoriaTema(this.dataset.tema)">Teoria: ${escText(gr.teoria)}</button>` : '';
+  // L'etiqueta del tipus de grup (Ortografia, Gramàtica, Frases fetes), només a la solució i només
+  // als grups que en tenen: els de lèxic no en porten (decisió del 9/12/2026).
+  const tipus = ambExplicacio && gr.tipus ? ` <span class="joc-tipus">${escText(gr.tipus)}</span>` : '';
   return `<div class="joc-grup joc-g${g}">
-      <div class="joc-grup-nom">${escText(gr.nom)}</div>
+      <div class="joc-grup-nom">${escText(gr.nom)}${tipus}</div>
       <div class="joc-grup-paraules">${gr.paraules.map(escText).join(' · ')}</div>
       ${ambExplicacio ? `<div class="joc-grup-explica">${escText(gr.explicacio || '')}${teoria}</div>` : ''}
     </div>`;
