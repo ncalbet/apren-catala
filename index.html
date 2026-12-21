@@ -635,16 +635,12 @@
 
 <script src="teoria_traduida.js"></script>
 <script src="exercicis_traduits.js"></script>
+<script src="comu.js"></script>
 <script src="joc.js"></script>
 <script src="data.js"></script>
 <script>
-// El formatador de dates de Madrid (partsMadrid, diaMadrid, més avall). Es crea una sola
-// vegada: crear-ne un a cada crida és lent. És aquí dalt perquè l'interruptor per data de
-// l'A1 el fa servir en arrencar, abans que res més.
-const FMT_MADRID = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'Europe/Madrid', hourCycle: 'h23',
-  year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
-});
+// Les dates de Madrid (FMT_MADRID, partsMadrid, diaMadrid), safeParse, escText i els pseudònims
+// són a comu.js, que es carrega abans: també els fa servir la porta del joc (21/12/2026).
 
 // ══ MÒDUL A1 ══
 // L'A1 és a data.js però no es veu fins que s'encengui. Apagat, DATA.a1 no hi és i
@@ -841,12 +837,6 @@ const ENCOURAGEMENT_TRADUIT = {
   },
 };
 
-// Llegeix i parseja una clau de localStorage; si està corrupta retorna null en lloc de petar tota l'app
-function safeParse(key) {
-  try { return JSON.parse(localStorage.getItem(key) || 'null'); }
-  catch (e) { console.warn('[Storage] Clau corrupta:', key, e); return null; }
-}
-
 let progress = (function() {
   const raw = safeParse('cat_prog_v7');
   if (raw && raw.mastery) return raw;
@@ -968,11 +958,6 @@ const DINS_APP_KEY = 'cat_dins_app_v1';   // '1' si alguna vegada s'ha obert des
 // se li demana res més: la valoració la mira en arrencar, i per això la clau és AQUÍ DALT.
 const COMPTE_FINAL_KEY = 'cat_compte_final_v1';   // { n: «Ara no» dits, dia: l'últim que ha sortit }
 
-// Llargada màxima del pseudònim. Es mostra a la salutació de l'Inici i als
-// banners, i un text llarg els trencaria. AQUÍ DALT pel mateix motiu que les
-// de Ko-fi: getPseudo() la llegeix des de renderMenu(), i renderMenu() es crida
-// des del bloc d'arrencada.
-const PSEUDO_MAX = 15;
 
 // Banner ✨ «Contingut actualitzat»: desactivat a la v107 perquè aquesta feina la fa
 // ara el modal showWhatsNew() en engegar l'app. Tenir-hi també el banner seria dir el
@@ -5652,8 +5637,6 @@ function lligaDiaEspecialText(dia) {
   return LLIGA_DIES_ESPECIALS[dia] === null ? '🔥 Avui, sense límit de punts' : '⚡ Avui, punts dobles';
 }
 const LLIGA_KEY = 'cat_lliga_v1';
-// Mateix patró que pseudonimValid() de firestore.rules.
-const PSEUDO_PATRO = /^[A-Za-z0-9àáèéíïòóúüçñÀÁÈÉÍÏÒÓÚÜÇÑ·' ._-]+$/;
 const LLIGA_MEDALLES = ['🥇', '🥈', '🥉'];
 const LLIGA_ICONA = '<svg class="ct-hico" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>';
 // La classificació de l'última vegada es guarda al dispositiu: en obrir l'app, la lliga
@@ -5789,16 +5772,7 @@ function lligaVisible() {
 }
 
 // ── Dates de Madrid. Mateix càlcul que scripts/lliga_setmanal.cjs ──
-// El formatador (FMT_MADRID) és a dalt de tot, amb el mòdul A1, que el fa servir en arrencar.
-function partsMadrid(ms) {
-  const p = Object.fromEntries(FMT_MADRID.formatToParts(new Date(ms)).map(x => [x.type, x.value]));
-  return { y: +p.year, m: +p.month, d: +p.day, h: +p.hour, mi: +p.minute };
-}
-// El dia d'avui a Madrid com a enter AAAAMMDD: el que comproven les regles.
-function diaMadrid(ms) {
-  const p = partsMadrid(ms);
-  return p.y * 10000 + p.m * 100 + p.d;
-}
+// partsMadrid i diaMadrid són a comu.js.
 function dataAAAAMMDD(t) {
   return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, '0')}-${String(t.getUTCDate()).padStart(2, '0')}`;
 }
@@ -5826,18 +5800,7 @@ function lligaTotesLesSetmanes() {
 window.lligaTotesLesSetmanes = lligaTotesLesSetmanes;
 
 // ── Pseudònims ──
-// Clau de reserva: minúscules, sense accents, només lletres i xifres. «Marta»,
-// «marta» i «Màrta» són el mateix pseudònim.
-// ⚠️ Ha de donar EXACTAMENT el mateix que clauDe() de firestore.rules.
-function clauPseudonim(p) {
-  return (p || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
-}
-function pseudonimValid(p) {
-  return typeof p === 'string' && p.length >= 3 && p.length <= PSEUDO_MAX
-    && PSEUDO_PATRO.test(p) && clauPseudonim(p).length >= 3;
-}
-const PSEUDO_ERROR_FORMAT = 'El pseudònim ha de tenir de 3 a 15 caràcters: lletres, xifres, espais i · \' . _ -';
-const PSEUDO_ERROR_AGAFAT = 'Aquest pseudònim ja és d\'algú altre. Prova\'n un altre.';
+// clauPseudonim, pseudonimValid, PSEUDO_* i getPseudo són a comu.js.
 
 // ── Estat d'aquest dispositiu: còpia del que hi ha a Firestore, més els punts pendents ──
 function lligaLocal() { return safeParse(LLIGA_KEY) || {}; }
@@ -7430,10 +7393,7 @@ function lligaDiagnosticText() {
 // només l'havia omplert a ell, el seu valor passa a fer de pseudònim en lloc de
 // quedar orfe. Es desa en aquest dispositiu i, amb sessió iniciada, també al
 // compte; quan les dues còpies discrepen, mana la més recent (syncPseudonim).
-function getPseudo() {
-  const p = safeParse('cat_profile_v1') || {};
-  return ((p.pseudo || p.nom || '') + '').trim().slice(0, PSEUDO_MAX);
-}
+// getPseudo() és a comu.js.
 // Reconcilia el pseudònim entre aquest dispositiu i el núvol: guanya el més
 // recent, comparant el segell «at» de cada banda. Un perfil d'abans d'aquesta
 // versió no en té: compta com a 0, o sigui que el del núvol mana. Si el local
@@ -7455,10 +7415,7 @@ async function syncPseudonim() {
   }
 }
 
-// Escapa el que escriu la persona abans de posar-ho a un template d'HTML.
-function escText(t) {
-  return (t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
+// escText() és a comu.js.
 
 function editaPseudonim() {
   const vista = document.getElementById('pseudo-vista');

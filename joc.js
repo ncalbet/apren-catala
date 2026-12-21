@@ -14,10 +14,11 @@
 // només deixen llegir el del dia. Aquí només hi ha el repte de PROVA, que no compta per a res.
 //
 // Aquest fitxer es carrega abans de l'script d'index.html i només declara constants i
-// funcions: no fa res en carregar-se. Fa servir, en cridar-les, funcions d'index.html
-// (escText, diaMadrid, obreTeoriaTema, _navState; i, per al rànquing, getPseudo,
-// pseudonimValid, clauPseudonim, PSEUDO_*, desaLligaLocal, showConfirm, showAlert,
-// fbHandleSignIn, showEmailAuthModal i _googleSVG) i les de firebase.js (window.fbJoc*).
+// funcions: no fa res en carregar-se. Fa servir, en cridar-les, les de comu.js (escText,
+// diaMadrid, getPseudo, pseudonimValid, clauPseudonim, PSEUDO_*), que es carrega abans; les
+// d'index.html (obreTeoriaTema, _navState; i, per al rànquing, desaLligaLocal, showConfirm,
+// showAlert, fbHandleSignIn, showEmailAuthModal i _googleSVG) i les de firebase.js
+// (window.fbJoc*).
 // index.html li crida jocSessioCanvia (en iniciar o tancar la sessió), jocApuntaArribada i
 // jocArribatPelJoc.
 
