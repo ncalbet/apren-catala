@@ -520,6 +520,9 @@
        mínima entre dos grups és la mateixa que amb els colors d'abans. Tots amb text blanc per
        sobre de 4,5:1. Si es canvien, cal canviar també els quadrats de JOC_QUADRATS (joc.js). */
     .joc { max-width:520px;margin:0 auto; }
+    /* El nom del joc i el «?» de com es juga (21/12). */
+    .joc-titol { display:flex;align-items:center;gap:10px;margin-bottom:2px; }
+    .joc-ajuda-btn { width:28px;height:28px;flex:none;border-radius:50%;border:1.5px solid var(--border);background:none;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;line-height:1;cursor:pointer;padding:0; }
     .joc-tauler { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px; }
     .joc-fitxa { min-width:0;min-height:58px;padding:4px 3px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface-2);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;line-height:1.15;cursor:pointer;-webkit-tap-highlight-color:transparent; }
     /* Sense tallar les paraules: si no hi caben, jocAjustaFitxes (joc.js) redueix la lletra. */
