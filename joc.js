@@ -29,7 +29,7 @@
 // index.html li crida jocSessioCanvia (en iniciar o tancar la sessió), jocApuntaArribada i
 // jocArribatPelJoc.
 
-const JOC_NOM = 'Lligacaps';
+const JOC_NOM = 'Lligamots';
 // L'interruptor: el dia que s'encén (ms) o null mentre és apagat. Apagat, només el veu qui
 // obre l'enllaç de prova (?joc=prova), amb el repte de prova.
 const JOC_OBERTURA = null;
