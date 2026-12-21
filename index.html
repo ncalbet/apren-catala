@@ -524,6 +524,18 @@
     .joc-titol { display:flex;align-items:center;gap:10px;margin-bottom:2px; }
     .joc-ajuda-btn { width:28px;height:28px;flex:none;border-radius:50%;border:1.5px solid var(--border);background:none;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;line-height:1;cursor:pointer;padding:0; }
     .joc-tauler { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px; }
+    .joc-tauler.joc-t3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    /* Les dues targetes per triar el tauler, 4×4 o 3×3 (21/12). */
+    .joc-tria { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px; }
+    .joc-carta { display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:16px 8px 14px;border-radius:14px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent; }
+    .joc-carta:disabled { opacity:0.55;cursor:default; }
+    .joc-carta b { font-family:'Fraunces',serif;font-size:26px;line-height:1.1;color:var(--heading); }
+    .joc-carta span { font-size:13px;line-height:1.35; }
+    .joc-carta small { font-size:12px;color:var(--muted);margin-top:4px;line-height:1.3; }
+    .joc-carta .joc-mostra { display:grid;gap:4px;width:84px;height:84px;margin-bottom:8px; }
+    .joc-mostra.joc-m4 { grid-template-columns:repeat(4,1fr); }
+    .joc-mostra.joc-m3 { grid-template-columns:repeat(3,1fr); }
+    .joc-mostra i { border-radius:5px; }
     .joc-fitxa { min-width:0;min-height:58px;padding:4px 3px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface-2);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;line-height:1.15;cursor:pointer;-webkit-tap-highlight-color:transparent; }
     /* Sense tallar les paraules: si no hi caben, jocAjustaFitxes (joc.js) redueix la lletra. */
     .joc-fitxa span { display:block;overflow-wrap:normal;word-break:normal; }
