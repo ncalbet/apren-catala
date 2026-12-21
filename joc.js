@@ -1,8 +1,14 @@
 // ══ JOC DIARI (des del 3/12/2026; encara no és encès) ══
 //
-// Un repte al dia: 16 paraules que s'han de separar en 4 grups de 4, amb 4 errors com a
-// màxim (el quart acaba la partida). Mana tenir menys errors; si hi ha empat, el temps.
+// Dos reptes al dia (des del 21/12/2026): el 4×4 (16 paraules en 4 grups de 4) i el 3×3 (9
+// paraules en 3 grups de 3, més senzill). Tots dos amb 4 errors com a màxim (el quart acaba la
+// partida). Mana tenir menys errors; si hi ha empat, el temps. El rànquing del dia és un per
+// joc; el de la setmana, un de sol que suma tots dos (el 4×4 fins a 5 punts, el 3×3 fins a 3).
 // Totes les decisions: Catala/Documentacio/Producte/joc-diari.md.
+//
+// La mida surt sempre de la CLAU de la partida: 'AAAAMMDD' (o 'prova') és el 4×4 i
+// 'AAAAMMDD-3' (o 'prova-3'), el 3×3. Són les claus dels reptes a Firestore, dels dies del
+// document privat i del rànquing, i de les partides d'aquest dispositiu.
 //
 // ⚠️ El nom del joc és provisional i surt NOMÉS de JOC_NOM. Els noms interns (funcions,
 // claus, col·leccions de Firestore, l'enllaç ?joc) són neutres a posta: si es canvia el nom,
@@ -10,8 +16,9 @@
 // ⚠️ Cap text públic no ha de dir el nom del joc del NYT en què s'inspira la mecànica, i
 // l'aspecte (colors, fitxes) és propi (decisió del 3/12, per prudència legal).
 //
-// Els reptes viuen a Firestore (jocReptes/{AAAAMMDD}), no en aquest repo públic: les regles
-// només deixen llegir el del dia. Aquí només hi ha el repte de PROVA, que no compta per a res.
+// Els reptes viuen a Firestore (jocReptes/{AAAAMMDD} i jocReptes/{AAAAMMDD-3}), no en aquest
+// repo públic: les regles només deixen llegir els del dia. Aquí només hi ha els reptes de
+// PROVA, que no compten per a res.
 //
 // Aquest fitxer es carrega abans de l'script d'index.html i només declara constants i
 // funcions: no fa res en carregar-se. Fa servir, en cridar-les, les de comu.js (escText,
@@ -33,10 +40,17 @@ const JOC_ERRORS_MAX = 4;
 const JOC_KEY = 'cat_joc_v1';
 const JOC_ENLLAC = 'app.aprencatala.cat/?joc';
 // Un quadrat per grup, del més fàcil al més difícil, per al resultat que es comparteix.
-// Han d'anar d'acord amb els colors .joc-g0 a .joc-g3 d'index.html.
+// Han d'anar d'acord amb els colors .joc-g0 a .joc-g3 d'index.html. El 3×3 fa servir els tres
+// primers (sense granat).
 const JOC_QUADRATS = ['🟩', '🟦', '🟧', '🟥'];
 
-// El repte de prova: només per veure i provar la pantalla. No va mai a Firestore ni compta.
+// La mida d'una partida o d'un repte, per la clau: 3 si acaba en «-3»; si no, 4.
+function jocMidaDe(clau) { return /-3$/.test(String(clau)) ? 3 : 4; }
+function jocClauDe(dia, mida) { return mida === 3 ? `${dia}-3` : String(dia); }
+// Les claus dels dies de debò (no les de prova): les dels dos jocs.
+const JOC_CLAU_RE = /^\d{8}(-3)?$/;
+
+// Els reptes de prova: només per veure i provar la pantalla. No van mai a Firestore ni compten.
 const JOC_REPTE_PROVA = {
   num: 0, prova: true,
   grups: [
@@ -48,6 +62,14 @@ const JOC_REPTE_PROVA = {
       explicacio: 'Són muntanyes dels Països Catalans.', teoria: null },
     { nom: 'Amb ela geminada', paraules: ['col·legi', 'il·lusió', 'novel·la', 'cel·la'],
       explicacio: 'S\'escriuen amb ela geminada (l·l).', teoria: null, tipus: 'Ortografia' },
+  ],
+};
+const JOC_REPTE_PROVA_3 = {
+  num: 0, prova: true,
+  grups: [
+    { nom: 'Fruites', paraules: ['poma', 'pera', 'cirera'], explicacio: 'Són fruites.', teoria: null },
+    { nom: 'Parts del cos', paraules: ['braç', 'cama', 'coll'], explicacio: 'Són parts del cos.', teoria: null },
+    { nom: 'Dies de la setmana', paraules: ['dilluns', 'dimarts', 'divendres'], explicacio: 'Són dies de la setmana.', teoria: null },
   ],
 };
 
@@ -77,31 +99,38 @@ function jocBarreja(arr, llavor) {
   return a;
 }
 
-// Les paraules es numeren del 0 al 15 en l'ordre del repte: la 0–3 són del grup 0 (el més
-// fàcil), la 4–7 del grup 1, etc. El registre d'intents fa servir aquests números.
-function jocGrupDe(i) { return Math.floor(i / 4); }
-function jocParaula(repte, i) { return repte.grups[jocGrupDe(i)].paraules[i % 4]; }
+// Les paraules es numeren en l'ordre del repte: al 4×4, la 0–3 són del grup 0 (el més fàcil),
+// la 4–7 del grup 1, etc., fins a la 15; al 3×3, la 0–2, la 3–5 i la 6–8. El registre d'intents
+// fa servir aquests números.
+function jocGrupDe(i, mida = 4) { return Math.floor(i / mida); }
+function jocParaula(repte, i) {
+  const m = repte.grups.length;
+  return repte.grups[jocGrupDe(i, m)].paraules[i % m];
+}
 
-// Una partida nova. «clau» és el dia (AAAAMMDD) o «prova».
+// Una partida nova. «clau» és el dia (AAAAMMDD o AAAAMMDD-3) o «prova» / «prova-3».
 function jocPartidaNova(clau, ara) {
-  const ordre = jocBarreja([...Array(16).keys()], jocLlavor(clau));
+  const m = jocMidaDe(clau);
+  const ordre = jocBarreja([...Array(m * m).keys()], jocLlavor(clau));
   return { clau, ordre, trobats: [], errors: 0, intents: [], provats: [], inici: ara, fi: null };
 }
 
-// Què passa si es comprova la selecció (4 números), sense canviar res.
-//   encert: els 4 són d'un grup que encara no s'havia trobat
-//   gairebe: 3 dels 4 són del mateix grup (compta com a error)
+// Què passa si es comprova la selecció (tants números com la mida, 4 o 3), sense canviar res.
+//   encert: tots són d'un grup que encara no s'havia trobat
+//   gairebe: tots menys un són del mateix grup (compta com a error)
 //   error: la resta (compta com a error)
 //   repetit: aquesta combinació ja s'havia provat (no compta)
 function jocAvalua(partida, sel) {
-  if (!Array.isArray(sel) || sel.length !== 4 || new Set(sel).size !== 4) return { tipus: 'invalid' };
+  const m = jocMidaDe(partida.clau);
+  if (!Array.isArray(sel) || sel.length !== m || new Set(sel).size !== m
+      || sel.some(i => !Number.isInteger(i) || i < 0 || i >= m * m)) return { tipus: 'invalid' };
   const clau = sel.slice().sort((a, b) => a - b).join(',');
   if (partida.provats.includes(clau)) return { tipus: 'repetit' };
   const compta = {};
-  for (const i of sel) compta[jocGrupDe(i)] = (compta[jocGrupDe(i)] || 0) + 1;
+  for (const i of sel) compta[jocGrupDe(i, m)] = (compta[jocGrupDe(i, m)] || 0) + 1;
   const max = Math.max(...Object.values(compta));
-  if (max === 4) return { tipus: 'encert', grup: jocGrupDe(sel[0]) };
-  return { tipus: max === 3 ? 'gairebe' : 'error' };
+  if (max === m) return { tipus: 'encert', grup: jocGrupDe(sel[0], m) };
+  return { tipus: max === m - 1 ? 'gairebe' : 'error' };
 }
 
 // Aplica un intent: torna una partida nova (no toca la d'entrada) i el que ha passat.
@@ -115,9 +144,10 @@ function jocIntenta(partida, sel, ara) {
   p.provats.push(sel.slice().sort((a, b) => a - b).join(','));
   p.intents.push(`${sel.join(',')}@${Math.max(0, ara - p.inici)}`);
   if (r.tipus === 'encert') {
+    const m = jocMidaDe(p.clau);
     p.trobats.push(r.grup);
-    p.ordre = p.ordre.filter(i => jocGrupDe(i) !== r.grup);
-    if (p.trobats.length === 4) p.fi = ara;
+    p.ordre = p.ordre.filter(i => jocGrupDe(i, m) !== r.grup);
+    if (p.trobats.length === m) p.fi = ara;
   } else {
     p.errors++;
     if (p.errors >= JOC_ERRORS_MAX) p.fi = ara;
@@ -125,7 +155,7 @@ function jocIntenta(partida, sel, ara) {
   return { partida: p, ...r };
 }
 
-function jocResolta(p) { return p.fi !== null && p.trobats.length === 4 && p.errors < JOC_ERRORS_MAX; }
+function jocResolta(p) { return p.fi !== null && p.trobats.length === jocMidaDe(p.clau) && p.errors < JOC_ERRORS_MAX; }
 function jocSegons(p) { return p.fi === null ? null : Math.max(0, Math.round((p.fi - p.inici) / 1000)); }
 function jocFormataTemps(s) {
   if (s === null || s === undefined) return '';
@@ -134,15 +164,16 @@ function jocFormataTemps(s) {
 }
 function jocErrorsText(n) { return n === 1 ? '1 error' : `${n} errors`; }
 
-// El resultat que es comparteix: el número del repte, una fila per intent amb el color del
-// grup de cada paraula, els errors, el temps i l'enllaç. Ni pseudònim, ni posició, ni
+// El resultat que es comparteix: el joc i el número del repte, una fila per intent amb el color
+// del grup de cada paraula, els errors, el temps i l'enllaç. Ni pseudònim, ni posició, ni
 // paraules (decisió del 3/12).
 function jocTextCompartir(repte, p) {
-  const files = p.intents.map(t => t.split('@')[0].split(',').map(n => JOC_QUADRATS[jocGrupDe(+n)]).join(''));
+  const m = jocMidaDe(p.clau);
+  const files = p.intents.map(t => t.split('@')[0].split(',').map(n => JOC_QUADRATS[jocGrupDe(+n, m)]).join(''));
   const resum = jocResolta(p)
     ? `${jocErrorsText(p.errors)} · ${jocFormataTemps(jocSegons(p))}`
     : `No resolt · ${jocFormataTemps(jocSegons(p))}`;
-  return `${JOC_NOM} núm. ${repte.num}\n${files.join('\n')}\n${resum}\n${JOC_ENLLAC}`;
+  return `${JOC_NOM}${m === 3 ? ' 3×3' : ''} núm. ${repte.num}\n${files.join('\n')}\n${resum}\n${JOC_ENLLAC}`;
 }
 
 // ── Resultats, rànquings i estadístiques (part 2, 4/12/2026) ──
@@ -167,6 +198,7 @@ function jocPartidaDeRegistre(clau, g) {
 }
 
 // Dates dels reptes (AAAAMMDD, el dia de Madrid). Sense hores: amb UTC no hi ha canvis d'hora.
+// També accepten la clau d'un 3×3 (AAAAMMDD-3): només en miren les 8 primeres xifres.
 function jocDataDe(dia) {
   const s = String(dia);
   return new Date(Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8)));
@@ -193,30 +225,34 @@ function jocTotesLesSetmanes(avui = String(diaMadrid(Date.now()))) {
 }
 if (typeof window !== 'undefined') window.jocTotesLesSetmanes = jocTotesLesSetmanes;
 
-// Punts de la setmana per a cada dia jugat (decisió del 4/12): 5 sense errors, 4 amb un, 3 amb
-// dos, 2 amb tres i 1 si no es resol. Jugar sempre suma.
-const JOC_PUNTS = [5, 4, 3, 2, 1];
-function jocPuntsDia(e) { return JOC_PUNTS[Math.min(Math.max(e | 0, 0), JOC_ERRORS_MAX)]; }
+// Punts de la setmana per a cada partida (decisions del 4/12 i del 21/12). 4×4: 5 sense errors, 4
+// amb un, 3 amb dos, 2 amb tres i 1 si no es resol. 3×3: 3 sense errors, 2 amb un i 1 amb dos o
+// més o si no es resol (la mateixa regla: cada error en resta un, però en dona menys perquè no
+// sigui la via fàcil). Jugar sempre suma.
+const JOC_PUNTS = { 4: [5, 4, 3, 2, 1], 3: [3, 2, 1, 1, 1] };
+function jocPuntsDia(e, mida = 4) { return JOC_PUNTS[mida === 3 ? 3 : 4][Math.min(Math.max(e | 0, 0), JOC_ERRORS_MAX)]; }
 
 // Posicions amb empats: qui empata comparteix posició (1, 1, 3…), com la lliga.
 function jocAmbPosicions(files, igual) {
   files.forEach((f, i) => { f.posicio = (i > 0 && igual(f, files[i - 1])) ? files[i - 1].posicio : i + 1; });
   return files;
 }
-// El rànquing d'un dia: menys errors; si hi ha empat, menys temps.
+// El rànquing d'un dia i d'un joc («dia» és la clau: AAAAMMDD o AAAAMMDD-3): menys errors; si hi
+// ha empat, menys temps.
 function jocRanquingDia(parts, dia) {
   const files = parts.filter(p => p.dies && p.dies[dia])
     .map(p => ({ lid: p.lid, pseudonim: p.pseudonim, e: p.dies[dia].e, t: p.dies[dia].t }));
   files.sort((a, b) => a.e - b.e || a.t - b.t || a.pseudonim.localeCompare(b.pseudonim, 'ca'));
   return jocAmbPosicions(files, (a, b) => a.e === b.e && a.t === b.t);
 }
-// El rànquing de la setmana: més punts; si hi ha empat, menys temps en total.
+// El rànquing de la setmana, un de sol per als dos jocs: més punts; si hi ha empat, menys temps
+// en total. «dies» són els dies que ha jugat (a un joc o a tots dos).
 function jocRanquingSetmana(parts) {
   const files = parts.map(p => {
-    const dies = Object.values(p.dies || {});
-    return { lid: p.lid, pseudonim: p.pseudonim, dies: dies.length,
-             punts: dies.reduce((s, d) => s + jocPuntsDia(d.e), 0),
-             t: dies.reduce((s, d) => s + (d.t || 0), 0) };
+    const claus = Object.keys(p.dies || {}).filter(k => JOC_CLAU_RE.test(k));
+    return { lid: p.lid, pseudonim: p.pseudonim, dies: new Set(claus.map(k => k.slice(0, 8))).size,
+             punts: claus.reduce((s, k) => s + jocPuntsDia(p.dies[k].e, jocMidaDe(k)), 0),
+             t: claus.reduce((s, k) => s + (p.dies[k].t || 0), 0) };
   }).filter(f => f.dies > 0);
   files.sort((a, b) => b.punts - a.punts || a.t - b.t || a.pseudonim.localeCompare(b.pseudonim, 'ca'));
   return jocAmbPosicions(files, (a, b) => a.punts === b.punts && a.t === b.t);
@@ -225,7 +261,7 @@ function jocRanquingSetmana(parts) {
 // Estadístiques personals (decisió del 4/12): partides, % de resoltes, perfectes, ratxa i
 // millor ratxa, i quantes n'has acabat amb 0, 1, 2 i 3 errors i quantes no has resolt.
 // La ratxa són dies SEGUITS JUGATS, guanyats o no. La d'ara continua viva si avui encara no
-// s'ha jugat i ahir sí.
+// s'ha jugat i ahir sí. Són de cada joc a part (decisió del 21/12): jocDiesDeMida.
 //   dies: { AAAAMMDD: { e } }
 function jocEstadistiques(dies, avui) {
   const claus = Object.keys(dies || {}).filter(k => /^\d{8}$/.test(k)).sort();
@@ -245,8 +281,18 @@ function jocEstadistiques(dies, avui) {
            perfectes: distribucio[0], ratxa, millor, distribucio };
 }
 
+// Els dies d'un sol joc, amb la clau del dia sense «-3» (el que vol jocEstadistiques).
+function jocDiesDeMida(dies, mida) {
+  const fora = {};
+  for (const [k, v] of Object.entries(dies || {})) {
+    if (JOC_CLAU_RE.test(k) && jocMidaDe(k) === mida) fora[k.slice(0, 8)] = v;
+  }
+  return fora;
+}
+
 // ── Estat d'aquest dispositiu ──
-// { partides: { AAAAMMDD | 'prova': partida } }. La de prova no compta per a res.
+// { partides: { AAAAMMDD | AAAAMMDD-3 | 'prova' | 'prova-3': partida } }. Les de prova no
+// compten per a res.
 function jocLocal() {
   try { return JSON.parse(localStorage.getItem(JOC_KEY)) || { partides: {} }; } catch (e) { return { partides: {} }; }
 }
@@ -260,9 +306,9 @@ function jocEsborraPartida(clau) {
   if (l.partides) delete l.partides[clau];
   try { localStorage.setItem(JOC_KEY, JSON.stringify(l)); } catch (e) {}
 }
-// Les partides de debò acabades d'aquest dispositiu (no la de prova).
+// Les partides de debò acabades d'aquest dispositiu (no les de prova), dels dos jocs.
 function jocPartidesAcabades() {
-  return Object.values(jocLocal().partides || {}).filter(p => p && /^\d{8}$/.test(p.clau) && p.fi !== null);
+  return Object.values(jocLocal().partides || {}).filter(p => p && JOC_CLAU_RE.test(p.clau) && p.fi !== null);
 }
 
 // ── Qui arriba pel joc (decisió del 3/12: «el compte apunta que ha arribat pel joc») ──
@@ -310,22 +356,29 @@ function jocRefrescaEstat(forca = false) {
   return _jocEstatCarregant;
 }
 
-// La partida d'avui jugada en un altre dispositiu mana: és la que ja compta. Si aquí no se
-// n'havia començat cap (o no s'havia acabat, o n'hi ha una altra), es refà la d'allà.
+// Les partides d'avui jugades en un altre dispositiu manen: són les que ja compten. Si aquí no
+// se n'havia començat cap (o no s'havia acabat, o n'hi ha una altra), es refà la d'allà. Els dos
+// jocs. Torna si n'ha refet alguna.
 function jocAdoptaRemota() {
-  if (!_jocEstat || !_jocRepte || _jocRepte.prova) return false;
-  const clau = _jocRepte.clau, remot = _jocEstat.dies[clau];
-  if (!remot || !Array.isArray(remot.g)) return false;
-  const local = jocLocal().partides?.[clau];
-  if (local && local.fi !== null && local.errors === remot.e && jocResultat(local).t === remot.t) {
-    if (!local.privat) jocDesaPartida({ ...local, privat: true });
-    return false;
+  if (!_jocEstat || !_jocDia || _jocDia === 'prova') return false;
+  let canvi = false;
+  for (const m of [4, 3]) {
+    const clau = jocClauDe(_jocDia, m), remot = _jocEstat.dies[clau];
+    if (!remot || !Array.isArray(remot.g)) continue;
+    const local = jocLocal().partides?.[clau];
+    if (local && local.fi !== null && local.errors === remot.e && jocResultat(local).t === remot.t) {
+      if (!local.privat) jocDesaPartida({ ...local, privat: true });
+      continue;
+    }
+    jocDesaPartida({ ...jocPartidaDeRegistre(clau, remot.g), privat: true });
+    canvi = true;
+    if (_jocRepte && _jocRepte.clau === clau) {
+      _jocSel = [];
+      // Només si aquí s'hi havia jugat: obrir un tauler ja crea la partida (sense «Comença», 21/12).
+      _jocMissatge = local && local.intents && local.intents.length ? 'Ja havies jugat aquest repte en un altre dispositiu: compta aquella partida.' : '';
+    }
   }
-  jocDesaPartida({ ...jocPartidaDeRegistre(clau, remot.g), privat: true });
-  _jocSel = [];
-  // Només si aquí s'hi havia jugat: obrir el joc ja crea la partida (sense «Comença», 21/12).
-  _jocMissatge = local && local.intents && local.intents.length ? 'Ja havies jugat el repte d\'avui en un altre dispositiu: compta aquella partida.' : '';
-  return true;
+  return canvi;
 }
 
 // Amb quin nom surt al rànquing: el pseudònim d'aquest dispositiu, si és el reservat del
@@ -353,7 +406,7 @@ async function jocPujaPendents() {
       if (!r.ok && r.reason === 'un-altre') {
         // Jugada en un altre dispositiu abans de pujar aquesta: mana aquella.
         _jocEstat.dies[p.clau] = r.remot;
-        if (_jocRepte && p.clau === _jocRepte.clau) jocAdoptaRemota();
+        if (_jocDia && p.clau.slice(0, 8) === _jocDia) jocAdoptaRemota();
         else jocDesaPartida({ ...p, privat: true });
         canvis = true;
         continue;
@@ -394,7 +447,13 @@ function jocVolObrir() {
 }
 
 // ── Pantalla ──
-let _jocRepte = null;        // el repte carregat (el d'avui o el de prova)
+// En obrir el joc surten dues targetes, una per tauler (4×4 i 3×3), amb com ha anat cada un
+// (decisió de l'usuari del 21/12). En tocar-ne una, surt el tauler i comença a comptar el temps:
+// el del tauler que no es juga no compta.
+let _jocDia = null;          // el dia dels reptes carregats (AAAAMMDD) o 'prova'
+let _jocReptes = { 4: null, 3: null };   // els reptes del dia, amb la seva clau; null si no n'hi ha
+let _jocMida = null;         // el tauler obert (4 o 3), o null: les targetes
+let _jocRepte = null;        // el repte del tauler obert
 let _jocCarregant = false;
 let _jocSel = [];            // la selecció en curs (no es desa)
 let _jocMissatge = '';
@@ -403,39 +462,55 @@ let _jocRanquing = null;     // { setmana, parts, t } o { setmana, error: true, 
 let _jocRanquingCarregant = false;
 let _jocErrorRanquing = '';  // l'error d'entrar al rànquing
 
-async function jocCarregaRepte() {
-  if (jocModeProva()) return { ...JOC_REPTE_PROVA, clau: 'prova' };
+// Un repte ben format per a la seva mida: tants grups com la mida, i cada un amb tantes paraules.
+function jocRepteValid(r, m) {
+  return !!r && Array.isArray(r.grups) && r.grups.length === m
+    && r.grups.every(g => g && Array.isArray(g.paraules) && g.paraules.length === m);
+}
+
+async function jocCarregaReptes() {
+  if (jocModeProva()) return { dia: 'prova', 4: { ...JOC_REPTE_PROVA, clau: 'prova' }, 3: { ...JOC_REPTE_PROVA_3, clau: 'prova-3' } };
   const dia = String(diaMadrid(Date.now()));
-  const r = await window.fbJocRepte?.(dia);
-  return r ? { ...r, clau: dia } : null;
+  const [r4, r3] = await Promise.all([4, 3].map(m => window.fbJocRepte?.(jocClauDe(dia, m))));
+  return { dia,
+           4: jocRepteValid(r4, 4) ? { ...r4, clau: jocClauDe(dia, 4) } : null,
+           3: jocRepteValid(r3, 3) ? { ...r3, clau: jocClauDe(dia, 3) } : null };
 }
 
 function jocCapcaleraHTML() {
-  return `<button onclick="showTab('menu')" style="background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;padding:0;margin-bottom:14px;display:flex;align-items:center;gap:4px;">← Inici</button>
+  const enrere = _jocMida
+    ? `<button onclick="jocTriaTauler(null)" style="background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;padding:0;margin-bottom:14px;display:flex;align-items:center;gap:4px;">← Els reptes d'avui</button>`
+    : `<button onclick="showTab('menu')" style="background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;padding:0;margin-bottom:14px;display:flex;align-items:center;gap:4px;">← Inici</button>`;
+  return `${enrere}
     <div class="joc-titol"><div style="font-family:'Fraunces',serif;font-size:24px;color:var(--heading);">${escText(JOC_NOM)}</div>
       <button type="button" class="joc-ajuda-btn" aria-label="Com es juga" title="Com es juga" onclick="jocObreAjuda()">?</button></div>`;
 }
 
 // ── Com es juga (21/12/2026): darrere del «?», sense pantalla «Comença» ──
-// En triar el repte, surt el tauler i comença a comptar el temps (decisió de l'usuari del 21/12).
 // L'explicació és en una finestra que s'obre amb el «?» i no atura el temps. La primera vegada
-// d'aquest dispositiu surt sola, damunt d'un tauler de mostra, i el temps comença en tancar-la:
-// llegir com es juga no ha de comptar.
+// d'aquest dispositiu surt sola damunt de les targetes, on encara no compta cap temps: llegir com
+// es juga no ha de comptar. Amb un tauler obert, explica aquell tauler.
 let _jocAjuda = null;          // la finestra oberta (un element), o null
-let _jocAjudaPrimera = false;  // és la de la primera vegada: en tancar-la, comença la partida
 function jocAjudaVista() { return !!jocLocal().ajudaVista; }
+function jocAjudaHTML(m) {
+  const p = t => `<p style="margin:0 0 10px;line-height:1.55;">${t}</p>`;
+  if (!m) {
+    return p('Cada dia hi ha dos reptes: el <strong>4×4</strong>, amb setze paraules amagades en quatre grups de quatre, i el <strong>3×3</strong>, més senzill, amb nou paraules en tres grups de tres. Cada grup té alguna cosa en comú: el significat, l\'ortografia, la gramàtica…')
+      + p('Tria les paraules d\'un grup i prem <strong>Comprova</strong>. Si totes menys una són del mateix grup, et dirà «Gairebé». Al quart error, la partida s\'acaba.')
+      + `<p style="margin:0 0 16px;line-height:1.55;color:var(--muted);font-size:14px;">El temps comença a comptar quan surt el tauler. Al rànquing de la setmana sumen tots dos.</p>`;
+  }
+  const [n, quantes] = m === 3 ? ['nou', 'tres'] : ['setze', 'quatre'];
+  return p(`Hi ha ${n} paraules amagades en ${quantes} grups de ${quantes}. Cada grup té alguna cosa en comú: el significat, l'ortografia, la gramàtica…`)
+    + p(`Tria'n ${quantes} i prem <strong>Comprova</strong>. Si ${m === 3 ? 'dues de les tres' : 'tres de les quatre'} són del mateix grup, et dirà «Gairebé». Al quart error, la partida s'acaba.`)
+    + `<p style="margin:0 0 16px;line-height:1.55;color:var(--muted);font-size:14px;">El temps compta des que surt el tauler. Un repte de cada tauler al dia.</p>`;
+}
 function jocObreAjuda(primera = false) {
   if (_jocAjuda || typeof document === 'undefined' || !document.createElement) return;
-  _jocAjudaPrimera = primera;
   const el = document.createElement('div');
   el.className = 'ct-modal-overlay';
   el.innerHTML = `<div class="ct-modal" role="dialog" aria-label="Com es juga" style="max-width:380px;text-align:left;">
       <div style="font-family:'Fraunces',serif;font-size:19px;color:var(--heading);margin-bottom:12px;">Com es juga</div>
-      <p style="margin:0 0 10px;line-height:1.55;">Hi ha setze paraules amagades en quatre grups de quatre. Cada grup té alguna cosa en comú: el significat, l'ortografia, la gramàtica…</p>
-      <p style="margin:0 0 10px;line-height:1.55;">Tria'n quatre i prem <strong>Comprova</strong>. Al quart error, la partida s'acaba.</p>
-      <p style="margin:0 0 16px;line-height:1.55;color:var(--muted);font-size:14px;">${primera
-        ? 'El temps comença a comptar quan tanquis aquesta finestra.'
-        : 'El temps compta des que surt el tauler.'} Una partida al dia.</p>
+      ${jocAjudaHTML(_jocMida)}
       <button type="button" class="ct-btn primary" style="width:100%;" onclick="jocTancaAjuda()">${primera ? 'Som-hi' : 'D\'acord'}</button>
     </div>`;
   document.body.appendChild(el);
@@ -447,54 +522,97 @@ function jocTancaAjuda() {
   if (!jocAjudaVista()) {
     try { localStorage.setItem(JOC_KEY, JSON.stringify({ ...jocLocal(), ajudaVista: true })); } catch (e) {}
   }
-  const primera = _jocAjudaPrimera;
-  _jocAjudaPrimera = false;
-  if (primera && typeof _navState !== 'undefined' && _navState.screen === 'joc' && _jocRepte && !jocPartidaActual()) jocComenca();
 }
 
 async function renderJoc() {
   const body = document.getElementById('ct-body');
   if (!body) return;
-  if (!_jocRepte || (_jocRepte.clau !== 'prova' && _jocRepte.clau !== String(diaMadrid(Date.now())))) {
-    body.innerHTML = `<div class="joc">${jocCapcaleraHTML()}<p style="color:var(--muted);">Carregant el repte d'avui…</p></div>`;
+  const avui = jocModeProva() ? 'prova' : String(diaMadrid(Date.now()));
+  if (_jocDia !== avui) {
+    // Un dia nou (o el primer cop): es carreguen els dos reptes i es torna a les targetes.
+    _jocMida = null; _jocRepte = null;
+    body.innerHTML = `<div class="joc">${jocCapcaleraHTML()}<p style="color:var(--muted);">Carregant els reptes d'avui…</p></div>`;
     if (_jocCarregant) return;
     _jocCarregant = true;
-    try { _jocRepte = await jocCarregaRepte(); } catch (e) { _jocRepte = null; }
+    let r = null;
+    try { r = await jocCarregaReptes(); } catch (e) { r = null; }
     _jocCarregant = false;
     _jocSel = []; _jocMissatge = '';
-    // Un repte nou (un dia nou): el que en sap el núvol es torna a llegir, per si ja s'ha jugat
-    // en un altre dispositiu.
+    // El que en sap el núvol es torna a llegir, per si ja s'han jugat en un altre dispositiu.
     _jocEstat = null; _jocEstatIntentAt = 0; _jocRanquing = null;
+    if (r && (r[4] || r[3])) { _jocDia = r.dia; _jocReptes = { 4: r[4], 3: r[3] }; }
+    else { _jocDia = null; _jocReptes = { 4: null, 3: null }; }
     if (_navState.screen !== 'joc') return;   // ja s'ha canviat de pantalla
-    if (!_jocRepte) {
-      body.innerHTML = `<div class="joc">${jocCapcaleraHTML()}<div class="ct-card"><p style="margin:0;">No s'ha pogut carregar el repte d'avui. Comprova la connexió i torna-ho a provar.</p>
+    if (!_jocDia) {
+      body.innerHTML = `<div class="joc">${jocCapcaleraHTML()}<div class="ct-card"><p style="margin:0;">No s'han pogut carregar els reptes d'avui. Comprova la connexió i torna-ho a provar.</p>
         <button type="button" class="ct-btn primary" style="margin-top:12px;" onclick="renderJoc()">Torna-ho a provar</button></div></div>`;
       return;
     }
   }
-  let p = jocLocal().partides?.[_jocRepte.clau];
-  // Sense partida: la primera vegada, un tauler de mostra (no es desa ni es pot tocar) amb com es
-  // juga al damunt; si no, la partida comença ara mateix.
-  const mostra = !p && !jocAjudaVista();
-  if (!p && !mostra) { p = jocPartidaNova(_jocRepte.clau, Date.now()); jocDesaPartida(p); _jocSel = []; }
-  body.innerHTML = `<div class="joc">${jocCapcaleraHTML()}
-      <div style="font-size:13px;color:var(--muted);margin-bottom:14px;">${_jocRepte.prova ? 'Repte de prova: no compta per a res' : `Repte núm. ${_jocRepte.num}`}</div>
-      ${mostra ? jocTaulerHTML(jocPartidaNova(_jocRepte.clau, null)) : p.fi === null ? jocTaulerHTML(p) : jocFinalHTML(p)}
+  let p = null;
+  if (!_jocMida) {
+    body.innerHTML = `<div class="joc">${jocCapcaleraHTML()}${jocTriaHTML()}</div>`;
+    if (!jocAjudaVista()) jocObreAjuda(true);
+  } else {
+    const m = _jocMida;
+    p = jocLocal().partides?.[_jocRepte.clau];
+    // Sense partida, comença ara mateix: el temps compta des que surt el tauler.
+    if (!p) { p = jocPartidaNova(_jocRepte.clau, Date.now()); jocDesaPartida(p); _jocSel = []; }
+    body.innerHTML = `<div class="joc">${jocCapcaleraHTML()}
+      <div style="font-size:13px;color:var(--muted);margin-bottom:14px;">${_jocRepte.prova ? `Repte de prova ${m}×${m}: no compta per a res` : `${m}×${m} · Repte núm. ${_jocRepte.num}`}</div>
+      ${p.fi === null ? jocTaulerHTML(p) : jocFinalHTML(p)}
     </div>`;
-  jocAjustaFitxes();
-  if (mostra) jocObreAjuda(true);
-  // Amb sessió: si la d'avui ja s'ha jugat en un altre dispositiu, es veu aquella; i, al final,
-  // la partida es puja i es carrega el rànquing. Res d'això torna a pintar si no ha canviat res.
-  if (window.fbUser && !_jocRepte.prova && !(_jocEstat && _jocEstat.uid === window.fbUser.uid)) {
+    jocAjustaFitxes();
+  }
+  // Amb sessió: si les d'avui ja s'han jugat en un altre dispositiu, es veuen aquelles; i, al
+  // final, la partida es puja i es carrega el rànquing. Res d'això torna a pintar si no ha canviat res.
+  const acabada = !!p && p.fi !== null;
+  if (window.fbUser && !jocModeProva() && !(_jocEstat && _jocEstat.uid === window.fbUser.uid)) {
     jocRefrescaEstat().then(async e => {
       if (e) await jocPujaPendents();
       if (_navState.screen !== 'joc') return;
       if (e) renderJoc();
-      else if (p && p.fi !== null) jocCarregaRanquing();   // sense l'estat, el rànquing igualment
+      else if (acabada) jocCarregaRanquing();   // sense l'estat, el rànquing igualment
     });
-  } else if (p && p.fi !== null) {
+  } else if (acabada) {
     jocCarregaRanquing();
   }
+}
+
+// Les dues targetes: el tauler, la mida, el nivell i com ha anat avui.
+const JOC_MOSTRA = { 4: '0213312020131302', 3: '021102210' };
+function jocEstatTaulerText(r) {
+  if (!r) return 'Avui no s\'ha pogut carregar';
+  const p = jocLocal().partides?.[r.clau];
+  if (!p) return 'Per jugar';
+  if (p.fi === null) return 'A mitges';
+  if (!jocResolta(p)) return 'No resolt';
+  return `${p.errors ? `Resolt amb ${jocErrorsText(p.errors)}` : 'Perfecte'} · ${jocFormataTemps(jocSegons(p))}`;
+}
+function jocTriaHTML() {
+  const cartes = [4, 3].map(m => {
+    const r = _jocReptes[m];
+    const celes = [...JOC_MOSTRA[m]].map(c => `<i class="joc-g${c}"></i>`).join('');
+    return `<button type="button" class="joc-carta" onclick="jocTriaTauler(${m})"${r ? '' : ' disabled'}>
+        <span class="joc-mostra joc-m${m}" aria-hidden="true">${celes}</span>
+        <b>${m}×${m}</b>
+        <span>${m === 4 ? '16 paraules, 4 grups' : '9 paraules, 3 grups'}</span>
+        <span>${m === 4 ? 'Nivell B2–C1' : 'Més senzill, A2–B1'}</span>
+        <small>${jocEstatTaulerText(r)}</small>
+      </button>`;
+  }).join('');
+  return `<div style="font-size:13px;color:var(--muted);margin-bottom:14px;">${_jocDia === 'prova' ? 'Reptes de prova: no compten per a res' : 'Els reptes d\'avui'}</div>
+    <div class="joc-tria">${cartes}</div>
+    <p class="joc-nota">El temps comença a comptar quan surt el tauler. Al rànquing de la setmana sumen tots dos.</p>`;
+}
+
+function jocTriaTauler(m) {
+  if (m !== 3 && m !== 4) m = null;
+  if (m && !_jocReptes[m]) return;
+  _jocMida = m;
+  _jocRepte = m ? _jocReptes[m] : null;
+  _jocSel = []; _jocMissatge = ''; _jocPestanya = 'avui';
+  renderJoc();
 }
 
 // El rànquing de la setmana d'avui, del servidor. Un cop per minut com a molt, si no es força.
@@ -509,7 +627,9 @@ async function jocCarregaRanquing(forca = false) {
   _jocRanquingCarregant = false;
   if (_navState.screen === 'joc' && document.getElementById('joc-extra')) renderJoc();
 }
-function jocAvui() { return _jocRepte && !_jocRepte.prova ? _jocRepte.clau : String(diaMadrid(Date.now())); }
+function jocAvui() { return _jocDia && _jocDia !== 'prova' ? _jocDia : String(diaMadrid(Date.now())); }
+// La clau del rànquing del dia del tauler obert (a la prova, el de debò d'avui).
+function jocClauAvui() { return jocClauDe(jocAvui(), _jocMida || 4); }
 
 // Una paraula llarga no es talla per la meitat («Pedraforc|a»): es redueix la lletra de la
 // fitxa fins que hi cap, fins a 10 px. Si encara no hi cap, aleshores sí que es talla.
@@ -546,25 +666,30 @@ function jocErrorsHTML(p) {
 }
 
 function jocTaulerHTML(p) {
+  const m = jocMidaDe(p.clau);
   const fitxes = p.ordre.map(i => {
     const sel = _jocSel.includes(i);
     return `<button type="button" class="joc-fitxa${sel ? ' sel' : ''}" aria-pressed="${sel}" onclick="jocToca(${i})"><span>${escText(jocParaula(_jocRepte, i))}</span></button>`;
   }).join('');
   return `${p.trobats.map(g => jocGrupHTML(g, false)).join('')}
-      <div class="joc-tauler">${fitxes}</div>
+      <div class="joc-tauler${m === 3 ? ' joc-t3' : ''}">${fitxes}</div>
       <div class="joc-missatge" role="status" aria-live="polite">${escText(_jocMissatge)}</div>
       ${jocErrorsHTML(p)}
       <div class="joc-botons">
         <button type="button" class="ct-btn secondary" onclick="jocBarrejaTauler()">Barreja</button>
         <button type="button" class="ct-btn secondary" onclick="jocDesfes()"${_jocSel.length ? '' : ' disabled'}>Desfés</button>
-        <button type="button" class="ct-btn primary" onclick="jocComprova()"${_jocSel.length === 4 ? '' : ' disabled'}>Comprova</button>
+        <button type="button" class="ct-btn primary" onclick="jocComprova()"${_jocSel.length === m ? '' : ' disabled'}>Comprova</button>
       </div>`;
 }
 
 function jocFinalHTML(p) {
-  const resolta = jocResolta(p);
+  const resolta = jocResolta(p), m = jocMidaDe(p.clau);
   // Primer els grups en l'ordre que s'han trobat; després, si no s'ha resolt, els que faltaven.
-  const ordre = [...p.trobats, ...[0, 1, 2, 3].filter(g => !p.trobats.includes(g))];
+  const ordre = [...p.trobats, ...[...Array(m).keys()].filter(g => !p.trobats.includes(g))];
+  // L'altre tauler d'avui, si encara no s'ha acabat: al rànquing de la setmana sumen tots dos.
+  const altra = m === 4 ? 3 : 4, ra = _jocReptes[altra], pa = ra && jocLocal().partides?.[ra.clau];
+  const altraBtn = ra && !(pa && pa.fi !== null)
+    ? `<button type="button" class="ct-btn secondary" style="width:100%;margin:10px 0 0;" onclick="jocTriaTauler(${altra})">Juga el ${altra}×${altra} d'avui</button>` : '';
   const titol = resolta
     ? (p.errors === 0 ? 'Perfecte!' : 'Resolt!')
     : 'Aquesta vegada no ha pogut ser';
@@ -582,6 +707,7 @@ function jocFinalHTML(p) {
     </div>
     <div class="joc-missatge" role="status" aria-live="polite">${escText(_jocMissatge)}</div>
     ${_jocRepte.prova ? '' : `<p style="color:var(--muted);font-size:14px;margin-top:10px;">Demà hi haurà un repte nou.</p>`}
+    ${altraBtn}
     ${jocExtresHTML()}`;
 }
 
@@ -609,13 +735,14 @@ function jocRanquingHTML(quin) {
       <button type="button" class="ct-btn secondary" style="width:100%;margin:0;" onclick="jocCarregaRanquing(true)">Torna-ho a provar</button>`;
   }
   const lid = _jocEstat && _jocEstat.lid;
-  const files = quin === 'avui' ? jocRanquingDia(r.parts, jocAvui()) : jocRanquingSetmana(r.parts);
+  const files = quin === 'avui' ? jocRanquingDia(r.parts, jocClauAvui()) : jocRanquingSetmana(r.parts);
   const llista = files.length
     ? `<div class="joc-llista">${files.map(f => jocFilaHTML(f, quin, !!lid && f.lid === lid)).join('')}</div>`
     : `<p class="joc-nota">${quin === 'avui' ? 'Avui encara no hi surt ningú.' : 'Aquesta setmana encara no hi surt ningú.'}</p>`;
+  const m = _jocMida || 4;
   const com = quin === 'avui'
-    ? 'Primer, qui ha fet menys errors; si hi ha empat, qui ha fet menys temps.'
-    : 'Cada dia que jugues suma: 5 punts si el resols sense errors, 4 amb un error, 3 amb dos, 2 amb tres i 1 si no el resols. Si hi ha empat, guanya qui ha fet menys temps en total. La setmana va de dilluns a diumenge.';
+    ? `És el del ${m}×${m}: cada tauler té el seu. Primer, qui ha fet menys errors; si hi ha empat, qui ha fet menys temps.`
+    : 'Sumen els dos taulers. El 4×4 dona 5 punts si el resols sense errors, 4 amb un error, 3 amb dos, 2 amb tres i 1 si no el resols; el 3×3, 3 punts sense errors, 2 amb un error i 1 amb dos o més o si no el resols. Si hi ha empat, guanya qui ha fet menys temps en total. La setmana va de dilluns a diumenge.';
   return `${llista}
     <details class="joc-com"><summary>Com es classifica?</summary><p>${com}</p></details>
     ${_jocEstat && _jocEstat.ranquing ? jocSurtHTML() : jocEntraHTML()}`;
@@ -666,11 +793,13 @@ function jocDiesTots() {
   return dies;
 }
 
+// Les del tauler obert: cada joc té les seves (decisió del 21/12).
 function jocXifresHTML() {
-  const dies = jocDiesTots();
+  const m = _jocMida || 4;
+  const dies = jocDiesDeMida(jocDiesTots(), m);
   const s = jocEstadistiques(dies, String(diaMadrid(Date.now())));
   const nota = window.fbUser ? '' : `<p class="joc-nota">Són les d'aquest dispositiu. Amb un compte, es guarden al núvol i les veus a tot arreu.</p>`;
-  if (!s.partides) return `<p class="joc-nota">Encara no has acabat cap repte.</p>${nota}`;
+  if (!s.partides) return `<p class="joc-nota">Encara no has acabat cap repte ${m}×${m}.</p>${nota}`;
   const xifres = [[s.partides, 'Partides'], [`${s.percent} %`, 'Resoltes'], [s.perfectes, 'Perfectes'],
                   [s.ratxa, 'Ratxa'], [s.millor, 'Millor ratxa']];
   const etiquetes = ['0 errors', '1 error', '2 errors', '3 errors', 'No resolt'];
@@ -684,7 +813,8 @@ function jocXifresHTML() {
         <div class="joc-barra-n">${n}</div>
       </div>`;
   }).join('');
-  return `<div class="joc-xifres">${xifres.map(([v, t]) =>
+  return `<div class="joc-barres-titol">Les del ${m}×${m}</div>
+    <div class="joc-xifres">${xifres.map(([v, t]) =>
       `<div class="joc-xifra"><div class="joc-xifra-n">${v}</div><div class="joc-xifra-t">${t}</div></div>`).join('')}</div>
     <div class="joc-barres-titol">Com els has acabat${avui ? ' (en negreta, el d\'avui)' : ''}</div>
     <div class="joc-barres">${barres}</div>
@@ -695,20 +825,11 @@ function jocXifresHTML() {
 // ── Accions ──
 function jocPartidaActual() { return _jocRepte && jocLocal().partides?.[_jocRepte.clau]; }
 
-// La partida comença: el temps compta des d'ara. renderJoc la comença sola; només la crida
-// jocTancaAjuda, quan es tanca la finestra de la primera vegada.
-function jocComenca() {
-  if (!_jocRepte || jocPartidaActual()) return renderJoc();
-  jocDesaPartida(jocPartidaNova(_jocRepte.clau, Date.now()));
-  _jocSel = []; _jocMissatge = '';
-  renderJoc();
-}
-
 function jocToca(i) {
   const p = jocPartidaActual();
   if (!p || p.fi !== null || !p.ordre.includes(i)) return;
   if (_jocSel.includes(i)) _jocSel = _jocSel.filter(x => x !== i);
-  else if (_jocSel.length < 4) _jocSel = [..._jocSel, i];
+  else if (_jocSel.length < jocMidaDe(p.clau)) _jocSel = [..._jocSel, i];
   _jocMissatge = '';
   renderJoc();
 }
@@ -725,16 +846,16 @@ function jocBarrejaTauler() {
 
 const JOC_MISSATGES = {
   encert: 'Molt bé!',
-  gairebe: 'Gairebé: tres són del mateix grup.',
+  gairebe: { 4: 'Gairebé: tres són del mateix grup.', 3: 'Gairebé: dues són del mateix grup.' },
   error: 'No és un grup.',
   repetit: 'Aquesta combinació ja l\'has provada.',
 };
 
 function jocComprova() {
   const p = jocPartidaActual();
-  if (!p || p.fi !== null || _jocSel.length !== 4) return;
+  if (!p || p.fi !== null || _jocSel.length !== jocMidaDe(p.clau)) return;
   const r = jocIntenta(p, _jocSel, Date.now());
-  _jocMissatge = JOC_MISSATGES[r.tipus] || '';
+  _jocMissatge = r.tipus === 'gairebe' ? JOC_MISSATGES.gairebe[jocMidaDe(p.clau)] : JOC_MISSATGES[r.tipus] || '';
   if (r.tipus !== 'repetit') { jocDesaPartida(r.partida); _jocSel = []; }
   if (r.partida.fi !== null) {
     _jocMissatge = '';
@@ -812,10 +933,10 @@ async function jocComparteix() {
   renderJoc();
 }
 
-// Només el repte de prova es pot tornar a jugar.
+// Només els reptes de prova es poden tornar a jugar.
 function jocTornaAComencar() {
   if (!_jocRepte || !_jocRepte.prova) return;
-  jocEsborraPartida('prova');
+  jocEsborraPartida(_jocRepte.clau);
   _jocSel = []; _jocMissatge = '';
   renderJoc();
 }
