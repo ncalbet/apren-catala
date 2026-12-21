@@ -323,7 +323,8 @@ function jocAdoptaRemota() {
   }
   jocDesaPartida({ ...jocPartidaDeRegistre(clau, remot.g), privat: true });
   _jocSel = [];
-  _jocMissatge = local ? 'Ja havies jugat el repte d\'avui en un altre dispositiu: compta aquella partida.' : '';
+  // Només si aquí s'hi havia jugat: obrir el joc ja crea la partida (sense «Comença», 21/12).
+  _jocMissatge = local && local.intents && local.intents.length ? 'Ja havies jugat el repte d\'avui en un altre dispositiu: compta aquella partida.' : '';
   return true;
 }
 
@@ -411,7 +412,44 @@ async function jocCarregaRepte() {
 
 function jocCapcaleraHTML() {
   return `<button onclick="showTab('menu')" style="background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;padding:0;margin-bottom:14px;display:flex;align-items:center;gap:4px;">← Inici</button>
-    <div style="font-family:'Fraunces',serif;font-size:24px;color:var(--heading);margin-bottom:2px;">${escText(JOC_NOM)}</div>`;
+    <div class="joc-titol"><div style="font-family:'Fraunces',serif;font-size:24px;color:var(--heading);">${escText(JOC_NOM)}</div>
+      <button type="button" class="joc-ajuda-btn" aria-label="Com es juga" title="Com es juga" onclick="jocObreAjuda()">?</button></div>`;
+}
+
+// ── Com es juga (21/12/2026): darrere del «?», sense pantalla «Comença» ──
+// En triar el repte, surt el tauler i comença a comptar el temps (decisió de l'usuari del 21/12).
+// L'explicació és en una finestra que s'obre amb el «?» i no atura el temps. La primera vegada
+// d'aquest dispositiu surt sola, damunt d'un tauler de mostra, i el temps comença en tancar-la:
+// llegir com es juga no ha de comptar.
+let _jocAjuda = null;          // la finestra oberta (un element), o null
+let _jocAjudaPrimera = false;  // és la de la primera vegada: en tancar-la, comença la partida
+function jocAjudaVista() { return !!jocLocal().ajudaVista; }
+function jocObreAjuda(primera = false) {
+  if (_jocAjuda || typeof document === 'undefined' || !document.createElement) return;
+  _jocAjudaPrimera = primera;
+  const el = document.createElement('div');
+  el.className = 'ct-modal-overlay';
+  el.innerHTML = `<div class="ct-modal" role="dialog" aria-label="Com es juga" style="max-width:380px;text-align:left;">
+      <div style="font-family:'Fraunces',serif;font-size:19px;color:var(--heading);margin-bottom:12px;">Com es juga</div>
+      <p style="margin:0 0 10px;line-height:1.55;">Hi ha setze paraules amagades en quatre grups de quatre. Cada grup té alguna cosa en comú: el significat, l'ortografia, la gramàtica…</p>
+      <p style="margin:0 0 10px;line-height:1.55;">Tria'n quatre i prem <strong>Comprova</strong>. Al quart error, la partida s'acaba.</p>
+      <p style="margin:0 0 16px;line-height:1.55;color:var(--muted);font-size:14px;">${primera
+        ? 'El temps comença a comptar quan tanquis aquesta finestra.'
+        : 'El temps compta des que surt el tauler.'} Una partida al dia.</p>
+      <button type="button" class="ct-btn primary" style="width:100%;" onclick="jocTancaAjuda()">${primera ? 'Som-hi' : 'D\'acord'}</button>
+    </div>`;
+  document.body.appendChild(el);
+  _jocAjuda = el;
+}
+function jocTancaAjuda() {
+  if (_jocAjuda) _jocAjuda.remove();
+  _jocAjuda = null;
+  if (!jocAjudaVista()) {
+    try { localStorage.setItem(JOC_KEY, JSON.stringify({ ...jocLocal(), ajudaVista: true })); } catch (e) {}
+  }
+  const primera = _jocAjudaPrimera;
+  _jocAjudaPrimera = false;
+  if (primera && typeof _navState !== 'undefined' && _navState.screen === 'joc' && _jocRepte && !jocPartidaActual()) jocComenca();
 }
 
 async function renderJoc() {
@@ -434,12 +472,17 @@ async function renderJoc() {
       return;
     }
   }
-  const p = jocLocal().partides?.[_jocRepte.clau];
+  let p = jocLocal().partides?.[_jocRepte.clau];
+  // Sense partida: la primera vegada, un tauler de mostra (no es desa ni es pot tocar) amb com es
+  // juga al damunt; si no, la partida comença ara mateix.
+  const mostra = !p && !jocAjudaVista();
+  if (!p && !mostra) { p = jocPartidaNova(_jocRepte.clau, Date.now()); jocDesaPartida(p); _jocSel = []; }
   body.innerHTML = `<div class="joc">${jocCapcaleraHTML()}
       <div style="font-size:13px;color:var(--muted);margin-bottom:14px;">${_jocRepte.prova ? 'Repte de prova: no compta per a res' : `Repte núm. ${_jocRepte.num}`}</div>
-      ${!p ? jocIniciHTML() : p.fi === null ? jocTaulerHTML(p) : jocFinalHTML(p)}
+      ${mostra ? jocTaulerHTML(jocPartidaNova(_jocRepte.clau, null)) : p.fi === null ? jocTaulerHTML(p) : jocFinalHTML(p)}
     </div>`;
   jocAjustaFitxes();
+  if (mostra) jocObreAjuda(true);
   // Amb sessió: si la d'avui ja s'ha jugat en un altre dispositiu, es veu aquella; i, al final,
   // la partida es puja i es carrega el rànquing. Res d'això torna a pintar si no ha canviat res.
   if (window.fbUser && !_jocRepte.prova && !(_jocEstat && _jocEstat.uid === window.fbUser.uid)) {
@@ -480,17 +523,6 @@ function jocAjustaFitxes() {
     }
     if (s.scrollWidth > s.clientWidth) s.style.overflowWrap = 'anywhere';
   }
-}
-
-// Abans de començar: com es juga. El tauler no es veu fins que es prem «Comença», que és
-// quan comença a comptar el temps.
-function jocIniciHTML() {
-  return `<div class="ct-card">
-      <p style="margin:0 0 10px;line-height:1.55;">Hi ha setze paraules amagades en quatre grups de quatre. Cada grup té alguna cosa en comú: el significat, l'ortografia, la gramàtica…</p>
-      <p style="margin:0 0 10px;line-height:1.55;">Tria'n quatre i prem <strong>Comprova</strong>. Al quart error, la partida s'acaba.</p>
-      <p style="margin:0 0 14px;line-height:1.55;color:var(--muted);font-size:14px;">El temps compta des que prems <strong>Comença</strong>. Una partida al dia.</p>
-      <button type="button" class="ct-btn primary" style="width:100%;" onclick="jocComenca()">Comença</button>
-    </div>`;
 }
 
 function jocGrupHTML(g, ambExplicacio) {
@@ -663,6 +695,8 @@ function jocXifresHTML() {
 // ── Accions ──
 function jocPartidaActual() { return _jocRepte && jocLocal().partides?.[_jocRepte.clau]; }
 
+// La partida comença: el temps compta des d'ara. renderJoc la comença sola; només la crida
+// jocTancaAjuda, quan es tanca la finestra de la primera vegada.
 function jocComenca() {
   if (!_jocRepte || jocPartidaActual()) return renderJoc();
   jocDesaPartida(jocPartidaNova(_jocRepte.clau, Date.now()));
