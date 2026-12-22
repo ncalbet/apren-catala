@@ -70,7 +70,7 @@
   <header>
     <div class="logo">Aprèn<span>Català</span></div>
     <h1>Política de Privacitat</h1>
-    <p>Última actualització: 18 de novembre de 2026</p>
+    <p>Última actualització: [data del llançament]</p>
   </header>
 
   <section>
@@ -81,7 +81,7 @@
 
   <section>
     <h2>2. Quines dades tractem</h2>
-    <p><strong>L'app es pot fer servir sense compte.</strong> Algunes funcions opcionals (sincronitzar el progrés, rebre recordatoris, participar a la Lliga AprènCatalà i, fins al 17 de novembre de 2026, provar els exercicis d'expressió escrita) requereixen iniciar sessió i, quan les uses, tracten algunes dades a través de <strong>Google Firebase</strong> i, per a l'expressió escrita, de <strong>Cloudflare</strong> i <strong>Anthropic</strong>.</p>
+    <p><strong>L'app es pot fer servir sense compte.</strong> Algunes funcions opcionals (sincronitzar el progrés, rebre recordatoris, participar a la Lliga AprènCatalà, sortir als rànquings de Lligamots i, fins al 17 de novembre de 2026, provar els exercicis d'expressió escrita) requereixen iniciar sessió i, quan les uses, tracten algunes dades a través de <strong>Google Firebase</strong> i, per a l'expressió escrita, de <strong>Cloudflare</strong> i <strong>Anthropic</strong>.</p>
 
     <h3>2.1 Ús sense compte (per defecte)</h3>
     <p>Si no inicies sessió, el teu progrés (exercicis fets, puntuació, ratxa, assoliments) es guarda <strong>exclusivament al teu dispositiu</strong>, al <code>localStorage</code> del navegador. No es transmet enlloc i no hi podem accedir.</p>
@@ -107,6 +107,13 @@
 
     <h3>2.7 Dades tècniques</h3>
     <p>Els servidors que allotgen el servei (inclosos GitHub i Google Firebase) poden registrar temporalment dades tècniques habituals (adreça IP, navegador, hora d'accés) per seguretat i bon funcionament.</p>
+
+    <h3>2.8 Lligamots, el joc diari (opcional)</h3>
+    <p>Lligamots és el joc de paraules d'AprènCatalà. S'hi juga dins de l'app i a <strong>lligamots.cat</strong>, amb el mateix compte i els mateixos rànquings.</p>
+    <p><strong>Sense compte</strong>, les partides es guarden només al teu dispositiu. Si després inicies la sessió en el mateix navegador, passen al teu compte.</p>
+    <p><strong>Amb compte</strong>, de cada repte acabat desem a Cloud Firestore els <strong>errors</strong>, el <strong>temps</strong> i el <strong>registre d'intents</strong> (quines paraules has triat a cada intent i en quin moment de la partida). Ho fem servir per ensenyar-te les teves estadístiques, recuperar la partida en un altre dispositiu, detectar trampes al rànquing i saber com es juga, per millorar el joc. Les altres persones que hi juguen no veuen aquest registre.</p>
+    <p><strong>Al rànquing només hi surts si toques «Entra al rànquing».</strong> S'hi mostren el teu <strong>pseudònim</strong> (el mateix de tot AprènCatalà), els <strong>errors</strong> i el <strong>temps</strong> de cada repte, i els <strong>punts</strong> i els <strong>dies jugats</strong> de la setmana. El veuen les persones que tenen la sessió iniciada. No s'hi mostra el teu correu ni cap identificador del teu compte, només l'identificador aleatori que també fa servir la Lliga. Pots <strong>sortir-ne</strong> quan vulguis des del mateix rànquing: llavors s'esborren els resultats que hi tenies, de totes les setmanes, i conserves les estadístiques. Si canvies de pseudònim, a les setmanes passades hi queda el d'abans.</p>
+    <p>Si et fas el compte a lligamots.cat, o després d'arribar a l'app per l'enllaç del joc, hi apuntem que <strong>has arribat pel joc</strong>, per saber quanta gent nova en ve.</p>
   </section>
 
   <section>
@@ -116,6 +123,8 @@
       <li>Permetre't crear compte i sincronitzar el progrés entre dispositius.</li>
       <li>Enviar-te recordatoris de pràctica, si els actives.</li>
       <li>Mostrar la classificació de la Lliga AprènCatalà, si hi participes.</li>
+      <li>Desar les teves partides de Lligamots, ensenyar-te'n les estadístiques i mostrar-ne els rànquings, si hi entres.</li>
+      <li>Detectar trampes als rànquings i saber com es juga a Lligamots i quanta gent hi arriba, per millorar-lo.</li>
 <li>Corregir els textos que escrius als exercicis d'expressió escrita i, amb l'enquesta, saber com millorar-los.</li>
       <li>Saber quanta gent tria cada idioma de les explicacions, en un recompte agregat.</li>
       <li>Garantir la seguretat i el bon funcionament del servei.</li>
@@ -125,19 +134,19 @@
 
   <section>
     <h2>4. Base legal</h2>
-    <p>El <strong>consentiment exprés</strong> empara la creació de compte, la sincronització del progrés, l'enviament de recordatoris, la participació a la Lliga AprènCatalà i la correcció dels textos dels exercicis d'expressió escrita amb la seva enquesta (els pots retirar tancant la sessió, desactivant els recordatoris, sortint de la lliga o deixant d'enviar-hi textos). L'<strong>interès legítim</strong> empara el tractament de dades tècniques per mantenir el servei segur i operatiu. També hi entra el recompte agregat dels idiomes de les explicacions que es trien a l'app.</p>
+    <p>El <strong>consentiment exprés</strong> empara la creació de compte, la sincronització del progrés, l'enviament de recordatoris, la participació a la Lliga AprènCatalà, les partides de Lligamots amb compte i la participació als seus rànquings, i la correcció dels textos dels exercicis d'expressió escrita amb la seva enquesta (els pots retirar tancant la sessió, desactivant els recordatoris, sortint de la lliga o del rànquing, o deixant d'enviar-hi textos). L'<strong>interès legítim</strong> empara el tractament de dades tècniques per mantenir el servei segur i operatiu. També hi entra el recompte agregat dels idiomes de les explicacions que es trien a l'app, la detecció de trampes als rànquings de Lligamots i l'anàlisi de com s'hi juga i de quanta gent hi arriba (apartat 2.8).</p>
   </section>
 
   <section>
     <h2>5. Conservació</h2>
-    <p>El compte i el progrés sincronitzat es conserven mentre el compte estigui actiu; si demanes la supressió, eliminem el teu document de progrés i les dades associades. Les dades de recordatoris es conserven mentre els tinguis activats. <strong>Lliga AprènCatalà:</strong> el pseudònim es mostra mentre hi participis; si en surts, les medalles es conserven sense el teu nom. Els punts de cada setmana es conserven associats a l'identificador aleatori de lliga. Si esborres el compte, s'eliminen, i el que en pugui quedar (una posició en un podi passat) ja no es pot relacionar amb ningú. <strong>Expressió escrita:</strong> el text no el desem, i Anthropic l'esborra en un màxim de 30 dies. Els comptadors de cada dia s'esborren sols al cap de dos dies. El total de correccions i les respostes de l'enquesta es conserven mentre el compte estigui actiu; si l'esborres, les respostes s'eliminen i el total que en queda ja no es pot relacionar amb ningú. Les dades tècniques, un màxim de 30 dies; les que desa GitHub, el temps que marca la seva pròpia política.</p>
+    <p>El compte i el progrés sincronitzat es conserven mentre el compte estigui actiu; si demanes la supressió, eliminem el teu document de progrés i les dades associades. Les dades de recordatoris es conserven mentre els tinguis activats. <strong>Lliga AprènCatalà:</strong> el pseudònim es mostra mentre hi participis; si en surts, les medalles es conserven sense el teu nom. Els punts de cada setmana es conserven associats a l'identificador aleatori de lliga. Si esborres el compte, s'eliminen, i el que en pugui quedar (una posició en un podi passat) ja no es pot relacionar amb ningú. <strong>Lligamots:</strong> les partides i el registre d'intents es conserven mentre el compte estigui actiu; els resultats del rànquing, fins que en surtis. Si esborres el compte, s'elimina tot. <strong>Expressió escrita:</strong> el text no el desem, i Anthropic l'esborra en un màxim de 30 dies. Els comptadors de cada dia s'esborren sols al cap de dos dies. El total de correccions i les respostes de l'enquesta es conserven mentre el compte estigui actiu; si l'esborres, les respostes s'eliminen i el total que en queda ja no es pot relacionar amb ningú. Les dades tècniques, un màxim de 30 dies; les que desa GitHub, el temps que marca la seva pròpia política.</p>
   </section>
 
   <section>
     <h2>6. Serveis de tercers</h2>
     <ul>
-      <li><strong>Google Firebase</strong> (Authentication, Cloud Firestore, Cloud Messaging): autenticació, sincronització i notificacions. Vegeu la <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">privacitat de Firebase</a> i la <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">política de Google</a>.</li>
-      <li><strong>GitHub</strong> (GitHub Pages): allotja l'aplicació web. Quan l'obres, en rep l'adreça IP i la desa per motius de seguretat. Vegeu la <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">declaració de privacitat de GitHub</a>.</li>
+      <li><strong>Google Firebase</strong> (Authentication, Cloud Firestore, Cloud Messaging): autenticació, sincronització, reptes i rànquings de Lligamots, i notificacions. Vegeu la <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">privacitat de Firebase</a> i la <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">política de Google</a>.</li>
+      <li><strong>GitHub</strong> (GitHub Pages): allotja l'aplicació web i lligamots.cat. Quan els obres, en rep l'adreça IP i la desa per motius de seguretat. Vegeu la <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">declaració de privacitat de GitHub</a>.</li>
       <li><strong>Google Fonts</strong> (fonts.googleapis.com): carrega tipografies; Google en rep l'adreça IP.</li>
 <li><strong>Anthropic</strong> (anthropic.com): el model d'IA que corregeix els textos dels exercicis d'expressió escrita. Vegeu la <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">política de privacitat d'Anthropic</a>.</li>
 <li><strong>Cloudflare</strong> (cloudflare.com): allotja el servei que fa de pont entre l'app i Anthropic, i els comptadors de correccions. Vegeu la <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">política de privacitat de Cloudflare</a>.</li>
@@ -148,12 +157,12 @@
 
   <section>
     <h2>7. Galetes i emmagatzematge local</h2>
-    <p>AprènCatalà no utilitza cookies de seguiment ni de publicitat. Fa servir l'emmagatzematge local del navegador (<code>localStorage</code> / IndexedDB) per guardar el progrés i les preferències i, si inicies sessió, per mantenir la sessió oberta de manera segura.</p>
+    <p>AprènCatalà i Lligamots no utilitzen cookies de seguiment ni de publicitat. Fan servir l'emmagatzematge local del navegador (<code>localStorage</code> / IndexedDB) per guardar el progrés, les partides i les preferències i, si inicies sessió, per mantenir la sessió oberta de manera segura.</p>
   </section>
 
   <section>
     <h2>8. Menors d'edat</h2>
-    <p>L'aplicació està pensada per a un públic adult i no s'adreça específicament a menors de 14 anys. Si ets pare, mare o tutor/a i creus que un menor ens ha facilitat dades, contacta'ns i les eliminarem.</p>
+    <p>L'aplicació i Lligamots estan pensats per a un públic adult i no s'adrecen específicament a menors de 14 anys. Si ets pare, mare o tutor/a i creus que un menor ens ha facilitat dades, contacta'ns i les eliminarem.</p>
   </section>
 
   <section>
@@ -168,7 +177,7 @@
 
   <footer>
     <p>AprènCatalà · Aplicació educativa sense ànim de lucre · <a href="https://aprencatala.cat">aprencatala.cat</a></p>
-    <p style="margin-top:6px;">Aquesta política s'aplica a l'aplicació (Google Play Store) i al lloc web associat (app.aprencatala.cat).</p>
+    <p style="margin-top:6px;">Aquesta política s'aplica a l'aplicació (Google Play Store), al lloc web associat (app.aprencatala.cat) i a lligamots.cat.</p>
   </footer>
 
 </div>
