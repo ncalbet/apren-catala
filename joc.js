@@ -477,10 +477,13 @@ async function jocCarregaReptes() {
            3: jocRepteValid(r3, 3) ? { ...r3, clau: jocClauDe(dia, 3) } : null };
 }
 
+// A lligamots.cat (la porta, des del 22/12) el joc és sol: no hi ha Inici on tornar. La porta
+// declara JOC_PORTA = true abans de carregar joc.js.
+function jocALaPorta() { return typeof JOC_PORTA !== 'undefined' && JOC_PORTA === true; }
 function jocCapcaleraHTML() {
   const enrere = _jocMida
     ? `<button onclick="jocTriaTauler(null)" style="background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;padding:0;margin-bottom:14px;display:flex;align-items:center;gap:4px;">← Els reptes d'avui</button>`
-    : `<button onclick="showTab('menu')" style="background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;padding:0;margin-bottom:14px;display:flex;align-items:center;gap:4px;">← Inici</button>`;
+    : jocALaPorta() ? '' : `<button onclick="showTab('menu')" style="background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;padding:0;margin-bottom:14px;display:flex;align-items:center;gap:4px;">← Inici</button>`;
   return `${enrere}
     <div class="joc-titol"><div style="font-family:'Fraunces',serif;font-size:24px;color:var(--heading);">${escText(JOC_NOM)}</div>
       <button type="button" class="joc-ajuda-btn" aria-label="Com es juga" title="Com es juga" onclick="jocObreAjuda()">?</button></div>`;
