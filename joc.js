@@ -38,7 +38,10 @@ const JOC_OBERTURA = null;
 const JOC_TEMPS_MIN = 10;
 const JOC_ERRORS_MAX = 4;
 const JOC_KEY = 'cat_joc_v1';
+// L'enllaç del resultat que es comparteix: el del lloc on es juga (decisió del 22/12). Qui juga a la
+// porta i no vol l'app no hi ha d'enviar els amics.
 const JOC_ENLLAC = 'app.aprencatala.cat/?joc';
+const JOC_ENLLAC_PORTA = 'lligamots.cat';
 // Un quadrat per grup, del més fàcil al més difícil, per al resultat que es comparteix.
 // Han d'anar d'acord amb els colors .joc-g0 a .joc-g3 d'index.html. El 3×3 fa servir els tres
 // primers (sense granat).
@@ -173,7 +176,7 @@ function jocTextCompartir(repte, p) {
   const resum = jocResolta(p)
     ? `${jocErrorsText(p.errors)} · ${jocFormataTemps(jocSegons(p))}`
     : `No resolt · ${jocFormataTemps(jocSegons(p))}`;
-  return `${JOC_NOM}${m === 3 ? ' 3×3' : ''} núm. ${repte.num}\n${files.join('\n')}\n${resum}\n${JOC_ENLLAC}`;
+  return `${JOC_NOM}${m === 3 ? ' 3×3' : ''} núm. ${repte.num}\n${files.join('\n')}\n${resum}\n${jocALaPorta() ? JOC_ENLLAC_PORTA : JOC_ENLLAC}`;
 }
 
 // ── Resultats, rànquings i estadístiques (part 2, 4/12/2026) ──
@@ -791,10 +794,11 @@ function jocEntraHTML() {
   if (!_jocEstat) return '';   // encara no se sap si hi surt
   const pseudo = typeof getPseudo === 'function' ? getPseudo() : '';
   const valid = pseudonimValid(pseudo);
+  const porta = jocALaPorta();   // qui hi juga pot no saber res de l'app
   return `<div class="joc-entra">
       ${valid
-        ? `<p class="joc-nota">No hi surts. Si hi entres, hi sortiràs com a <strong>${escText(pseudo)}</strong>, el teu pseudònim de l'app.</p>`
-        : `<p class="joc-nota">No hi surts. Per entrar-hi, tria un pseudònim: serà el mateix a tota l'app.</p>
+        ? `<p class="joc-nota">No hi surts. Si hi entres, hi sortiràs com a <strong>${escText(pseudo)}</strong>${porta ? '' : ', el teu pseudònim de l\'app'}.</p>`
+        : `<p class="joc-nota">No hi surts. Per entrar-hi, tria un pseudònim${porta ? '. Si també fas servir AprènCatalà, hi serà el mateix.' : ': serà el mateix a tota l\'app.'}</p>
            <label for="joc-pseudo" class="joc-etiqueta">EL TEU PSEUDÒNIM</label>
            <input id="joc-pseudo" class="ct-input" style="margin-top:0;" maxlength="${typeof PSEUDO_MAX === 'number' ? PSEUDO_MAX : 15}" placeholder="Com vols sortir al rànquing" value="${escText(pseudo)}">`}
       <div id="joc-ranquing-error" role="alert" class="joc-error">${escText(_jocErrorRanquing)}</div>
