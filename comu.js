@@ -25,6 +25,18 @@ function diaMadrid(ms) {
   const p = partsMadrid(ms);
   return p.y * 10000 + p.m * 100 + p.d;
 }
+// La setmana de Madrid (des del 22/12, aquí: firebase.js la fa servir per al rànquing del joc,
+// també a la porta, que no carrega index.html).
+function dataAAAAMMDD(t) {
+  return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, '0')}-${String(t.getUTCDate()).padStart(2, '0')}`;
+}
+// Dilluns (AAAA-MM-DD) de la setmana de Madrid: és l'identificador de la setmana.
+function setmanaMadrid(ms) {
+  const p = partsMadrid(ms);
+  const t = new Date(Date.UTC(p.y, p.m - 1, p.d));
+  t.setUTCDate(t.getUTCDate() - (t.getUTCDay() + 6) % 7);
+  return dataAAAAMMDD(t);
+}
 
 // Llegeix i parseja una clau de localStorage; si està corrupta retorna null en lloc de petar tota l'app
 function safeParse(key) {

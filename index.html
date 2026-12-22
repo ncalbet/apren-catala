@@ -5787,17 +5787,7 @@ function lligaVisible() {
 }
 
 // ── Dates de Madrid. Mateix càlcul que scripts/lliga_setmanal.cjs ──
-// partsMadrid i diaMadrid són a comu.js.
-function dataAAAAMMDD(t) {
-  return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, '0')}-${String(t.getUTCDate()).padStart(2, '0')}`;
-}
-// Dilluns (AAAA-MM-DD) de la setmana de Madrid: és l'identificador de la setmana.
-function setmanaMadrid(ms) {
-  const p = partsMadrid(ms);
-  const t = new Date(Date.UTC(p.y, p.m - 1, p.d));
-  t.setUTCDate(t.getUTCDate() - (t.getUTCDay() + 6) % 7);
-  return dataAAAAMMDD(t);
-}
+// partsMadrid, diaMadrid, dataAAAAMMDD i setmanaMadrid són a comu.js.
 function sumaDiesData(s, n) {
   const [y, m, d] = s.split('-').map(Number);
   return dataAAAAMMDD(new Date(Date.UTC(y, m - 1, d + n)));
