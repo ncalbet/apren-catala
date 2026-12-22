@@ -294,24 +294,55 @@ function jocDiesDeMida(dies, mida) {
 }
 
 // ── Estat d'aquest dispositiu ──
-// { partides: { AAAAMMDD | AAAAMMDD-3 | 'prova' | 'prova-3': partida } }. Les de prova no
-// compten per a res.
+// { partides: { AAAAMMDD | AAAAMMDD-3 | 'prova' | 'prova-3': partida },   les jugades sense compte
+//   comptes: { uid: { …partides } },                                      les de cada compte
+//   compte: uid o null }                                                  l'últim que ha entrat aquí
+// Les de prova no compten per a res.
+//
+// Cada partida és del compte que l'ha jugada (decisió del 22/12): en un navegador compartit, qui
+// entra no troba el repte jugat per una altra persona, ni aquella partida es puja al seu compte.
+// Les jugades sense compte passen al primer que hi entra («si algú es fa el compte just després
+// de jugar, la partida d'aquell dia compta»).
 function jocLocal() {
   try { return JSON.parse(localStorage.getItem(JOC_KEY)) || { partides: {} }; } catch (e) { return { partides: {} }; }
 }
-function jocDesaPartida(p) {
-  const l = jocLocal();
-  l.partides = { ...(l.partides || {}), [p.clau]: p };
-  try { localStorage.setItem(JOC_KEY, JSON.stringify(l)); } catch (e) {}
+function jocDesaLocal(l) { try { localStorage.setItem(JOC_KEY, JSON.stringify(l)); } catch (e) {} }
+// De qui són les partides que es veuen: del compte amb la sessió oberta o de ningú (null). Mentre
+// Firebase encara no ho ha dit (fbUser sense definir), de l'últim compte que ha entrat aquí:
+// si no, en obrir el joc es veuria per jugar un repte que ja s'ha jugat.
+function jocDeQui(l) {
+  if (window.fbUser === undefined) return l.compte || null;
+  return window.fbUser ? window.fbUser.uid : null;
 }
+// Les partides d'aquest dispositiu que toca veure. Si s'acaba d'entrar en un compte, primer se li
+// passen les jugades sense: es fa aquí perquè cap lectura no les pugui trobar a mitges.
+function jocPartides() {
+  const l = jocLocal(), uid = jocDeQui(l);
+  if (!uid) return l.partides || {};
+  const seves = { ...(l.comptes && l.comptes[uid]) }, soltes = Object.values(l.partides || {}).filter(Boolean);
+  if (!window.fbUser || !soltes.length) return seves;
+  for (const p of soltes) {
+    const seva = seves[p.clau];
+    // Mana la del compte si ja és acabada o, si cap de les dues no ho és, si va més avançada.
+    if (seva && (seva.fi !== null || (p.fi === null && seva.intents.length >= p.intents.length))) continue;
+    seves[p.clau] = p;
+  }
+  jocDesaLocal({ ...l, partides: {}, comptes: { ...l.comptes, [uid]: seves } });
+  return seves;
+}
+function jocDesaPartides(partides) {
+  const l = jocLocal(), uid = jocDeQui(l);
+  jocDesaLocal(uid ? { ...l, comptes: { ...l.comptes, [uid]: partides } } : { ...l, partides });
+}
+function jocDesaPartida(p) { jocDesaPartides({ ...jocPartides(), [p.clau]: p }); }
 function jocEsborraPartida(clau) {
-  const l = jocLocal();
-  if (l.partides) delete l.partides[clau];
-  try { localStorage.setItem(JOC_KEY, JSON.stringify(l)); } catch (e) {}
+  const partides = { ...jocPartides() };
+  delete partides[clau];
+  jocDesaPartides(partides);
 }
-// Les partides de debò acabades d'aquest dispositiu (no les de prova), dels dos jocs.
+// Les de debò acabades (no les de prova), dels dos jocs.
 function jocPartidesAcabades() {
-  return Object.values(jocLocal().partides || {}).filter(p => p && JOC_CLAU_RE.test(p.clau) && p.fi !== null);
+  return Object.values(jocPartides()).filter(p => p && JOC_CLAU_RE.test(p.clau) && p.fi !== null);
 }
 
 // ── Qui arriba pel joc (decisió del 3/12: «el compte apunta que ha arribat pel joc») ──
@@ -387,7 +418,7 @@ function jocAdoptaRemota() {
   for (const m of [4, 3]) {
     const clau = jocClauDe(_jocDia, m), remot = _jocEstat.dies[clau];
     if (!remot || !Array.isArray(remot.g)) continue;
-    const local = jocLocal().partides?.[clau];
+    const local = jocPartides()[clau];
     if (local && local.fi !== null && local.errors === remot.e && jocResultat(local).t === remot.t) {
       if (!local.privat) jocDesaPartida({ ...local, privat: true });
       continue;
@@ -412,9 +443,11 @@ function jocPerfilRanquing() {
   return { lid: _jocEstat.lid, pseudonim, clau: _jocEstat.clau };
 }
 
-// Puja el que falti de les partides acabades d'aquest dispositiu.
+// Puja el que falti de les partides acabades d'aquest compte. Si mentre es puja es canvia de
+// compte, s'atura sense desar res: el que quedi per marcar es torna a mirar quan hi torni a entrar.
 async function jocPujaPendents() {
   if (_jocPujant || !window.fbUser || !_jocEstat || _jocEstat.uid !== window.fbUser.uid) return;
+  const uid = window.fbUser.uid;
   _jocPujant = true;
   let canvis = false;
   try {
@@ -424,7 +457,7 @@ async function jocPujaPendents() {
       if (p.privat && !volPublica) continue;
       const res = jocResultat(p);
       const r = await window.fbJocPuja?.(p.clau, jocSetmanaDe(p.clau), res, volPublica ? perfil : null);
-      if (!r) break;
+      if (!r || !window.fbUser || window.fbUser.uid !== uid || !_jocEstat) break;
       if (!r.ok && r.reason === 'un-altre') {
         // Jugada en un altre dispositiu abans de pujar aquesta: mana aquella.
         _jocEstat.dies[p.clau] = r.remot;
@@ -448,6 +481,14 @@ async function jocPujaPendents() {
 // l'Inici no ha d'esperar el joc. Sense partides per pujar i fora del joc, no llegeix res.
 function jocSessioCanvia(user) {
   jocPujaOrigen(user);
+  const l = jocLocal(), uid = user ? user.uid : null;
+  if ((l.compte || null) !== uid) {
+    jocDesaLocal({ ...l, compte: uid });
+    _jocSel = []; _jocMissatge = ''; _jocErrorRanquing = '';
+  }
+  // El tauler obert era d'un altre compte: es torna a les targetes. Si es quedés obert, en
+  // començaria una de nova i el temps ja comptaria.
+  if (_jocMida && !jocPartidaActual()) { _jocMida = null; _jocRepte = null; }
   _jocEstat = null;
   _jocEstatIntentAt = 0;
   _jocRanquing = null;
@@ -581,7 +622,7 @@ async function renderJoc() {
     if (!jocAjudaVista()) jocObreAjuda(true);
   } else {
     const m = _jocMida;
-    p = jocLocal().partides?.[_jocRepte.clau];
+    p = jocPartides()[_jocRepte.clau];
     // Sense partida, comença ara mateix: el temps compta des que surt el tauler.
     if (!p) { p = jocPartidaNova(_jocRepte.clau, Date.now()); jocDesaPartida(p); _jocSel = []; }
     body.innerHTML = `<div class="joc">${jocCapcaleraHTML()}
@@ -609,7 +650,7 @@ async function renderJoc() {
 const JOC_MOSTRA = { 4: '0213312020131302', 3: '021102210' };
 function jocEstatTaulerText(r) {
   if (!r) return 'Avui no s\'ha pogut carregar';
-  const p = jocLocal().partides?.[r.clau];
+  const p = jocPartides()[r.clau];
   if (!p) return 'Per jugar';
   if (p.fi === null) return 'A mitges';
   if (!jocResolta(p)) return 'No resolt';
@@ -713,7 +754,7 @@ function jocFinalHTML(p) {
   // Primer els grups en l'ordre que s'han trobat; després, si no s'ha resolt, els que faltaven.
   const ordre = [...p.trobats, ...[...Array(m).keys()].filter(g => !p.trobats.includes(g))];
   // L'altre tauler d'avui, si encara no s'ha acabat: al rànquing de la setmana sumen tots dos.
-  const altra = m === 4 ? 3 : 4, ra = _jocReptes[altra], pa = ra && jocLocal().partides?.[ra.clau];
+  const altra = m === 4 ? 3 : 4, ra = _jocReptes[altra], pa = ra && jocPartides()[ra.clau];
   const altraBtn = ra && !(pa && pa.fi !== null)
     ? `<button type="button" class="ct-btn secondary" style="width:100%;margin:10px 0 0;" onclick="jocTriaTauler(${altra})">Juga el ${altra}×${altra} d'avui</button>` : '';
   const titol = resolta
@@ -850,7 +891,7 @@ function jocXifresHTML() {
 }
 
 // ── Accions ──
-function jocPartidaActual() { return _jocRepte && jocLocal().partides?.[_jocRepte.clau]; }
+function jocPartidaActual() { return _jocRepte && jocPartides()[_jocRepte.clau]; }
 
 function jocToca(i) {
   const p = jocPartidaActual();
@@ -937,9 +978,9 @@ function jocSurtRanquing() {
     const r = await window.fbJocSurtRanquing?.();
     if (!r || !r.ok) { showAlert('No s\'ha pogut sortir del rànquing. Comprova la connexió i torna-ho a provar.'); return; }
     if (_jocEstat) _jocEstat.ranquing = false;
-    const l = jocLocal();
-    for (const p of Object.values(l.partides || {})) if (p) delete p.publica;
-    try { localStorage.setItem(JOC_KEY, JSON.stringify(l)); } catch (e) {}
+    const partides = jocPartides();
+    for (const p of Object.values(partides)) if (p) delete p.publica;
+    jocDesaPartides(partides);
     _jocRanquing = null;
     if (_navState.screen === 'joc') renderJoc();
   });
