@@ -495,6 +495,7 @@ function jocSessioCanvia(user) {
   _jocEstatIntentAt = 0;
   _jocRanquing = null;
   if (typeof _navState !== 'undefined' && _navState.screen === 'joc') { renderJoc(); return; }
+  jocRefrescaTargeta();
   if (user && jocPartidesAcabades().some(p => !p.privat)) {
     jocRefrescaEstat().then(e => e && jocPujaPendents());
   }
@@ -673,6 +674,35 @@ function jocTriaHTML() {
   return `<div style="font-size:13px;color:var(--muted);margin-bottom:14px;">${_jocDia === 'prova' ? 'Reptes de prova: no compten per a res' : 'Els reptes d\'avui'}</div>
     <div class="joc-tria">${cartes}</div>
     <p class="joc-nota">El temps comença a comptar quan surt el tauler. Al rànquing de la setmana sumen tots dos.</p>`;
+}
+
+// ── La targeta de l'Inici (22/12/2026, proposta A) ──
+// Entre les accions i la lliga, amb com van els reptes d'avui. Surt del que sap aquest dispositiu,
+// sense llegir res del núvol: qui ha jugat en un altre ho veu en obrir el joc.
+function jocTargetaText() {
+  const dia = jocModeProva() ? 'prova' : String(diaMadrid(Date.now())), partides = jocPartides();
+  // Si avui ja s'han carregat els reptes i un dels dos no hi és, no se'n parla.
+  const mides = [4, 3].filter(m => _jocDia !== dia || _jocReptes[m]);
+  const nom = m => `${m}×${m}`, p = m => partides[jocClauDe(dia, m)];
+  const fets = mides.filter(m => p(m) && p(m).fi !== null), mitges = mides.filter(m => p(m) && p(m).fi === null);
+  if (fets.length === mides.length) return `${fets.length === 2 ? 'Tots dos fets' : 'Fet el d\'avui'} · Mira el rànquing`;
+  const falta = mitges.length ? `Tens el ${nom(mitges[0])} a mitges` : `Et queda el ${nom(mides.find(m => !fets.includes(m)))}`;
+  if (fets.length) return `${nom(fets[0])} fet · ${falta}`;
+  return mitges.length ? falta : `El joc de paraules d'avui: ${mides.map(nom).join(' i ')}`;
+}
+function jocTargetaInner() {
+  return `<span class="joc-mostra joc-m3" aria-hidden="true">${[...JOC_MOSTRA[3]].map(c => `<i class="joc-g${c}"></i>`).join('')}</span>
+    <span class="joc-targeta-text"><b>${escText(JOC_NOM)}</b><span>${jocTargetaText()}</span></span>
+    <span class="joc-targeta-fletxa" aria-hidden="true">›</span>`;
+}
+function jocTargetaHTML() {
+  if (!jocVisible()) return '';
+  return `<button type="button" id="joc-targeta" class="ct-card joc-targeta" onclick="showTab('joc')">${jocTargetaInner()}</button>`;
+}
+// En canviar de compte, al seu lloc (com la de la lliga). Si no s'és a l'Inici, no existeix.
+function jocRefrescaTargeta() {
+  const el = document.getElementById('joc-targeta');
+  if (el) el.innerHTML = jocTargetaInner();
 }
 
 function jocTriaTauler(m) {

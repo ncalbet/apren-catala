@@ -2116,7 +2116,7 @@ function renderMenu() {
     </div>`;
   window.scrollTo(0, 0);
   const salutacio = pseudo ? txi('holaNom', `Hola, ${pseudo}!`, { nom: pseudo }) : txi('hola', 'Hola!');
-  // L'Inici nou (#127): les accions, la lliga, la ratxa, els nivells i, a sota, els avisos.
+  // L'Inici nou (#127): les accions, el joc diari (quan és encès), la lliga, la ratxa, els nivells i, a sota, els avisos.
   document.getElementById('ct-body').innerHTML = nou ? `
     ${resumeBanner}
     <div class="ct-card ct-inici-accions"${langTxi()}>
@@ -2124,6 +2124,7 @@ function renderMenu() {
       ${iniciRepteHTML('8px')}
       ${liniaSessio ? '' : iniciRecorregutHTML('8px')}
     </div>
+    ${typeof jocTargetaHTML === 'function' ? jocTargetaHTML() : ''}
     ${lligaTargetaHTML('10px')}
     ${iniciRatxaHTML()}
     ${iniciNivellsHTML()}
