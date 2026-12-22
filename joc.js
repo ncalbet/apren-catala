@@ -366,10 +366,12 @@ function jocCompteNou(user) {
   try { localStorage.setItem(JOC_KEY, JSON.stringify({ ...jocLocal(), origenPendent: user.uid })); } catch (e) {}
   return jocPujaOrigen(user);
 }
+let _jocOrigenPujant = false;   // l'avís de compte nou i el de sessió arriben alhora: un sol desat
 async function jocPujaOrigen(user) {
-  if (!user || jocLocal().origenPendent !== user.uid) return;
+  if (_jocOrigenPujant || !user || jocLocal().origenPendent !== user.uid) return;
   let desat = false;
-  try { desat = await window.fbDesaOrigen?.('joc'); } catch (e) {}
+  _jocOrigenPujant = true;
+  try { desat = await window.fbDesaOrigen?.('joc'); } catch (e) {} finally { _jocOrigenPujant = false; }
   const l = jocLocal();
   if (!desat || l.origenPendent !== user.uid) return;
   delete l.origenPendent;
