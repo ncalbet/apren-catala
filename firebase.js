@@ -2,7 +2,8 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.9.0/firebas
 import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut,
          createUserWithEmailAndPassword, signInWithEmailAndPassword,
          deleteUser, reauthenticateWithPopup, reauthenticateWithCredential, EmailAuthProvider,
-         sendPasswordResetEmail, fetchSignInMethodsForEmail, linkWithPopup, linkWithCredential }
+         sendPasswordResetEmail, fetchSignInMethodsForEmail, linkWithPopup, linkWithCredential,
+         getAdditionalUserInfo }
   from 'https://www.gstatic.com/firebasejs/11.9.0/firebase-auth.js';
 import { getFirestore, doc, setDoc, getDoc, deleteDoc, updateDoc, deleteField, collection, getDocs,
          getDocFromServer, getDocsFromServer, query, where, runTransaction, getCountFromServer,
@@ -105,10 +106,16 @@ window.fbSaveNotifPrefs = async (prefs) => {
 };
 
 // ── Auth ──
-window.fbSignIn        = () => signInWithPopup(auth, provider);
+// Si el compte s'acaba de crear en aquesta entrada (isNewUser, ho diu Firebase), avisa la pàgina
+// amb «fb-compte-nou». Només l'escolta la porta del joc (lligamots.cat), per apuntar-ne l'origen.
+function avisaCompteNou(cred) {
+  if (getAdditionalUserInfo(cred)?.isNewUser) document.dispatchEvent(new CustomEvent('fb-compte-nou', { detail: cred.user }));
+  return cred;
+}
+window.fbSignIn        = () => signInWithPopup(auth, provider).then(avisaCompteNou);
 window.fbSignOut       = () => signOut(auth);
 window.fbSignInEmail   = (email, pw) => signInWithEmailAndPassword(auth, email, pw);
-window.fbRegisterEmail = (email, pw) => createUserWithEmailAndPassword(auth, email, pw);
+window.fbRegisterEmail = (email, pw) => createUserWithEmailAndPassword(auth, email, pw).then(avisaCompteNou);
 window.fbResetPassword = (email) => sendPasswordResetEmail(auth, email);
 window.fbGetSignInMethods = (email) => fetchSignInMethodsForEmail(auth, email);
 window.fbLinkGoogle    = () => linkWithPopup(auth.currentUser, provider);
@@ -599,12 +606,13 @@ async function esborraJoc(user) {
   } catch (e) { console.warn('[Joc] Error esborrant les dades del joc:', e.code); }
 }
 
-// Apunta d'on ha vingut un compte nou (ara, només «joc»: vegeu jocArribatPelJoc a joc.js).
+// Apunta d'on ha vingut un compte nou (ara, només «joc»: vegeu jocArribatPelJoc i jocCompteNou a
+// joc.js). Torna si s'ha desat.
 window.fbDesaOrigen = async (origen) => {
   const user = auth.currentUser;
-  if (!user) return;
-  try { await setDoc(doc(db, 'users', user.uid), { origen }, { merge: true }); }
-  catch (e) { console.warn('[FB] Error desant l\'origen:', e.code); }
+  if (!user) return false;
+  try { await setDoc(doc(db, 'users', user.uid), { origen }, { merge: true }); return true; }
+  catch (e) { console.warn('[FB] Error desant l\'origen:', e.code); return false; }
 };
 
 // En esborrar el compte: punts de totes les setmanes, perfil públic, identitat i

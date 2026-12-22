@@ -323,6 +323,25 @@ function jocApuntaArribada() {
 }
 function jocArribatPelJoc() { return !!jocLocal().arribada; }
 
+// A la porta (lligamots.cat) no se sap si qui entra ja feia servir l'app: és un altre lloc web.
+// Per això hi mana Firebase: només els comptes que s'hi acaben de crear (fb-compte-nou, de
+// firebase.js) són del joc (decisió del 22/12). Si no es pot desar, queda pendent per a aquell
+// compte i es torna a provar quan hi torni a entrar (jocSessioCanvia).
+function jocCompteNou(user) {
+  if (!user || jocModeProva()) return;
+  try { localStorage.setItem(JOC_KEY, JSON.stringify({ ...jocLocal(), origenPendent: user.uid })); } catch (e) {}
+  return jocPujaOrigen(user);
+}
+async function jocPujaOrigen(user) {
+  if (!user || jocLocal().origenPendent !== user.uid) return;
+  let desat = false;
+  try { desat = await window.fbDesaOrigen?.('joc'); } catch (e) {}
+  const l = jocLocal();
+  if (!desat || l.origenPendent !== user.uid) return;
+  delete l.origenPendent;
+  try { localStorage.setItem(JOC_KEY, JSON.stringify(l)); } catch (e) {}
+}
+
 // ── El núvol (part 2, 4/12/2026) ──
 // Amb sessió, cada partida acabada es puja al document privat (estadístiques i registre per a
 // l'script de trampes) i, si la persona ha triat sortir al rànquing, al de la setmana. Cada
@@ -425,6 +444,7 @@ async function jocPujaPendents() {
 // En iniciar o tancar la sessió (REFRESCOS_SESSIO d'index.html). No torna cap promesa llarga:
 // l'Inici no ha d'esperar el joc. Sense partides per pujar i fora del joc, no llegeix res.
 function jocSessioCanvia(user) {
+  jocPujaOrigen(user);
   _jocEstat = null;
   _jocEstatIntentAt = 0;
   _jocRanquing = null;
