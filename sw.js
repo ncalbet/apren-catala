@@ -17,6 +17,7 @@ const ASSETS_TO_CACHE = [
   './teoria_traduida.js',
   './exercicis_traduits.js',
   './comu.js',
+  './compte.js',
   './joc.js',
   './firebase.js'
 ];
