@@ -672,7 +672,9 @@ function jocTriaHTML() {
   }).join('');
   return `<div style="font-size:13px;color:var(--muted);margin-bottom:14px;">${_jocDia === 'prova' ? 'Reptes de prova: no compten per a res' : 'Els reptes d\'avui'}</div>
     <div class="joc-tria">${cartes}</div>
-    <button type="button" class="ct-btn secondary" style="width:100%;margin:0 0 14px;" onclick="jocVeuRanquing(4)">Mira el rànquing</button>
+    <button type="button" class="ct-btn secondary" style="width:100%;margin:0 0 10px;" onclick="jocVeuRanquing(4)">Mira el rànquing</button>
+    <button type="button" class="ct-btn secondary" style="width:100%;margin:0 0 14px;" onclick="jocComparteix()">Comparteix el joc</button>
+    ${Object.values(JOC_COPIA).includes(_jocMissatge) ? `<div class="joc-missatge" role="status" aria-live="polite">${escText(_jocMissatge)}</div>` : ''}
     <p class="joc-nota">El temps comença a comptar quan surt el tauler. Al rànquing de la setmana sumen tots dos.</p>`;
 }
 
@@ -1037,6 +1039,7 @@ function jocSurtRanquing() {
   });
 }
 
+const JOC_COPIA = { be: 'Enllaç copiat: ja el pots enganxar on vulguis.', malament: 'No s\'ha pogut compartir.' };
 async function jocComparteix() {
   const url = `https://${jocEnllac()}`;
   if (navigator.share) {
@@ -1046,7 +1049,7 @@ async function jocComparteix() {
     catch (e) { if (e && e.name === 'AbortError') return; }   // ha tancat el menú de compartir
   }
   // Sense menú de compartir, o si falla, es copia (24/12/2026; abans, si fallava, no es copiava res).
-  _jocMissatge = await jocCopia(`${JOC_TEXT_COMPARTIR}\n${url}`) ? 'Enllaç copiat: ja el pots enganxar on vulguis.' : 'No s\'ha pogut compartir.';
+  _jocMissatge = await jocCopia(`${JOC_TEXT_COMPARTIR}\n${url}`) ? JOC_COPIA.be : JOC_COPIA.malament;
   renderJoc();
 }
 // Copia un text. execCommand és obsolet, però és l'únic camí si el navegador no deixa fer servir el
