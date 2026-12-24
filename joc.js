@@ -649,26 +649,25 @@ async function renderJoc() {
   }
 }
 
-// Les dues targetes: el tauler, la mida, el nivell i com ha anat avui.
+// Les dues targetes: el tauler, la mida i, si ja s'hi ha jugat, com ha anat avui.
 const JOC_MOSTRA = { 4: '0213312020131302', 3: '021102210' };
 function jocEstatTaulerText(r) {
   if (!r) return 'Avui no s\'ha pogut carregar';
   const p = jocPartides()[r.clau];
-  if (!p) return 'Per jugar';
+  if (!p) return '';
   if (p.fi === null) return 'A mitges';
   if (!jocResolta(p)) return 'No resolt';
   return `${p.errors ? `Resolt amb ${jocErrorsText(p.errors)}` : 'Perfecte'} · ${jocFormataTemps(jocSegons(p))}`;
 }
 function jocTriaHTML() {
   const cartes = [4, 3].map(m => {
-    const r = _jocReptes[m];
+    const r = _jocReptes[m], estat = jocEstatTaulerText(r);
     const celes = [...JOC_MOSTRA[m]].map(c => `<i class="joc-g${c}"></i>`).join('');
     return `<button type="button" class="joc-carta" onclick="jocTriaTauler(${m})"${r ? '' : ' disabled'}>
         <span class="joc-mostra joc-m${m}" aria-hidden="true">${celes}</span>
         <b>${m}×${m}</b>
-        <span>${m === 4 ? '16 paraules, 4 grups' : '9 paraules, 3 grups'}</span>
-        <span>${m === 4 ? 'Nivell B2–C1' : 'Més senzill, A2–B1'}</span>
-        <small>${jocEstatTaulerText(r)}</small>
+        <span>${m === 4 ? '16 paraules<br>4 grups' : '9 paraules<br>3 grups'}</span>
+        ${estat ? `<small>${estat}</small>` : ''}
       </button>`;
   }).join('');
   return `<div style="font-size:13px;color:var(--muted);margin-bottom:14px;">${_jocDia === 'prova' ? 'Reptes de prova: no compten per a res' : 'Els reptes d\'avui'}</div>
