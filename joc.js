@@ -1022,15 +1022,27 @@ async function jocComparteix() {
   const p = jocPartidaActual();
   if (!p || p.fi === null) return;
   const text = jocTextCompartir(_jocRepte, p);
-  try {
-    if (navigator.share) { await navigator.share({ text }); return; }
-    await navigator.clipboard.writeText(text);
-    _jocMissatge = 'Resultat copiat: ja el pots enganxar on vulguis.';
-  } catch (e) {
-    if (e && e.name === 'AbortError') return;   // ha tancat el diàleg de compartir
-    _jocMissatge = 'No s\'ha pogut compartir.';
+  if (navigator.share) {
+    try { await navigator.share({ text }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }   // ha tancat el menú de compartir
   }
+  // Sense menú de compartir, o si falla, es copia (24/12/2026; abans, si fallava, no es copiava res).
+  _jocMissatge = await jocCopia(text) ? 'Resultat copiat: ja el pots enganxar on vulguis.' : 'No s\'ha pogut compartir.';
   renderJoc();
+}
+// Copia un text. execCommand és obsolet, però és l'únic camí si el navegador no deixa fer servir el
+// porta-retalls (com shareCopiaLlegat d'index.html, que la porta no té). Torna si s'ha copiat.
+async function jocCopia(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+  const ta = document.createElement('textarea');
+  try {
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:-1000px;opacity:0;';
+    document.body.appendChild(ta);
+    ta.select();
+    return document.execCommand('copy');
+  } catch (e) { return false; } finally { ta.remove(); }
 }
 
 // Només els reptes de prova es poden tornar a jugar.
