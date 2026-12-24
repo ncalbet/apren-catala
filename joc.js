@@ -673,7 +673,7 @@ function jocTriaHTML() {
   return `<div style="font-size:13px;color:var(--muted);margin-bottom:14px;">${_jocDia === 'prova' ? 'Reptes de prova: no compten per a res' : 'Els reptes d\'avui'}</div>
     <div class="joc-tria">${cartes}</div>
     <button type="button" class="ct-btn secondary" style="width:100%;margin:0 0 10px;" onclick="jocVeuRanquing(4)">Mira el rànquing</button>
-    <button type="button" class="ct-btn secondary" style="width:100%;margin:0 0 14px;" onclick="jocComparteix()">Comparteix el joc</button>
+    <button type="button" class="ct-btn secondary" style="width:100%;margin:0 0 14px;" onclick="jocComparteix()">${JOC_AVIONET}Comparteix el joc</button>
     ${Object.values(JOC_COPIA).includes(_jocMissatge) ? `<div class="joc-missatge" role="status" aria-live="polite">${escText(_jocMissatge)}</div>` : ''}
     <p class="joc-nota">El temps comença a comptar quan surt el tauler. Al rànquing de la setmana sumen tots dos.</p>`;
 }
@@ -822,7 +822,7 @@ function jocFinalHTML(p) {
     </div>
     ${ordre.map(g => jocGrupHTML(g, true)).join('')}
     <div class="joc-botons" style="margin-top:14px;">
-      <button type="button" class="ct-btn primary" onclick="jocComparteix()">Comparteix el joc</button>
+      <button type="button" class="ct-btn primary" onclick="jocComparteix()">${JOC_AVIONET}Comparteix el joc</button>
       ${_jocRepte.prova ? `<button type="button" class="ct-btn secondary" onclick="jocTornaAComencar()">Torna a començar</button>` : ''}
     </div>
     <div class="joc-missatge" role="status" aria-live="polite">${escText(_jocMissatge)}</div>
@@ -1039,6 +1039,8 @@ function jocSurtRanquing() {
   });
 }
 
+// L'avionet d'enviar, del color del text del botó: val per al clar i per al fosc.
+const JOC_AVIONET = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:8px;"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>';
 const JOC_COPIA = { be: 'Enllaç copiat: ja el pots enganxar on vulguis.', malament: 'No s\'ha pogut compartir.' };
 async function jocComparteix() {
   const url = `https://${jocEnllac()}`;
