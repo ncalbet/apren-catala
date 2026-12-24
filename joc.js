@@ -686,7 +686,7 @@ function jocVeuRanquing(quin) {
 }
 function jocTaulesHTML() {
   const pestanyes = [[4, 'Avui 4×4'], [3, 'Avui 3×3'], ['setmana', 'Setmana']];
-  return `<div class="joc-extres" style="margin-top:0;">
+  return `<div class="joc-extres" style="margin-top:12px;">
       <div class="joc-pestanyes" role="tablist">${pestanyes.map(([k, t]) =>
         `<button type="button" role="tab" aria-selected="${_jocTaula === k}" class="joc-pestanya${_jocTaula === k ? ' activa' : ''}" onclick="jocVeuRanquing(${typeof k === 'number' ? k : `'${k}'`})">${t}</button>`).join('')}</div>
       <div id="joc-extra" role="tabpanel">${jocRanquingHTML(_jocTaula === 'setmana' ? 'setmana' : 'avui')}</div>
