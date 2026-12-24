@@ -315,7 +315,10 @@ const ENCOURAGEMENT_TRADUIT = {
   },
 };
 
-let progress = (function() {
+function progresNou() {
+  return { xp: 0, streak: 0, maxStreak: 0, mastery: {}, maxMastery: {}, lastDay: null, consec: 0, perfectSessions: 0, dailyChallenge: null, dcHistory: [], practiceHistory: [], freezes: 1, frozenDays: [] };
+}
+function progresDesat() {
   const raw = safeParse('cat_prog_v7');
   if (raw && raw.mastery) return raw;
   // Migra de v6
@@ -328,9 +331,8 @@ let progress = (function() {
     (v5.done || []).forEach(id => { mastery[id] = 3; });
     return { xp: v5.xp || 0, streak: v5.streak || 0, mastery, lastDay: v5.lastDay || null };
   }
-  return { xp: 0, streak: 0, maxStreak: 0, mastery: {}, maxMastery: {}, lastDay: null, consec: 0, perfectSessions: 0, dailyChallenge: null, dcHistory: [], practiceHistory: [], freezes: 1, frozenDays: [] };
-})();
-if (progress.freezes === undefined) progress.freezes = 1; // gel de ratxa (sembra 1 als testers existents)
+  return progresNou();
+}
 
 // La ratxa més llarga (rècords personals, bústia #143–#144, 7/12/2026). Abans no es desava
 // enlloc i practiceHistory només guarda 30 dies: a qui ja practicava, el rècord li comença
@@ -348,7 +350,6 @@ function ratxaRecordAlDia(p) {
     p.maxStreak = p.streak;
   }
 }
-ratxaRecordAlDia(progress);
 
 // Rebliment retroactiu de maxMastery. El bonus de domini es paga la primera vegada que
 // un exercici arriba a 5, i qui decideix si és la primera vegada és maxMastery. Qui ja
@@ -359,11 +360,22 @@ ratxaRecordAlDia(progress);
 // màxim històric no existeix enlloc i el rebliment només pot recuperar el domini
 // actual. Aquest cas cobrarà el bonus en tornar a pujar. S'assumeix a posta —
 // equivocar-se cap al costat generós és la línia del projecte.
-if (!progress.maxMastery) progress.maxMastery = {};
-for (const id in (progress.mastery || {})) {
-  const m = progress.mastery[id] || 0;
-  if (m > (progress.maxMastery[id] || 0)) progress.maxMastery[id] = m;
+function reomplMaxMastery(p) {
+  if (!p.maxMastery) p.maxMastery = {};
+  for (const id in (p.mastery || {})) {
+    const m = p.mastery[id] || 0;
+    if (m > (p.maxMastery[id] || 0)) p.maxMastery[id] = m;
+  }
 }
+// El progrés desat en aquest dispositiu, posat al dia. En obrir l'app i en canviar de compte.
+function progresLocal() {
+  const p = progresDesat();
+  if (p.freezes === undefined) p.freezes = 1;   // gel de ratxa (sembra 1 als testers existents)
+  ratxaRecordAlDia(p);
+  reomplMaxMastery(p);
+  return p;
+}
+let progress = progresLocal();
 
 let currentSession = { items:[], idx:0, correct:0, level:'b2' };
 let dragIdx = null;
@@ -378,7 +390,11 @@ let _lligaVolEntrar = false;
 // dispositiu trepitjava el del núvol, potser més nou si s'havia fet servir un altre
 // dispositiu. Mentrestant es desa al dispositiu i prou.
 let _progresComparat = false;
-let _progresSincronitzant = false;
+let _progresSincronitzant = null;   // el compte (uid) que s'està comparant
+// De quin compte són el progrés, el pseudònim i la sessió a mitges que es veuen en aquest
+// dispositiu (null: de ningú encara). Vegeu dadesDelCompte.
+const DADES_KEY = 'cat_dades_compte_v1';
+let _dadesDe = dadesLlegeix().de;
 let _streakFrozen = 0;
 function _setNav(s) {
   _navState = s;
@@ -6712,7 +6728,10 @@ function lligaDiagnosticText() {
 // versió no en té: compta com a 0, o sigui que el del núvol mana. Si el local
 // és més nou (o el núvol no en té cap), es puja.
 async function syncPseudonim() {
+  const uid = window.fbUser?.uid;
+  if (uid && !dadesDelCompte(uid)) return;
   const remot = await window.fbLoadProfile?.();
+  if (window.fbUser?.uid !== uid) return;   // mentrestant s'ha canviat de compte
   // No s'ha pogut llegir: no es decideix res (abans es pujava el d'aquí, com si al núvol
   // no n'hi hagués cap). Es farà la propera vegada que s'iniciï sessió.
   if (remot === undefined) return;
@@ -7371,7 +7390,7 @@ function resetProgress() {
     ? 'Segur que vols reiniciar tot el progrés, també el que tens desat al núvol? Aquesta acció no es pot desfer.'
     : 'Segur que vols reiniciar tot el progrés? Aquesta acció no es pot desfer.';
   showConfirm(msg, () => {
-    progress = { xp:0, streak:0, maxStreak:0, mastery:{}, maxMastery:{}, lastDay:null, consec:0, perfectSessions:0, dailyChallenge:null, dcHistory:[], practiceHistory:[], freezes:1, frozenDays:[] };
+    progress = progresNou();
     saveProgress(); updateHeader(); renderProfile();   // el botó viu al Perfil: hi tornem
   });
 }
@@ -7515,6 +7534,7 @@ async function fbDeleteAccountFlow(password) {
   const res = await window.fbDeleteAccount?.(password);
   if (res?.ok) {
     lligaOblida();
+    dadesDeNingu();
     showAlert("El teu compte i les dades sincronitzades al núvol s'han eliminat. El progrés d'aquest dispositiu es manté; el pots reiniciar des del Perfil si vols.");
   } else if (res?.reason === 'need-password') {
     showPasswordPrompt(pw => { if (pw) fbDeleteAccountFlow(pw); });
@@ -7616,6 +7636,8 @@ setTimeout(treuSplash, SPLASH_MAX_MS);
 
 document.addEventListener('fb-auth-change', async (e) => {
   const user = e.detail;
+  // Abans que res pinti o pugi: que el progrés i el pseudònim siguin els d'aquest compte.
+  if (user) dadesDelCompte(user.uid);
   fbRefreshAccountUI();
   refreshNotifSection();
   if (!shouldShowOnboarding()) showWhatsNew();
@@ -7649,6 +7671,60 @@ document.addEventListener('fb-auth-change', async (e) => {
   await sincronitzaProgres();
 });
 
+// ── De quin compte són les dades d'aquest dispositiu (fora d'abast 44, 24/12/2026) ──
+// En tancar la sessió, el progrés i el pseudònim es queden al dispositiu, i fins al 24/12 qui hi
+// entrava després se'ls trobava: es fusionaven amb els seus o, si el compte era nou, li pujaven
+// tal qual. Ara, com les partides del joc (jocPartides): el que s'ha fet sense compte passa al
+// primer que hi entra; el d'un compte, a cap altre. En entrar-n'hi un altre, el d'abans es guarda
+// aquí mateix (pot tenir coses sense pujar) i el recupera quan hi torna.
+//   DADES_KEY = { de: uid o null, altres: { uid: { clau de localStorage: el text desat } } }
+// Qui ja feia servir l'app no té cap compte apuntat: compta com a fet sense compte.
+// (dadesLlegeix es crida des de dalt de tot, en arrencar: ha de ser una funció declarada.)
+function dadesLlegeix() {
+  const d = safeParse(DADES_KEY) || {};
+  return { de: d.de || null, altres: d.altres || {} };
+}
+// Deixa al dispositiu les dades de «uid». Torna si hi són: si les del compte d'abans no s'han
+// pogut guardar (dispositiu ple), no toca res, i no s'ha de comparar ni pujar res.
+function dadesDelCompte(uid) {
+  const d = dadesLlegeix();
+  if (d.de === uid && _dadesDe === uid) return true;
+  const claus = ['cat_prog_v7', 'cat_profile_v1', SESSION_KEY];
+  try {
+    if (d.de === null) {
+      localStorage.setItem(DADES_KEY, JSON.stringify({ ...d, de: uid }));
+      _dadesDe = uid;
+      return true;
+    }
+    if (d.de !== uid) {
+      const seves = {};
+      for (const k of claus) { const v = localStorage.getItem(k); if (v !== null) seves[k] = v; }
+      const altres = { ...d.altres, [d.de]: seves };
+      localStorage.setItem(DADES_KEY, JSON.stringify({ de: d.de, altres }));   // primer, desar les d'abans
+      const noves = altres[uid] || {};
+      // El progrés hi és sempre, encara que sigui de zero: sense, es llegiria el d'una versió vella.
+      localStorage.setItem('cat_prog_v7', noves['cat_prog_v7'] || JSON.stringify(progresNou()));
+      for (const k of claus.slice(1)) { if (noves[k]) localStorage.setItem(k, noves[k]); else localStorage.removeItem(k); }
+      delete altres[uid];
+      localStorage.setItem(DADES_KEY, JSON.stringify({ de: uid, altres }));
+    }
+  } catch (e) { return false; }
+  // Canviat ara o per una altra pestanya: el que hi ha a la memòria encara és del d'abans.
+  _dadesDe = uid;
+  _progresComparat = false;
+  progress = progresLocal();
+  updateHeader();
+  if (!shouldShowOnboarding()) { if (_navState.screen === 'profile') renderProfile(); else repintaProgres(); }
+  return true;
+}
+// S'ha esborrat el compte: el que hi ha aquí es queda, i torna a no ser de ningú.
+function dadesDeNingu() {
+  const d = dadesLlegeix();
+  if (d.de) delete d.altres[d.de];
+  try { localStorage.setItem(DADES_KEY, JSON.stringify({ ...d, de: null })); } catch (e) {}
+  _dadesDe = null;
+}
+
 // En iniciar sessió (i cada cop que s'obre l'app amb la sessió iniciada) el progrés d'aquest
 // dispositiu es fusiona amb el del núvol (carregaProgresNuvol) i el resultat es puja. Si al
 // núvol no n'hi ha, es puja el d'aquí. Si no es pot llegir (sense connexió en obrir l'app),
@@ -7660,13 +7736,16 @@ document.addEventListener('fb-auth-change', async (e) => {
 // i el domini de l'altre dispositiu. Ara no es pregunta res i no es perd res (decisió de
 // l'usuari, 25/11).
 async function sincronitzaProgres() {
-  if (_progresComparat || _progresSincronitzant) return;
-  _progresSincronitzant = true;
+  const uid = window.fbUser?.uid;
+  if (!uid || !dadesDelCompte(uid)) return;
+  if (_progresComparat || _progresSincronitzant === uid) return;
+  _progresSincronitzant = uid;
   try {
     for (const espera of [0, 1500, 4000]) {
       if (espera) await new Promise(r => setTimeout(r, espera));
-      if (!window.fbUser) return;
+      if (window.fbUser?.uid !== uid) return;
       const cloud = await window.fbLoadProgress?.();
+      if (window.fbUser?.uid !== uid) return;   // mentrestant s'ha canviat de compte: no és d'aquest
       if (cloud === undefined) continue;   // no s'ha pogut llegir
       _progresComparat = true;
       if (!cloud) {
@@ -7680,7 +7759,7 @@ async function sincronitzaProgres() {
       return;
     }
   } finally {
-    _progresSincronitzant = false;
+    if (_progresSincronitzant === uid) _progresSincronitzant = null;
   }
 }
 // Fusiona el del núvol amb el d'aquí, el desa i el puja (saveProgress, ja comparat). Si el del
