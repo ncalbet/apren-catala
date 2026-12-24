@@ -32,7 +32,7 @@
 const JOC_NOM = 'Lligamots';
 // L'interruptor: el dia que s'encén (ms) o null mentre és apagat. Apagat, només el veu qui
 // obre l'enllaç de prova (?joc=prova), amb el repte de prova.
-const JOC_OBERTURA = null;
+const JOC_OBERTURA = Date.UTC(2026, 11, 23, 23);   // el 24/12/2026 a les 0:00 de Madrid
 // Segons. Ha de ser el mateix que el mínim de jocResultatValid a firestore.rules
 // (tests_joc.cjs en prova la paritat).
 const JOC_TEMPS_MIN = 10;
