@@ -170,13 +170,14 @@ function jocErrorsText(n) { return n === 1 ? '1 error' : `${n} errors`; }
 // El resultat que es comparteix: el joc i el número del repte, una fila per intent amb el color
 // del grup de cada paraula, els errors, el temps i l'enllaç. Ni pseudònim, ni posició, ni
 // paraules (decisió del 3/12).
-function jocTextCompartir(repte, p) {
+function jocEnllac() { return jocALaPorta() ? JOC_ENLLAC_PORTA : JOC_ENLLAC; }
+function jocTextCompartir(repte, p, ambEnllac = true) {
   const m = jocMidaDe(p.clau);
   const files = p.intents.map(t => t.split('@')[0].split(',').map(n => JOC_QUADRATS[jocGrupDe(+n, m)]).join(''));
   const resum = jocResolta(p)
     ? `${jocErrorsText(p.errors)} · ${jocFormataTemps(jocSegons(p))}`
     : `No resolt · ${jocFormataTemps(jocSegons(p))}`;
-  return `${JOC_NOM}${m === 3 ? ' 3×3' : ''} núm. ${repte.num}\n${files.join('\n')}\n${resum}\n${jocALaPorta() ? JOC_ENLLAC_PORTA : JOC_ENLLAC}`;
+  return `${JOC_NOM}${m === 3 ? ' 3×3' : ''} núm. ${repte.num}\n${files.join('\n')}\n${resum}${ambEnllac ? `\n${jocEnllac()}` : ''}`;
 }
 
 // ── Resultats, rànquings i estadístiques (part 2, 4/12/2026) ──
@@ -1031,13 +1032,14 @@ function jocSurtRanquing() {
 async function jocComparteix() {
   const p = jocPartidaActual();
   if (!p || p.fi === null) return;
-  const text = jocTextCompartir(_jocRepte, p);
   if (navigator.share) {
-    try { await navigator.share({ text }); return; }
+    // L'enllaç, al seu camp, com shareText d'index.html: si anava dins del text, el Chrome d'Android obria
+    // un altre menú («Send to device»), sense WhatsApp ni les altres apps (24/12/2026).
+    try { await navigator.share({ title: JOC_NOM, text: jocTextCompartir(_jocRepte, p, false), url: `https://${jocEnllac()}` }); return; }
     catch (e) { if (e && e.name === 'AbortError') return; }   // ha tancat el menú de compartir
   }
   // Sense menú de compartir, o si falla, es copia (24/12/2026; abans, si fallava, no es copiava res).
-  _jocMissatge = await jocCopia(text) ? 'Resultat copiat: ja el pots enganxar on vulguis.' : 'No s\'ha pogut compartir.';
+  _jocMissatge = await jocCopia(jocTextCompartir(_jocRepte, p)) ? 'Resultat copiat: ja el pots enganxar on vulguis.' : 'No s\'ha pogut compartir.';
   renderJoc();
 }
 // Copia un text. execCommand és obsolet, però és l'únic camí si el navegador no deixa fer servir el
