@@ -38,14 +38,10 @@ const JOC_OBERTURA = Date.UTC(2026, 11, 23, 23);   // el 24/12/2026 a les 0:00 d
 const JOC_TEMPS_MIN = 10;
 const JOC_ERRORS_MAX = 4;
 const JOC_KEY = 'cat_joc_v1';
-// L'enllaç del resultat que es comparteix: el del lloc on es juga (decisió del 22/12). Qui juga a la
+// L'enllaç que es comparteix: el del lloc on es juga (decisió del 22/12). Qui juga a la
 // porta i no vol l'app no hi ha d'enviar els amics.
 const JOC_ENLLAC = 'app.aprencatala.cat/?joc';
 const JOC_ENLLAC_PORTA = 'lligamots.cat';
-// Un quadrat per grup, del més fàcil al més difícil, per al resultat que es comparteix.
-// Han d'anar d'acord amb els colors .joc-g0 a .joc-g3 d'index.html. El 3×3 fa servir els tres
-// primers (sense granat).
-const JOC_QUADRATS = ['🟩', '🟦', '🟧', '🟥'];
 
 // La mida d'una partida o d'un repte, per la clau: 3 si acaba en «-3»; si no, 4.
 function jocMidaDe(clau) { return /-3$/.test(String(clau)) ? 3 : 4; }
@@ -167,18 +163,10 @@ function jocFormataTemps(s) {
 }
 function jocErrorsText(n) { return n === 1 ? '1 error' : `${n} errors`; }
 
-// El resultat que es comparteix: el joc i el número del repte, una fila per intent amb el color
-// del grup de cada paraula, els errors, el temps i l'enllaç. Ni pseudònim, ni posició, ni
-// paraules (decisió del 3/12).
+// El que es comparteix és el joc: una frase i l'enllaç. Fins al 24/12/2026 era el resultat de qui jugava
+// (una fila de quadrats per intent, els errors i el temps); l'usuari el va treure.
 function jocEnllac() { return jocALaPorta() ? JOC_ENLLAC_PORTA : JOC_ENLLAC; }
-function jocTextCompartir(repte, p, ambEnllac = true) {
-  const m = jocMidaDe(p.clau);
-  const files = p.intents.map(t => t.split('@')[0].split(',').map(n => JOC_QUADRATS[jocGrupDe(+n, m)]).join(''));
-  const resum = jocResolta(p)
-    ? `${jocErrorsText(p.errors)} · ${jocFormataTemps(jocSegons(p))}`
-    : `No resolt · ${jocFormataTemps(jocSegons(p))}`;
-  return `${JOC_NOM}${m === 3 ? ' 3×3' : ''} núm. ${repte.num}\n${files.join('\n')}\n${resum}${ambEnllac ? `\n${jocEnllac()}` : ''}`;
-}
+const JOC_TEXT_COMPARTIR = `${JOC_NOM}, el joc de paraules en català. Cada dia, dos taulers nous: quines paraules van juntes?`;
 
 // ── Resultats, rànquings i estadístiques (part 2, 4/12/2026) ──
 
@@ -812,7 +800,7 @@ function jocFinalHTML(p) {
     </div>
     ${ordre.map(g => jocGrupHTML(g, true)).join('')}
     <div class="joc-botons" style="margin-top:14px;">
-      <button type="button" class="ct-btn primary" onclick="jocComparteix()">Comparteix el resultat</button>
+      <button type="button" class="ct-btn primary" onclick="jocComparteix()">Comparteix el joc</button>
       ${_jocRepte.prova ? `<button type="button" class="ct-btn secondary" onclick="jocTornaAComencar()">Torna a començar</button>` : ''}
     </div>
     <div class="joc-missatge" role="status" aria-live="polite">${escText(_jocMissatge)}</div>
@@ -1030,16 +1018,15 @@ function jocSurtRanquing() {
 }
 
 async function jocComparteix() {
-  const p = jocPartidaActual();
-  if (!p || p.fi === null) return;
+  const url = `https://${jocEnllac()}`;
   if (navigator.share) {
     // L'enllaç, al seu camp, com shareText d'index.html: si anava dins del text, el Chrome d'Android obria
     // un altre menú («Send to device»), sense WhatsApp ni les altres apps (24/12/2026).
-    try { await navigator.share({ title: JOC_NOM, text: jocTextCompartir(_jocRepte, p, false), url: `https://${jocEnllac()}` }); return; }
+    try { await navigator.share({ title: JOC_NOM, text: JOC_TEXT_COMPARTIR, url }); return; }
     catch (e) { if (e && e.name === 'AbortError') return; }   // ha tancat el menú de compartir
   }
   // Sense menú de compartir, o si falla, es copia (24/12/2026; abans, si fallava, no es copiava res).
-  _jocMissatge = await jocCopia(jocTextCompartir(_jocRepte, p)) ? 'Resultat copiat: ja el pots enganxar on vulguis.' : 'No s\'ha pogut compartir.';
+  _jocMissatge = await jocCopia(`${JOC_TEXT_COMPARTIR}\n${url}`) ? 'Enllaç copiat: ja el pots enganxar on vulguis.' : 'No s\'ha pogut compartir.';
   renderJoc();
 }
 // Copia un text. execCommand és obsolet, però és l'únic camí si el navegador no deixa fer servir el
