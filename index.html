@@ -1656,19 +1656,22 @@ function updateHeader() {
 }
 // La capçalera no pot desbordar (bústia, 29/10: amb la lletra gran del sistema sobresortia per
 // la dreta i la pàgina s'arrossegava de costat). Les media queries no veuen la mida de lletra:
-// es mesura. Si no hi cap, cedeix l'arbret de Nadal («sense-arbret»), que només és un adorn;
-// després, la insígnia de nivell («estreta»); si encara no, l'aire de
-// les píndoles («molt-estreta»); i en últim terme la ratxa («extrema»). La lletra no es toca mai.
+// es mesura. Si no hi cap, cedeix la insígnia de nivell («estreta»); si encara no, l'aire de
+// les píndoles («molt-estreta»); després, l'arbret de Nadal («sense-arbret»); i en últim terme
+// la ratxa («extrema»). La lletra no es toca mai. L'arbret cedia el primer i, amb la lletra una
+// mica gran, no es veia (24/12/2026).
 function ajustaCapcalera() {
   const h = document.querySelector('.ct-header');
   if (!h || !h.classList) return;
   h.classList.remove('sense-arbret', 'estreta', 'molt-estreta', 'extrema');
-  for (const esglao of ['sense-arbret', 'estreta', 'molt-estreta', 'extrema']) {
+  for (const esglao of ['estreta', 'molt-estreta', 'sense-arbret', 'extrema']) {
     if (h.scrollWidth <= h.clientWidth) break;
     h.classList.add(esglao);
   }
 }
 window.addEventListener('resize', () => ajustaCapcalera());
+// Mentre no arriba la lletra de l'app, es mesura amb la del sistema, que pot ser més ampla.
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ajustaCapcalera());
 function showXPPop(n) {
   const el = document.createElement('div');
   el.className = 'ct-xp-pop'; el.textContent = '+' + n + ' XP';
