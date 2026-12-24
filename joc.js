@@ -522,6 +522,7 @@ let _jocCarregant = false;
 let _jocSel = [];            // la selecció en curs (no es desa)
 let _jocMissatge = '';
 let _jocPestanya = 'avui';   // al final: 'avui', 'setmana' o 'xifres'
+let _jocTaula = null;        // el rànquing obert des de les targetes: 4 o 3 (el d'avui d'aquell tauler), 'setmana', o null
 let _jocRanquing = null;     // { setmana, parts, t } o { setmana, error: true, t }
 let _jocRanquingCarregant = false;
 let _jocErrorRanquing = '';  // l'error d'entrar al rànquing
@@ -545,7 +546,7 @@ async function jocCarregaReptes() {
 // declara JOC_PORTA = true abans de carregar joc.js.
 function jocALaPorta() { return typeof JOC_PORTA !== 'undefined' && JOC_PORTA === true; }
 function jocCapcaleraHTML() {
-  const enrere = _jocMida
+  const enrere = _jocMida || _jocTaula
     ? `<button onclick="jocTriaTauler(null)" style="background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;padding:0;margin-bottom:14px;display:flex;align-items:center;gap:4px;">← Els reptes d'avui</button>`
     : jocALaPorta() ? '' : `<button onclick="showTab('menu')" style="background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;padding:0;margin-bottom:14px;display:flex;align-items:center;gap:4px;">← Inici</button>`;
   return `${enrere}
@@ -597,7 +598,7 @@ async function renderJoc() {
   const avui = jocModeProva() ? 'prova' : String(diaMadrid(Date.now()));
   if (_jocDia !== avui) {
     // Un dia nou (o el primer cop): es carreguen els dos reptes i es torna a les targetes.
-    _jocMida = null; _jocRepte = null;
+    _jocMida = null; _jocRepte = null; _jocTaula = null;
     body.innerHTML = `<div class="joc">${jocCapcaleraHTML()}<p style="color:var(--muted);">Carregant els reptes d'avui…</p></div>`;
     if (_jocCarregant) return;
     _jocCarregant = true;
@@ -617,7 +618,9 @@ async function renderJoc() {
     }
   }
   let p = null;
-  if (!_jocMida) {
+  if (!_jocMida && _jocTaula) {
+    body.innerHTML = `<div class="joc">${jocCapcaleraHTML()}${jocTaulesHTML()}</div>`;
+  } else if (!_jocMida) {
     body.innerHTML = `<div class="joc">${jocCapcaleraHTML()}${jocTriaHTML()}</div>`;
     if (!jocAjudaVista()) jocObreAjuda(true);
   } else {
@@ -633,15 +636,15 @@ async function renderJoc() {
   }
   // Amb sessió: si les d'avui ja s'han jugat en un altre dispositiu, es veuen aquelles; i, al
   // final, la partida es puja i es carrega el rànquing. Res d'això torna a pintar si no ha canviat res.
-  const acabada = !!p && p.fi !== null;
+  const ambRanquing = !!_jocTaula || (!!p && p.fi !== null);
   if (window.fbUser && !jocModeProva() && !(_jocEstat && _jocEstat.uid === window.fbUser.uid)) {
     jocRefrescaEstat().then(async e => {
       if (e) await jocPujaPendents();
       if (_navState.screen !== 'joc') return;
       if (e) renderJoc();
-      else if (acabada) jocCarregaRanquing();   // sense l'estat, el rànquing igualment
+      else if (ambRanquing) jocCarregaRanquing();   // sense l'estat, el rànquing igualment
     });
-  } else if (acabada) {
+  } else if (ambRanquing) {
     jocCarregaRanquing();
   }
 }
@@ -670,7 +673,24 @@ function jocTriaHTML() {
   }).join('');
   return `<div style="font-size:13px;color:var(--muted);margin-bottom:14px;">${_jocDia === 'prova' ? 'Reptes de prova: no compten per a res' : 'Els reptes d\'avui'}</div>
     <div class="joc-tria">${cartes}</div>
+    <button type="button" class="ct-btn secondary" style="width:100%;margin:0 0 14px;" onclick="jocVeuRanquing(4)">Mira el rànquing</button>
     <p class="joc-nota">El temps comença a comptar quan surt el tauler. Al rànquing de la setmana sumen tots dos.</p>`;
+}
+
+// El rànquing sense haver de jugar (24/12/2026, petició de l'usuari): el d'avui de cada tauler i el de
+// la setmana, des de les targetes. No obre cap tauler: no comença cap temps.
+function jocVeuRanquing(quin) {
+  _jocMida = null; _jocRepte = null; _jocSel = []; _jocMissatge = '';
+  _jocTaula = [4, 3, 'setmana'].includes(quin) ? quin : 4;
+  renderJoc();
+}
+function jocTaulesHTML() {
+  const pestanyes = [[4, 'Avui 4×4'], [3, 'Avui 3×3'], ['setmana', 'Setmana']];
+  return `<div class="joc-extres" style="margin-top:0;">
+      <div class="joc-pestanyes" role="tablist">${pestanyes.map(([k, t]) =>
+        `<button type="button" role="tab" aria-selected="${_jocTaula === k}" class="joc-pestanya${_jocTaula === k ? ' activa' : ''}" onclick="jocVeuRanquing(${typeof k === 'number' ? k : `'${k}'`})">${t}</button>`).join('')}</div>
+      <div id="joc-extra" role="tabpanel">${jocRanquingHTML(_jocTaula === 'setmana' ? 'setmana' : 'avui')}</div>
+    </div>`;
 }
 
 // ── La targeta de l'Inici (22/12/2026, proposta A) ──
@@ -705,7 +725,7 @@ function jocRefrescaTargeta() {
 function jocTriaTauler(m) {
   if (m !== 3 && m !== 4) m = null;
   if (m && !_jocReptes[m]) return;
-  _jocMida = m;
+  _jocMida = m; _jocTaula = null;
   _jocRepte = m ? _jocReptes[m] : null;
   _jocSel = []; _jocMissatge = ''; _jocPestanya = 'avui';
   renderJoc();
@@ -724,8 +744,9 @@ async function jocCarregaRanquing(forca = false) {
   if (_navState.screen === 'joc' && document.getElementById('joc-extra')) renderJoc();
 }
 function jocAvui() { return _jocDia && _jocDia !== 'prova' ? _jocDia : String(diaMadrid(Date.now())); }
-// La clau del rànquing del dia del tauler obert (a la prova, el de debò d'avui).
-function jocClauAvui() { return jocClauDe(jocAvui(), _jocMida || 4); }
+// La clau del rànquing del dia del tauler obert, o del que es mira des de les targetes (a la prova, el de debò d'avui).
+function jocMidaVista() { return _jocMida || (_jocTaula === 3 ? 3 : 4); }
+function jocClauAvui() { return jocClauDe(jocAvui(), jocMidaVista()); }
 
 // Una paraula llarga no es talla per la meitat («Pedraforc|a»): es redueix la lletra de la
 // fitxa fins que hi cap, fins a 10 px. Si encara no hi cap, aleshores sí que es talla.
@@ -822,7 +843,7 @@ function jocExtresHTML() {
 function jocRanquingHTML(quin) {
   if (!window.fbUser) {
     const google = typeof _googleSVG === 'string' ? _googleSVG : '';
-    return `<p class="joc-nota">Per sortir al rànquing cal un compte. Si te'l fas ara, la partida d'avui també hi compta.</p>
+    return `<p class="joc-nota">${_jocTaula ? 'Per veure el rànquing i sortir-hi cal un compte. El que ja hagis jugat avui també hi comptarà.' : 'Per sortir al rànquing cal un compte. Si te\'l fas ara, la partida d\'avui també hi compta.'}</p>
       <button type="button" class="ct-btn primary" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px;" onclick="fbHandleSignIn()">${google} Continua amb Google</button>
       <button type="button" class="ct-btn secondary" style="width:100%;margin:0;" onclick="showEmailAuthModal()">Entra amb correu i contrasenya</button>`;
   }
@@ -837,7 +858,7 @@ function jocRanquingHTML(quin) {
   const llista = files.length
     ? `<div class="joc-llista">${files.map(f => jocFilaHTML(f, quin, !!lid && f.lid === lid)).join('')}</div>`
     : `<p class="joc-nota">${quin === 'avui' ? 'Avui encara no hi surt ningú.' : 'Aquesta setmana encara no hi surt ningú.'}</p>`;
-  const m = _jocMida || 4;
+  const m = jocMidaVista();
   const com = quin === 'avui'
     ? `És el del ${m}×${m}: cada tauler té el seu. Primer, qui ha fet menys errors; si hi ha empat, qui ha fet menys temps.`
     : 'Sumen els dos taulers. El 4×4 dona 5 punts si el resols sense errors, 4 amb un error, 3 amb dos, 2 amb tres i 1 si no el resols; el 3×3, 3 punts sense errors, 2 amb un error i 1 amb dos o més o si no el resols. Si hi ha empat, guanya qui ha fet menys temps en total. La setmana va de dilluns a diumenge.';
