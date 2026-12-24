@@ -884,6 +884,8 @@ function jocExtresHTML() {
 }
 
 function jocRanquingHTML(quin) {
+  // Encara no se sap si hi ha sessió: no s'ha de demanar un compte a qui ja hi ha entrat.
+  if (window.fbUser === undefined) return `<p class="joc-nota">Carregant el rànquing…</p>`;
   if (!window.fbUser) {
     const google = typeof _googleSVG === 'string' ? _googleSVG : '';
     return `<p class="joc-nota">${_jocTaula ? 'Per veure el rànquing i sortir-hi cal un compte. El que ja hagis jugat avui també hi comptarà.' : 'Per sortir al rànquing cal un compte. Si te\'l fas ara, la partida d\'avui també hi compta.'}</p>
