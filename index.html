@@ -400,6 +400,23 @@ function _setNav(s) {
   _navState = s;
   if (s.screen !== 'lliga') _lligaVolEntrar = false;
   aturaAudio();   // cap clip no sobreviu un canvi de pantalla ni d'exercici
+  aplicaVersioNova();
+}
+
+// ══ VERSIÓ NOVA ══
+// Quan hi ha una versió nova ja baixada, la pàgina s'ha de recarregar per fer-la servir, i la
+// recàrrega deixa a l'Inici. Fins al 24/12/2026 es feia de seguida: treia d'una partida del joc
+// (amb el temps comptant) o d'un exercici. Ara espera que s'arribi a l'Inici, sense cap finestra
+// oberta. Mentrestant, la pàgina ja té tot el seu codi carregat i continua anant bé; i si no s'hi
+// arriba, la versió nova surt la propera vegada que s'obre l'app.
+let _versioNova = false;   // la posa el controllerchange del Service Worker (al final del fitxer)
+function aplicaVersioNova() {
+  if (!_versioNova || _navState.screen !== 'menu') return;
+  if (shouldShowOnboarding() || document.querySelector('.ct-modal-overlay')) return;
+  _versioNova = false;
+  // Qui havia entrat amb l'enllaç ?joc i ja és a l'Inici no ha de tornar al joc.
+  if (location.search) history.replaceState(history.state, '', location.pathname);
+  window.location.reload();
 }
 
 // ══ ÀUDIO ══
@@ -7889,16 +7906,15 @@ function repintaProgres() {
 
 /* ══ PWA: Registre del Service Worker ══ */
 if ('serviceWorker' in navigator) {
-  // Quan un SW nou pren el control (codi actualitzat), recarreguem un sol cop
-  // perquè el client deixi de servir versions antigues en caché.
+  // Quan un SW nou pren el control (codi actualitzat), cal recarregar perquè el client deixi
+  // de servir versions antigues en caché: es fa a l'Inici (vegeu aplicaVersioNova).
   // A la primera visita no hi havia cap SW: el primer que pren el control no porta res de nou, i
   // recarregar tallava el que s'estigués fent (una partida del joc, 24/12/2026).
-  let _swReloaded = false, _swControlava = !!navigator.serviceWorker.controller;
+  let _swControlava = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!_swControlava) { _swControlava = true; return; }
-    if (_swReloaded) return;
-    _swReloaded = true;
-    window.location.reload();
+    _versioNova = true;
+    aplicaVersioNova();
   });
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js')
@@ -7909,7 +7925,7 @@ if ('serviceWorker' in navigator) {
   // continua amb el codi amb què es va carregar, encara que n'hi hagi de nou: el
   // navegador només ho mira en carregar-la. En tornar-hi, es demana al Service Worker
   // que miri si hi ha versió nova; si n'hi ha, s'instal·la, pren el control i la pàgina
-  // es recarrega sola (controllerchange, a dalt). Com a molt un cop cada 5 minuts.
+  // es recarrega quan s'és a l'Inici (controllerchange, a dalt). Com a molt un cop cada 5 minuts.
   // 28/09: la lliga «anava i venia» segons si el mòbil reprenia una pàgina vella o no.
   let _swMiratAt = Date.now();
   document.addEventListener('visibilitychange', () => {
