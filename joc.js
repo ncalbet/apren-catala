@@ -533,8 +533,20 @@ function jocRepteValid(r, m) {
     && r.grups.every(g => g && Array.isArray(g.paraules) && g.paraules.length === m);
 }
 
+// El joc es pinta abans que firebase.js s'hagi carregat (és un mòdul: va l'últim). Fins al
+// 24/12/2026 no s'esperava, i sortia «No s'han pogut carregar» fins que Firebase deia si hi havia
+// sessió. S'espera uns 10 s com a molt; sense connexió, gens.
+const JOC_ESPERA_MS = 50, JOC_ESPERES_MAX = 200;
+async function jocEsperaFirebase() {
+  for (let i = 0; i < JOC_ESPERES_MAX && !window.fbJocRepte; i++) {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    await new Promise(r => setTimeout(r, JOC_ESPERA_MS));
+  }
+}
+
 async function jocCarregaReptes() {
   if (jocModeProva()) return { dia: 'prova', 4: { ...JOC_REPTE_PROVA, clau: 'prova' }, 3: { ...JOC_REPTE_PROVA_3, clau: 'prova-3' } };
+  await jocEsperaFirebase();
   const dia = String(diaMadrid(Date.now()));
   const [r4, r3] = await Promise.all([4, 3].map(m => window.fbJocRepte?.(jocClauDe(dia, m))));
   return { dia,
