@@ -235,6 +235,14 @@ if (typeof window !== 'undefined') window.jocTotesLesSetmanes = jocTotesLesSetma
 const JOC_PUNTS = { 4: [5, 4, 3, 2, 1], 3: [3, 2, 1, 1, 1] };
 function jocPuntsDia(e, mida = 4) { return JOC_PUNTS[mida === 3 ? 3 : 4][Math.min(Math.max(e | 0, 0), JOC_ERRORS_MAX)]; }
 
+// El que es diu al final (24/12/2026): els punts que suma al rànquing de la setmana del joc (no a la Lliga,
+// que és a part). Qui no hi surt encara no en suma: se li diu quants en val. Els reptes de prova, res.
+function jocPuntsText(p, hiSurt) {
+  if (!JOC_CLAU_RE.test(p.clau)) return '';
+  const n = jocPuntsDia(p.errors, jocMidaDe(p.clau));
+  return `${hiSurt && p.publica !== false ? 'Sumes' : 'Val'} ${n} ${n === 1 ? 'punt' : 'punts'} al rànquing de la setmana.`;
+}
+
 // Posicions amb empats: qui empata comparteix posició (1, 1, 3…), com la lliga.
 function jocAmbPosicions(files, igual) {
   files.forEach((f, i) => { f.posicio = (i > 0 && igual(f, files[i - 1])) ? files[i - 1].posicio : i + 1; });
@@ -795,8 +803,10 @@ function jocFinalHTML(p) {
   const detall = resolta
     ? `${p.errors === 0 ? 'Sense cap error' : `Amb ${jocErrorsText(p.errors)}`}, en ${jocFormataTemps(jocSegons(p))}.`
     : `Quatre errors. Aquests eren els grups:`;
+  const punts = jocPuntsText(p, !!(window.fbUser && _jocEstat && _jocEstat.ranquing));
   return `<div class="ct-card" style="margin-bottom:12px;">
       <div style="font-family:'Fraunces',serif;font-size:20px;color:var(--heading);margin-bottom:4px;">${titol}</div>
+      ${punts ? `<div style="font-weight:600;color:var(--heading);margin-bottom:4px;">${punts}</div>` : ''}
       <div style="color:var(--text-soft);">${detall}</div>
     </div>
     ${ordre.map(g => jocGrupHTML(g, true)).join('')}
