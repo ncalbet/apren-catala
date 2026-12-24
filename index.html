@@ -64,18 +64,57 @@
     var saved = localStorage.getItem('cat_theme');
     if (!saved) saved = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     if (saved === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    // Per Nadal (del 15 de desembre al 6 de gener, cada any), el logo porta gorro i, en obrir
+    // l'app, hi neva. Mana el dia del dispositiu: comu.js encara no s'ha carregat.
+    var avui = new Date(), diaMes = (avui.getMonth() + 1) * 100 + avui.getDate();
+    if (diaMes >= 1215 || diaMes <= 106) document.documentElement.setAttribute('data-nadal', '');
   })();
 </script>
+
+<!-- El Nadal del logo. Els estils són aquí i no a app.css, que el Service Worker serveix de la
+     memòria cau: en la primera obertura d'una versió nova, el dibuix sortiria sense estils. -->
+<style>
+  .nadal { display: none; }
+  [data-nadal] .nadal { display: block; position: absolute; overflow: visible; pointer-events: none; }
+  #splash .gorro { inset: 0; width: 100%; height: 100%; }
+  #splash .neu { inset: 0; width: 100%; height: 100%; animation: neva 4s linear both; }
+  .ct-logo { position: relative; }
+  .ct-logo .gorro { left: -2px; top: -8px; width: 17px; height: 14px; }
+  @keyframes neva { from { transform: translateY(-4%); } to { transform: translateY(8%); } }
+  @media (prefers-reduced-motion: reduce) { #splash .neu { animation: none; } }
+</style>
+<svg width="0" height="0" style="position:absolute;" aria-hidden="true">
+  <symbol id="gorro-nadal" viewBox="-84 -120 210 142" overflow="visible">
+    <path fill="#d62f2f" d="M-66 -6C-62 -66 -28 -118 26 -114C70 -110 98 -74 102 -36C88 -56 70 -64 54 -60C62 -44 66 -26 66 -6Z"/>
+    <path fill="#b02222" d="M54 -60C44 -72 30 -78 14 -78C34 -68 48 -48 52 -6L66 -6C66 -26 62 -44 54 -60Z"/>
+    <rect x="-80" y="-18" width="160" height="36" rx="18" fill="#fff"/><circle cx="103" cy="-28" r="20" fill="#fff"/>
+  </symbol>
+</svg>
 
 <!-- La pantalla del logo (el mateix fons i la mateixa icona que la d'Android): es manté fins
      que Firebase diu si hi ha sessió i el que en depèn s'ha refrescat, amb un màxim
      (vegeu treuSplash). Així la primera pantalla que es veu ja és la bona. -->
 <div id="splash" aria-hidden="true" style="position:fixed;inset:0;z-index:100000;background:#1a2f4e;display:flex;align-items:center;justify-content:center;transition:opacity 0.25s;">
-  <img src="icons/icon-192x192.png" width="112" height="112" alt="" style="border-radius:26px;">
+  <div style="position:relative;width:112px;height:112px;">
+    <img src="icons/icon-192x192.png" width="112" height="112" alt="" style="border-radius:26px;display:block;">
+    <svg class="nadal gorro" viewBox="0 0 512 512"><use href="#gorro-nadal" x="-84" y="-120" width="210" height="142" transform="translate(212 92) rotate(-20)"/></svg>
+  </div>
+  <svg class="nadal neu" fill="#fff">
+    <circle cx="92%" cy="29%" r="1.5" opacity="0.46"/><circle cx="53%" cy="33%" r="3.3" opacity="0.73"/><circle cx="54%" cy="68%" r="3.4" opacity="0.67"/>
+    <circle cx="5%" cy="68%" r="3.2" opacity="0.58"/><circle cx="81%" cy="12%" r="3.8" opacity="0.61"/><circle cx="69%" cy="64%" r="3.8" opacity="0.64"/><circle cx="91%" cy="37%" r="3.8" opacity="0.52"/>
+    <circle cx="33%" cy="15%" r="3.6" opacity="0.50"/><circle cx="29%" cy="94%" r="2.6" opacity="0.63"/><circle cx="88%" cy="6%" r="3.3" opacity="0.49"/>
+    <circle cx="5%" cy="37%" r="3.8" opacity="0.52"/><circle cx="92%" cy="51%" r="3.2" opacity="0.43"/><circle cx="28%" cy="36%" r="2.5" opacity="0.56"/>
+    <circle cx="46%" cy="86%" r="3.8" opacity="0.67"/><circle cx="40%" cy="71%" r="3.8" opacity="0.48"/><circle cx="35%" cy="33%" r="3.0" opacity="0.55"/>
+    <circle cx="88%" cy="11%" r="3.5" opacity="0.76"/><circle cx="41%" cy="15%" r="1.7" opacity="0.39"/><circle cx="22%" cy="63%" r="4.0" opacity="0.42"/><circle cx="59%" cy="14%" r="2.6" opacity="0.81"/>
+    <circle cx="89%" cy="89%" r="3.7" opacity="0.80"/><circle cx="28%" cy="1%" r="3.4" opacity="0.47"/><circle cx="0%" cy="62%" r="1.7" opacity="0.47"/><circle cx="49%" cy="69%" r="3.4" opacity="0.47"/>
+    <circle cx="24%" cy="37%" r="3.7" opacity="0.80"/><circle cx="49%" cy="0%" r="1.8" opacity="0.81"/><circle cx="92%" cy="2%" r="3.1" opacity="0.80"/><circle cx="97%" cy="57%" r="2.0" opacity="0.69"/>
+    <circle cx="22%" cy="21%" r="2.2" opacity="0.63"/><circle cx="77%" cy="70%" r="1.6" opacity="0.71"/><circle cx="3%" cy="11%" r="2.7" opacity="0.81"/><circle cx="69%" cy="89%" r="1.8" opacity="0.37"/>
+    <circle cx="86%" cy="99%" r="3.7" opacity="0.83"/><circle cx="42%" cy="25%" r="3.4" opacity="0.71"/>
+  </svg>
 </div>
 
 <div class="ct-header">
-  <div class="ct-logo" onclick="showTab('menu')" onkeydown="if(event.key==='Enter'||event.key===' ')showTab('menu')" role="button" tabindex="0" style="cursor:pointer;">Aprèn<span>Català</span></div>
+  <div class="ct-logo" onclick="showTab('menu')" onkeydown="if(event.key==='Enter'||event.key===' ')showTab('menu')" role="button" tabindex="0" style="cursor:pointer;">Aprèn<span>Català</span><svg class="nadal gorro" aria-hidden="true"><use href="#gorro-nadal" transform="rotate(-20 8 7)"/></svg></div>
   <div class="ct-stats">
     <button class="ct-theme-toggle" id="ct-theme-toggle" onclick="toggleTheme()" aria-label="Canviar tema" title="Mode clar / fosc">🌙</button>
     <span class="ct-streak" id="ct-streak" onclick="showTab('achievements')" onkeydown="if(event.key==='Enter'||event.key===' ')showTab('achievements')" role="button" tabindex="0" aria-label="Veure la ratxa i les fites" title="Veure la ratxa i les fites">🔥 0</span>
