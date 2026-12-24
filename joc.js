@@ -533,6 +533,37 @@ function jocRepteValid(r, m) {
     && r.grups.every(g => g && Array.isArray(g.paraules) && g.paraules.length === m);
 }
 
+// ── La lectura directa dels reptes (24/12/2026) ──
+// Els reptes es demanen a Firestore per HTTP, sense esperar els 190 KB de Firebase: amb un 4G fluix,
+// a la primera visita surten uns 2 s abans. Les regles són les mateixes (només el del dia) i no
+// cal ni compte ni clau. Si falla o triga massa, es llegeixen amb Firebase, com sempre.
+const JOC_REPTES_URL = 'https://firestore.googleapis.com/v1/projects/apren-catala/databases/(default)/documents/jocReptes/';
+const JOC_DIRECTE_MAX_MS = 4000;
+// Un valor de l'API de Firestore ({stringValue: …}, {mapValue: {fields: …}}…) com el donaria Firebase.
+function jocValorFirestore(v) {
+  if ('mapValue' in v) return Object.fromEntries(Object.entries(v.mapValue.fields || {}).map(([k, x]) => [k, jocValorFirestore(x)]));
+  if ('arrayValue' in v) return (v.arrayValue.values || []).map(jocValorFirestore);
+  if ('integerValue' in v) return Number(v.integerValue);   // l'API els dona com a text
+  return Object.values(v)[0];
+}
+async function jocRepteDirecte(clau) {
+  if (typeof fetch !== 'function' || typeof AbortController !== 'function') return null;
+  const talla = new AbortController(), rellotge = setTimeout(() => talla.abort(), JOC_DIRECTE_MAX_MS);
+  try {
+    const res = await fetch(JOC_REPTES_URL + clau, { signal: talla.signal, cache: 'no-store' });
+    if (!res.ok) return null;
+    const d = jocValorFirestore({ mapValue: await res.json() });
+    return jocRepteValid(d, jocMidaDe(clau)) ? { num: d.num, grups: d.grups } : null;
+  } catch (e) { return null; } finally { clearTimeout(rellotge); }
+}
+// Els de les claus demanades, en el mateix ordre: directes i, els que no hagin arribat, amb Firebase.
+async function jocLlegeixReptes(claus) {
+  const r = await Promise.all(claus.map(jocRepteDirecte));
+  if (r.every(Boolean)) return r;
+  await jocEsperaFirebase();
+  return Promise.all(claus.map((clau, i) => r[i] || window.fbJocRepte?.(clau)));
+}
+
 // El joc es pinta abans que firebase.js s'hagi carregat (és un mòdul: va l'últim). Fins al
 // 24/12/2026 no s'esperava, i sortia «No s'han pogut carregar» fins que Firebase deia si hi havia
 // sessió. S'espera uns 10 s com a molt; sense connexió, gens.
@@ -546,9 +577,8 @@ async function jocEsperaFirebase() {
 
 async function jocCarregaReptes() {
   if (jocModeProva()) return { dia: 'prova', 4: { ...JOC_REPTE_PROVA, clau: 'prova' }, 3: { ...JOC_REPTE_PROVA_3, clau: 'prova-3' } };
-  await jocEsperaFirebase();
   const dia = String(diaMadrid(Date.now()));
-  const [r4, r3] = await Promise.all([4, 3].map(m => window.fbJocRepte?.(jocClauDe(dia, m))));
+  const [r4, r3] = await jocLlegeixReptes([4, 3].map(m => jocClauDe(dia, m)));
   return { dia,
            4: jocRepteValid(r4, 4) ? { ...r4, clau: jocClauDe(dia, 4) } : null,
            3: jocRepteValid(r3, 3) ? { ...r3, clau: jocClauDe(dia, 3) } : null };
