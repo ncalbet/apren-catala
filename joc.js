@@ -703,7 +703,7 @@ function jocTargetaText() {
   const mides = [4, 3].filter(m => _jocDia !== dia || _jocReptes[m]);
   const nom = m => `${m}×${m}`, p = m => partides[jocClauDe(dia, m)];
   const fets = mides.filter(m => p(m) && p(m).fi !== null), mitges = mides.filter(m => p(m) && p(m).fi === null);
-  if (fets.length === mides.length) return `${fets.length === 2 ? 'Tots dos fets' : 'Fet el d\'avui'} · Mira el rànquing`;
+  if (fets.length === mides.length) return fets.length === 2 ? 'Reptes d\'avui fets' : 'Repte d\'avui fet';
   const falta = mitges.length ? `Tens el ${nom(mitges[0])} a mitges` : `Et queda el ${nom(mides.find(m => !fets.includes(m)))}`;
   if (fets.length) return `${nom(fets[0])} fet · ${falta}`;
   return mitges.length ? falta : `El joc de paraules d'avui: ${mides.map(nom).join(' i ')}`;
