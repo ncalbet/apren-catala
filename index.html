@@ -7812,8 +7812,11 @@ function repintaProgres() {
 if ('serviceWorker' in navigator) {
   // Quan un SW nou pren el control (codi actualitzat), recarreguem un sol cop
   // perquè el client deixi de servir versions antigues en caché.
-  let _swReloaded = false;
+  // A la primera visita no hi havia cap SW: el primer que pren el control no porta res de nou, i
+  // recarregar tallava el que s'estigués fent (una partida del joc, 24/12/2026).
+  let _swReloaded = false, _swControlava = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!_swControlava) { _swControlava = true; return; }
     if (_swReloaded) return;
     _swReloaded = true;
     window.location.reload();
