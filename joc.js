@@ -860,7 +860,7 @@ function jocRanquingHTML(quin) {
     : `<p class="joc-nota">${quin === 'avui' ? 'Avui encara no hi surt ningú.' : 'Aquesta setmana encara no hi surt ningú.'}</p>`;
   const m = jocMidaVista();
   const com = quin === 'avui'
-    ? `És el del ${m}×${m}: cada tauler té el seu. Primer, qui ha fet menys errors; si hi ha empat, qui ha fet menys temps.`
+    ? `És el del ${m}×${m}: cada tauler té el seu. ${m === 3 ? '3 punts si el resols sense errors, 2 amb un error i 1 amb dos o més o si no el resols' : '5 punts si el resols sense errors, 4 amb un error, 3 amb dos, 2 amb tres i 1 si no el resols'}. Si hi ha empat a punts, primer qui ha fet menys errors i, després, menys temps.`
     : 'Sumen els dos taulers. El 4×4 dona 5 punts si el resols sense errors, 4 amb un error, 3 amb dos, 2 amb tres i 1 si no el resols; el 3×3, 3 punts sense errors, 2 amb un error i 1 amb dos o més o si no el resols. Si hi ha empat, guanya qui ha fet menys temps en total. La setmana va de dilluns a diumenge.';
   return `${llista}
     <details class="joc-com"><summary>Com es classifica?</summary><p>${com}</p></details>
@@ -868,11 +868,11 @@ function jocRanquingHTML(quin) {
 }
 
 function jocFilaHTML(f, quin, mi) {
-  const dada = quin === 'avui'
-    ? (f.e >= JOC_ERRORS_MAX ? 'No resolt' : `${jocErrorsText(f.e)} · ${jocFormataTemps(f.t)}`)
-    : `${f.punts} ${f.punts === 1 ? 'punt' : 'punts'}`;
-  const sota = quin === 'setmana'
-    ? `<div class="joc-fila-sota">${f.dies === 1 ? '1 dia' : `${f.dies} dies`} · ${jocFormataTemps(f.t)}</div>` : '';
+  // El del dia, en punts com el de la setmana (24/12/2026): els errors i el «No resolt» d'una altra persona
+  // no s'ensenyen. L'ordre no canvia: jocRanquingDia ordena per errors i, després, per temps.
+  const punts = quin === 'avui' ? jocPuntsDia(f.e, jocMidaVista()) : f.punts;
+  const dada = `${punts} ${punts === 1 ? 'punt' : 'punts'}`;
+  const sota = `<div class="joc-fila-sota">${quin === 'setmana' ? `${f.dies === 1 ? '1 dia' : `${f.dies} dies`} · ` : ''}${jocFormataTemps(f.t)}</div>`;
   return `<div class="joc-fila${mi ? ' meva' : ''}">
       <div class="joc-fila-pos">${f.posicio}</div>
       <div class="joc-fila-nom">${escText(f.pseudonim)}${mi ? ' (tu)' : ''}${sota}</div>
