@@ -1674,7 +1674,7 @@ function showXPPop(n) {
 }
 // L'arbret de Nadal de la capçalera: neva uns segons per sobre de la pantalla, sense tapar cap
 // botó (pointer-events). Mentre neva, prémer-lo no hi afegeix una altra nevada.
-const NEVADA_MS = 8000;
+const NEVADA_MS = 4000;
 function fesNevar() {
   if (document.getElementById('nevada')) return;
   const neu = document.createElement('div');
@@ -1684,7 +1684,7 @@ function fesNevar() {
   let flocs = '';
   for (let i = 0; i < 50; i++) {
     const mida = entre(9, 22);
-    flocs += `<svg width="${mida}" height="${mida}" style="left:${entre(-2, 98)}%;opacity:${entre(0.5, 1)};--alt:${entre(2, 95)}%;--vent:${entre(-50, 50)}px;--gir:${entre(-200, 200)}deg;animation-duration:${entre(3.5, 5.5)}s;animation-delay:${entre(0, 2.5)}s;"><use href="#floc-neu"/></svg>`;
+    flocs += `<svg width="${mida}" height="${mida}" style="left:${entre(-2, 98)}%;opacity:${entre(0.5, 1)};--alt:${entre(2, 95)}%;--vent:${entre(-50, 50)}px;--gir:${entre(-200, 200)}deg;animation-duration:${entre(2, 3)}s;animation-delay:${entre(0, 1)}s;"><use href="#floc-neu"/></svg>`;
   }
   neu.innerHTML = flocs;
   document.body.appendChild(neu);
