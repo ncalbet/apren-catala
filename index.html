@@ -867,6 +867,7 @@ const TRADUCCIONS = {
     fiRepassa: 'Repasa la teoría y vuelve a intentarlo.',
     fiDominiInfo: '💡 <strong>Ejercicios hechos</strong> ✅ quiere decir que ya los has acertado. El <strong>dominio</strong> ⭐ sube un punto cada vez que vuelves a acertar un ejercicio en un <strong>día distinto</strong>: la práctica espaciada en días separados es la clave para consolidar lo aprendido. Cuando todos los ejercicios del tema llegan a dominio 4, ganas su medalla.',
     fiRepetir: 'Repetir los ejercicios',
+    fiTemaSeguent: '▶ Siguiente tema: {tema}',
     fiTornaTema: '← Volver al tema', fiTornaRepas: '← Volver al repaso', fiTornaNivell: '← Volver al nivel',
     fiComparteix: '📣 Compartir el resultado', perWhatsApp: '💬 Por WhatsApp', comparteixHo: '📣 Compartir',
     fiRepteFet: '¡Reto de hoy completado!', fiSessioFeta: 'Sesión de hoy terminada',
@@ -1185,6 +1186,7 @@ const TRADUCCIONS = {
     fiRepassa: 'Go over the theory and try again.',
     fiDominiInfo: "💡 <strong>Exercises done</strong> ✅ means you've already got them right. Your <strong>mastery</strong> ⭐ goes up a point each time you get an exercise right again on a <strong>different day</strong>: spacing your practice out over separate days is the key to making it stick. When every exercise in the topic reaches mastery 4, you earn its medal.",
     fiRepetir: 'Repeat the exercises',
+    fiTemaSeguent: '▶ Next topic: {tema}',
     fiTornaTema: '← Back to the topic', fiTornaRepas: '← Back to review', fiTornaNivell: '← Back to the level',
     fiComparteix: '📣 Share your result', perWhatsApp: '💬 Via WhatsApp', comparteixHo: '📣 Share it',
     fiRepteFet: "Today's challenge done!", fiSessioFeta: "Today's session is done",
@@ -1472,6 +1474,15 @@ function seguentDelRecorregut(level) {
     if (cat) return { etapa: i + 1, nomEtapa: etapes[i].nom, cat };
   }
   return null;
+}
+// El tema que ve després d'un altre, en l'ordre de les etapes, entre els que encara no
+// tenen tots els exercicis fets; després de l'últim, torna als que han quedat enrere.
+// null si no en queda cap.
+function temaSeguent(level, cat) {
+  const cats = etapesDe(level).flatMap(e => e.cats);
+  const i = cats.indexOf(cat);
+  if (i < 0) return null;
+  return [...cats.slice(i + 1), ...cats.slice(0, i)].find(c => !categoriaFeta(level, c)) || null;
 }
 function continuaRecorregut(level) {
   const seg = seguentDelRecorregut(level);
@@ -4171,6 +4182,16 @@ function renderSummary() {
     : returnTo === 'review'
     ? `<button class="ct-btn secondary" style="width:100%;margin-top:8px;" onclick="showTab('review')">${txi('fiTornaRepas', '← Tornar al repàs')}</button>`
     : `<button class="ct-btn secondary" style="width:100%;margin-top:8px;" onclick="renderLevelMenu('${level}')">${txi('fiTornaNivell', '← Tornar al nivell')}</button>`;
+  // En acabar un tema, el pas principal és el tema següent, directament als exercicis
+  // (decisió de l'usuari, 26/12/2026): fins llavors era repetir els mateixos, i de
+  // «Salutacions» a «Demanar ajuda» es quedava la meitat de la gent. Només si s'han provat
+  // tots els exercicis del tema i ha anat prou bé; si no, la pantalla de sempre.
+  const temaProvat = returnTo === 'cat' && pct >= 60
+    && (DATA[level] || []).filter(q => q.category === cat).every(q => getMastery(q.id) > 0);
+  const seguent = temaProvat ? temaSeguent(level, cat) : null;
+  const nomSeguent = seguent && caTxi(escText(seguent)) + (idiomaInterficie() === 'ca' ? '' : nomTraduitHTML(teoriaTraduida(seguent)));
+  const botoSeguent = !seguent ? '' : `
+      <button class="ct-btn primary" id="fi-tema-seguent" style="width:100%;margin-bottom:16px;" onclick="startCategorySession('${level}','${seguent.replace(/'/g,"\\'")}')">${txi('fiTemaSeguent', `▶ Següent tema: ${nomSeguent}`, { tema: nomSeguent })}</button>`;
   window.scrollTo(0, 0);
   // La targeta, en l'idioma de la interfície; la invitació de la lliga, de dins, en català.
   document.getElementById('ct-body').innerHTML = `
@@ -4178,12 +4199,12 @@ function renderSummary() {
       <div style="font-size:48px;margin-bottom:12px;">${emoji}</div>
       <div class="big">${pct}%</div>
       <p style="color:var(--muted);font-size:15px;margin:8px 0 6px;">${txi('fiCorrectes', `${correct} de ${items.length} correctes`, { c: correct, n: items.length })}</p>
-      <p style="color:var(--muted);font-size:14px;margin-bottom:16px;">${msg}</p>
+      <p style="color:var(--muted);font-size:14px;margin-bottom:16px;">${msg}</p>${botoSeguent}
       <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:20px;font-size:12px;color:var(--muted);line-height:1.5;text-align:left;">
         ${txi('fiDominiInfo', `💡 <strong>Exercicis fets</strong> ✅ vol dir que ja els has encertat. El <strong>domini</strong> ⭐ puja un punt cada cop que tornes a encertar un exercici en un <strong>dia diferent</strong> — la pràctica espaiada en dies separats és la clau per consolidar l'aprenentatge. Quan tots els exercicis del tema arriben a domini 4, en guanyes la medalla.`)}
       </div>
       ${cadenaFinalHTML(items)}
-      <button class="ct-btn primary" style="width:100%;" onclick="repeatLastSession()">${txi('fiRepetir', 'Repetir els exercicis')}</button>
+      <button class="ct-btn ${seguent ? 'secondary' : 'primary'}" style="width:100%;" onclick="repeatLastSession()">${txi('fiRepetir', 'Repetir els exercicis')}</button>
       ${backBtn}
       ${pct >= 60 ? `<button class="ct-btn secondary" style="width:100%;margin-top:8px;" onclick="shareSessionResult(${pct},${items.length})">${txi('fiComparteix', '📣 Comparteix el resultat')}</button>
       <button class="ct-btn wa" style="width:100%;margin-top:8px;" onclick="waSessionResult(${pct},${items.length})">${txi('perWhatsApp', '💬 Per WhatsApp')}</button>` : ''}
