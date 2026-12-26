@@ -1400,14 +1400,36 @@ const RECORREGUTS = [
 // Per a què vol el català (decisió de l'usuari, 26/12/2026). Es pregunta a la benvinguda, al
 // lloc del botó «Següent», i es desa a progress.objectiu: qui ja feia servir l'app no en té.
 // `nivells`: els recorreguts que ensenya primer la tria; null, tots.
+// `temes` i `tipus`: els exercicis que hi tenen més a veure i que surten més sovint al repte
+// diari (mai només aquells). Els temes manen; on no n'hi ha cap (A1, A2 i Novetats IEC, que ja
+// van tots del mateix), els tipus.
 const OBJECTIUS = [
-  { id: 'parlar', emoji: '💬', nivells: ['a1', 'a2', 'b1'], text: () => tx('objParlar', 'Per parlar-lo cada dia') },
-  { id: 'escriure', emoji: '✍️', nivells: ['b2', 'c1', 'iec'], text: () => tx('objEscriure', "Per escriure'l millor") },
-  { id: 'examen', emoji: '🎓', nivells: ['a2', 'b1', 'b2', 'c1'], text: () => tx('objExamen', 'Per preparar un examen') },
+  { id: 'parlar', emoji: '💬', nivells: ['a1', 'a2', 'b1'], text: () => tx('objParlar', 'Per parlar-lo cada dia'),
+    tipus: ['listen'], temes: {
+      b1: ['Verbs irregulars B1', 'Lèxic quotidià B1', 'Futur i condicional B1', 'Perífrasis B1'],
+      b2: ['Interferències', 'Perífrasis verbals', 'Pronoms febles B2'],
+      c1: ['Frases fetes', 'Pronoms febles', 'Estil indirecte'] } },
+  { id: 'escriure', emoji: '✍️', nivells: ['b2', 'c1', 'iec'], text: () => tx('objEscriure', "Per escriure'l millor"),
+    tipus: ['fill', 'reorder'], temes: {
+      b1: ['Connectors B1', 'Preposicions B1', 'Oracions de relatiu B1', 'Ortografia B1'],
+      b2: ['Connectors', 'Cohesió textual', 'Lèxic formal B2', 'Ortografia B2', 'Producció escrita'],
+      c1: ['Argumentació', 'Connectors concessius', 'Lèxic formal', 'Producció formal'] } },
+  { id: 'examen', emoji: '🎓', nivells: ['a2', 'b1', 'b2', 'c1'], text: () => tx('objExamen', 'Per preparar un examen'),
+    tipus: ['reading', 'listen'], temes: {
+      b1: ['Connectors B1', 'Pronoms febles B1', 'Preposicions B1', 'Ortografia B1'],
+      b2: ['Cohesió textual', 'Comprensió lectora', 'Pronoms febles B2', 'Producció escrita'],
+      c1: ['Comprensió crítica', 'Pronoms febles', 'Producció formal'] } },
   { id: 'altre', emoji: '✨', nivells: null, text: () => tx('objAltre', 'Per una altra cosa') },
 ];
 function objectiuActiu() {
   return OBJECTIUS.find(o => o.id === progress.objectiu) || null;
+}
+// Si un exercici té a veure amb l'objectiu triat. Sense objectiu, o amb «una altra cosa», cap.
+function esDeLObjectiu(q) {
+  const o = objectiuActiu();
+  if (!o || !o.temes) return false;
+  const temes = o.temes[q.id.split('-')[0]];
+  return temes ? temes.includes(q.category) : o.tipus.includes(q.type);
 }
 // Mida del repte diari de qui segueix un recorregut (la sessió d'avui).
 const REPTE_REPASSOS = 3;
@@ -4241,7 +4263,8 @@ function renderSummaryRecorregut(dc) {
   const r = recorregutDe(dc.recorregut);
   const fets = ids => ids.filter(id => dc.completed.includes(id)).length;
   const fet = dc.completed.length === dc.ids.length;
-  const temaNou = dc.nous.length ? findExerciseById(dc.nous[0]).category : null;
+  // Els nous poden ser de dos temes (el d'on ets i el de l'objectiu): una línia per a cada un.
+  const temesNous = [...new Set(dc.nous.map(id => findExerciseById(id).category))];
   const seg = r && seguentDelRecorregut(r.id);
   const linia = t => `<p style="color:var(--text-soft);font-size:15px;margin:0 0 6px;">${t}</p>`;
   // El tema, en català; traduïda la interfície, amb lang="ca" i la glossa a l'A1, com al nivell.
@@ -4253,7 +4276,10 @@ function renderSummaryRecorregut(dc) {
       <div style="font-size:48px;margin-bottom:12px;">${fet ? '🎯' : '📚'}</div>
       <div style="font-family:'Fraunces',serif;font-size:22px;color:var(--heading);margin-bottom:14px;">${fet ? txi('fiRepteFet', "Repte d'avui completat!") : txi('fiSessioFeta', "Sessió d'avui acabada")}</div>
       ${dc.repassos.length ? linia(txi('fiRepassos', `Repassos: n'has recordat <strong>${fets(dc.repassos)} de ${dc.repassos.length}</strong>.`, { f: fets(dc.repassos), n: dc.repassos.length })) : ''}
-      ${temaNou ? linia(txi('fiTemaEncertats', `${escText(temaNou)}: <strong>${fets(dc.nous)} de ${dc.nous.length}</strong> encertats.`, { tema: nomTema(temaNou), f: fets(dc.nous), n: dc.nous.length })) : ''}
+      ${temesNous.map(tema => {
+        const seus = dc.nous.filter(id => findExerciseById(id).category === tema);
+        return linia(txi('fiTemaEncertats', `${escText(tema)}: <strong>${fets(seus)} de ${seus.length}</strong> encertats.`, { tema: nomTema(tema), f: fets(seus), n: seus.length }));
+      }).join('')}
       <p style="color:var(--muted);font-size:13px;line-height:1.5;margin:12px 0 20px;">${fet
         ? txi('fiRepteGuanyat', 'Has guanyat els +50 XP del repte. Els repassos tornaran quan els toqui.')
         : txi('fiRepteFalta', 'Per completar el repte i guanyar els +50 XP, cal encertar-los tots. Pots tornar a provar els que falten ara; si no, els fallats tornaran al repàs.')}</p>
@@ -4560,13 +4586,13 @@ function getDailyChallenge() {
     const pool = sortBySRS(getReviewPool('all'));
     repassos = [...pool.filter(q => q.level === r.id), ...pool.filter(q => q.level !== r.id)]
       .slice(0, REPTE_REPASSOS).map(q => q.id);
-    for (const e of etapesDe(r.id)) {
-      for (const c of e.cats) {
-        for (const q of exercicisPerAlsNous(r.id, c)) {
-          if (nous.length < REPTE_NOUS && getMastery(q.id) < 2 && !repassos.includes(q.id)) nous.push(q.id);
-        }
-      }
-    }
+    // Dels nous, el primer és sempre del tema on ets, i l'altre, del que hi ha per fer que té
+    // més a veure amb l'objectiu (decisió de l'usuari, 26/12/2026: més sovint, mai només
+    // aquells). Els repassos no hi entren: els marquen els errors i les dates.
+    const perFer = etapesDe(r.id).flatMap(e => e.cats).flatMap(c => exercicisPerAlsNous(r.id, c))
+      .filter(q => getMastery(q.id) < 2 && !repassos.includes(q.id));
+    const preferit = perFer.slice(1).find(esDeLObjectiu);
+    nous = (preferit ? [perFer[0], preferit] : perFer).slice(0, REPTE_NOUS).map(q => q.id);
   }
   const ids = [...repassos, ...nous];
   if (ids.length < 3) {
@@ -4587,13 +4613,17 @@ function getDailyChallenge() {
     // Exclou els exercicis dels últims 7 reptes perquè no es repeteixin en pocs dies
     let pool = all.filter(q => !recent.includes(q.id));
     if (pool.length < 3 - ids.length) pool = all;
-    const indices = [];
     let attempts = 0;
-    while (ids.length + indices.length < 3 && attempts < 200) {
-      const i = Math.floor(seededRand(seed, attempts++) * pool.length);
-      if (!indices.includes(i)) indices.push(i);
-    }
-    ids.push(...indices.map(i => pool[i].id));
+    const tria = (llista, fins) => {
+      while (llista.length && ids.length < fins && attempts < 200) {
+        const { id } = llista[Math.floor(seededRand(seed, attempts++) * llista.length)];
+        if (!ids.includes(id)) ids.push(id);
+      }
+    };
+    // Dos de cada tres, de l'objectiu, si en té; la resta, de tot el que hi ha.
+    const preferits = pool.filter(esDeLObjectiu);
+    tria(preferits, ids.length + Math.min(preferits.length, Math.floor((3 - ids.length) * 2 / 3)));
+    tria(pool, 3);
   }
   const challenge = { date: today, ids, completed: [] };
   if (r) Object.assign(challenge, { recorregut: r.id, repassos, nous });
