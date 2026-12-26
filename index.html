@@ -633,7 +633,11 @@ const TRADUCCIONS = {
     iniciaSessioCorreu: 'Inicia sesión con correo',
     cancellar: 'Cancelar',
     benvingudaTitol: '¡Te damos la bienvenida a AprènCatalà!',
-    benvingudaCos: 'Practica catalán del <strong>{n} al C1</strong> con ejercicios breves y la teoría de cada tema. La app te hace <strong>repasar</strong> lo que más te cuesta, justo cuando toca.',
+    benvingudaCos: 'Ejercicios breves, del <strong>{n} al C1</strong>, y repaso justo cuando toca.',
+    objPregunta: '¿Para qué quieres el catalán?',
+    objParlar: 'Para hablarlo cada día', objEscriure: 'Para escribirlo mejor',
+    objExamen: 'Para preparar un examen', objAltre: 'Para otra cosa',
+    totsNivells: 'Ver todos los niveles',
     benvingudaNota: 'Los ejercicios están en catalán. La teoría del A1 también la tienes en español.',
     seguent: 'Siguiente →',
     comencem: '¡Empecemos! 🚀',
@@ -641,7 +645,7 @@ const TRADUCCIONS = {
     ambCorreu: 'Con correo',
     araNo: 'Ahora no',
     perOnComencar: '¿Por dónde quieres empezar?',
-    recorregutsExplicacio: 'Cada nivel es un itinerario: los temas en un orden recomendado, y la app te lleva a donde lo dejaste. Siempre puedes entrar en cualquier tema.',
+    recorregutsExplicacio: 'Siempre puedes entrar en cualquier tema.',
     vaigPerLliure: 'Voy por libre',
     rec_a1_titol: 'Empieza a hablar catalán',   rec_a1_promesa: 'Saluda, preséntate y resuelve situaciones del día a día.',
     rec_a2_titol: 'Hazte entender',             rec_a2_promesa: 'Describe, pregunta y habla del pasado.',
@@ -959,7 +963,11 @@ const TRADUCCIONS = {
     iniciaSessioCorreu: 'Log in with email',
     cancellar: 'Cancel',
     benvingudaTitol: 'Welcome to AprènCatalà!',
-    benvingudaCos: 'Practise Catalan from <strong>{n} to C1</strong> with short exercises and the theory for each topic. The app has you <strong>review</strong> what you find hardest, right when you need it.',
+    benvingudaCos: 'Short exercises, from <strong>{n} to C1</strong>, and review right when you need it.',
+    objPregunta: 'What do you want Catalan for?',
+    objParlar: 'To speak it every day', objEscriure: 'To write it better',
+    objExamen: 'To prepare for an exam', objAltre: 'For something else',
+    totsNivells: 'See all levels',
     benvingudaNota: 'The exercises are in Catalan. The A1 theory is also available in English.',
     seguent: 'Next →',
     comencem: "Let's get started! 🚀",
@@ -967,7 +975,7 @@ const TRADUCCIONS = {
     ambCorreu: 'With email',
     araNo: 'Not now',
     perOnComencar: 'Where would you like to start?',
-    recorregutsExplicacio: 'Each level is a learning path: the topics in a recommended order, and the app takes you back to where you left off. You can always open any topic.',
+    recorregutsExplicacio: 'You can always open any topic.',
     vaigPerLliure: "I'll explore on my own",
     rec_a1_titol: 'Start speaking Catalan',     rec_a1_promesa: 'Greet people, introduce yourself and handle everyday situations.',
     rec_a2_titol: 'Make yourself understood',   rec_a2_promesa: 'Describe, ask questions and talk about the past.',
@@ -1389,6 +1397,18 @@ const RECORREGUTS = [
     ['Revisa altres grafies', ['La e epentètica', 'La dièresi que va caure']],
   ] },
 ];
+// Per a què vol el català (decisió de l'usuari, 26/12/2026). Es pregunta a la benvinguda, al
+// lloc del botó «Següent», i es desa a progress.objectiu: qui ja feia servir l'app no en té.
+// `nivells`: els recorreguts que ensenya primer la tria; null, tots.
+const OBJECTIUS = [
+  { id: 'parlar', emoji: '💬', nivells: ['a1', 'a2', 'b1'], text: () => tx('objParlar', 'Per parlar-lo cada dia') },
+  { id: 'escriure', emoji: '✍️', nivells: ['b2', 'c1', 'iec'], text: () => tx('objEscriure', "Per escriure'l millor") },
+  { id: 'examen', emoji: '🎓', nivells: ['a2', 'b1', 'b2', 'c1'], text: () => tx('objExamen', 'Per preparar un examen') },
+  { id: 'altre', emoji: '✨', nivells: null, text: () => tx('objAltre', 'Per una altra cosa') },
+];
+function objectiuActiu() {
+  return OBJECTIUS.find(o => o.id === progress.objectiu) || null;
+}
 // Mida del repte diari de qui segueix un recorregut (la sessió d'avui).
 const REPTE_REPASSOS = 3;
 const REPTE_NOUS = 2;
@@ -1494,15 +1514,17 @@ function continuaRecorregut(level) {
 // `accio` és el nom de la funció que rep l'id ('a2'…'iec', o null per anar per lliure).
 // `traduit`: a l'acollida, en l'idioma de les explicacions; a l'avís de l'Inici, en català
 // com la resta del menú. Les etiquetes de nivell («A1», «Novetats IEC»), sempre en català.
-function recorregutOpcionsHTML(accio, traduit = false) {
+// `nomes`: els ids que s'ensenyen (l'objectiu triat), amb un enllaç per veure'ls tots.
+function recorregutOpcionsHTML(accio, traduit = false, nomes = null) {
   const t = traduit ? tx : (clau, ca) => ca;
-  return recorregutsVisibles().map(r => `
+  return recorregutsVisibles().filter(r => !nomes || nomes.includes(r.id)).map(r => `
     <button type="button" class="ct-btn secondary" onclick="${accio}('${r.id}')"
       style="width:100%;margin:0 0 8px;text-align:left;display:block;padding:10px 14px;line-height:1.35;">
       <span class="ct-badge ${r.id}" lang="ca" style="margin-bottom:5px;">${r.nivell}</span>
       <span style="display:block;font-size:14px;font-weight:600;color:var(--heading);">${t(`rec_${r.id}_titol`, r.titol)}</span>
       <span style="display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:2px;">${t(`rec_${r.id}_promesa`, r.promesa)}</span>
-    </button>`).join('') + `
+    </button>`).join('') + (nomes ? `
+    <button type="button" id="onb-tots-nivells" onclick="onbTotsNivells()" style="display:block;width:100%;background:none;border:none;color:var(--muted);font-family:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:8px;">${t('totsNivells', 'Mira tots els nivells')}</button>` : '') + `
     <button type="button" class="ct-btn secondary" onclick="${accio}(null)"
       style="width:100%;margin:4px 0 0;font-size:13px;">${t('vaigPerLliure', 'Vaig per lliure')}</button>`;
 }
@@ -6103,7 +6125,7 @@ const ONBOARDING_STEPS = [
     title: () => tx('benvingudaTitol', 'Et donem la benvinguda a AprènCatalà!'),
     body: () => {
       const n = DATA.a1 ? 'A1' : 'A2';
-      return tx('benvingudaCos', `Practica català de l'<strong>${n} al C1</strong> amb exercicis breus i la teoria de cada tema. L'app et fa <strong>repassar</strong> el que més et costa, just quan toca.`, { n });
+      return tx('benvingudaCos', `Exercicis breus, de l'<strong>${n} al C1</strong>, i repàs just quan toca.`, { n });
     },
     // Només en castellà i en anglès: què es queda en català.
     nota: () => tx('benvingudaNota', ''),
@@ -6114,8 +6136,10 @@ function shouldShowOnboarding() {
   return !localStorage.getItem(ONBOARDING_KEY);
 }
 
+// El pas següent i la tria amb tots els nivells, per als botons de la benvinguda oberta.
+let _onbObert = null;
 function renderOnboarding() {
-  let step = 0;
+  let step = 0, tots = false;
   // Després de les pantalles informatives, la tria de recorregut. Només si encara
   // no se n'ha triat cap: qui torna a veure l'acollida en un mòbil nou potser ja
   // en té un. Ja no hi ha «Saltar tutorial»: amb una sola pantalla informativa només
@@ -6140,19 +6164,19 @@ function renderOnboarding() {
     overlay.innerHTML = esTria ? `
       <div${langTx()} style="background:var(--card);border-radius:22px;padding:28px 20px 24px;max-width:380px;width:100%;max-height:calc(100vh - 40px);overflow-y:auto;text-align:center;animation:popIn 0.35s cubic-bezier(0.34,1.56,0.64,1);">
         <div style="font-family:'Fraunces',serif;font-size:22px;color:var(--heading);margin-bottom:8px;line-height:1.25;">${tx('perOnComencar', 'Per on vols començar?')}</div>
-        <p style="font-size:13px;color:var(--text-soft);line-height:1.6;margin-bottom:16px;">${tx('recorregutsExplicacio', "Cada nivell és un recorregut: els temes en un ordre recomanat, i l'app et porta on ho vas deixar. Sempre pots entrar a qualsevol tema.")}</p>
+        <p style="font-size:13px;color:var(--text-soft);line-height:1.6;margin-bottom:16px;">${tx('recorregutsExplicacio', 'Sempre pots entrar a qualsevol tema.')}</p>
         <div style="display:flex;gap:6px;justify-content:center;margin-bottom:16px;">${dots}</div>
-        ${recorregutOpcionsHTML('onbTriaRecorregut', true)}
+        ${recorregutOpcionsHTML('onbTriaRecorregut', true, tots ? null : (objectiuActiu() || {}).nivells)}
       </div>` : `
-      <div${langTx()} style="background:var(--card);border-radius:22px;padding:40px 28px 32px;max-width:360px;width:100%;text-align:center;animation:popIn 0.35s cubic-bezier(0.34,1.56,0.64,1);">
+      <div${langTx()} style="background:var(--card);border-radius:22px;padding:40px 28px 32px;max-width:360px;width:100%;max-height:calc(100vh - 40px);overflow-y:auto;text-align:center;animation:popIn 0.35s cubic-bezier(0.34,1.56,0.64,1);">
         <div style="font-size:62px;margin-bottom:14px;">${s.emoji}</div>
         <div style="font-family:'Fraunces',serif;font-size:23px;color:var(--heading);margin-bottom:12px;line-height:1.25;">${val(s.title)}</div>
-        <p style="font-size:14px;color:var(--text-soft);line-height:1.7;margin-bottom:${nota ? 12 : 28}px;">${val(s.body)}</p>
-        ${nota ? `<p style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:28px;">${nota}</p>` : ''}
+        <p style="font-size:14px;color:var(--text-soft);line-height:1.7;margin-bottom:${nota ? 12 : ambTria ? 20 : 28}px;">${val(s.body)}</p>
+        ${nota ? `<p style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:${ambTria ? 20 : 28}px;">${nota}</p>` : ''}
         <div style="display:flex;gap:6px;justify-content:center;margin-bottom:24px;">${dots}</div>
-        <button class="ct-btn primary" id="onb-next" style="width:100%;font-size:15px;padding:13px;">
-          ${isLast ? tx('comencem', 'Comencem! 🚀') : tx('seguent', 'Següent →')}
-        </button>
+        ${isLast ? `<button class="ct-btn primary" id="onb-next" style="width:100%;font-size:15px;padding:13px;">
+          ${tx('comencem', 'Comencem! 🚀')}
+        </button>` : objectiuHTML()}
         ${compteAlFinal() && !COMPTE_A_ENTRADA && !window.fbUser ? compteBenvingudaHTML() : ''}
       </div>`;
 
@@ -6160,14 +6184,23 @@ function renderOnboarding() {
     if (existing) existing.remove();
     document.body.appendChild(overlay);
 
-    if (esTria) return;
-    document.getElementById('onb-next').onclick = () => {
-      if (isLast) { finishOnboarding(); } else { step++; render(); }
-    };
+    if (isLast && !esTria) document.getElementById('onb-next').onclick = finishOnboarding;
   }
 
+  _onbObert = { segueix: () => { step++; render(); }, tots: () => { tots = true; render(); } };
   render();
 }
+// La pregunta de l'objectiu: una resposta fa de «Següent», sense cap pantalla ni cap toc de més.
+function objectiuHTML() {
+  return `<div id="onb-objectiu" style="font-size:15px;font-weight:600;color:var(--heading);margin-bottom:10px;">${tx('objPregunta', 'Per a què vols el català?')}</div>
+        ${OBJECTIUS.map(o => `<button type="button" class="ct-btn secondary" onclick="onbObjectiu('${o.id}')" style="width:100%;margin:0 0 8px;text-align:left;font-size:14px;padding:11px 14px;"><span aria-hidden="true">${o.emoji}</span>&nbsp; ${o.text()}</button>`).join('')}`;
+}
+function onbObjectiu(id) {
+  progress.objectiu = id;
+  saveProgress();
+  _onbObert.segueix();
+}
+function onbTotsNivells() { _onbObert.tots(); }
 
 // De la tria, directament a exercitar-se: la sessió d'avui del recorregut triat
 // (qui comença hi troba els 2 primers exercicis del primer tema i un més del
