@@ -25,44 +25,72 @@ const SES = 'Ser, estar i semblar', ADC = 'Adjectius de caràcter', PAS = 'Passa
 const FOB = 'Futur i obligació', ICH = 'Imperatiu, comparacions i «hi»';
 
 const LLENGUA_A2 = [
-  P('01', SES, '«estar» amb un estat d’ànim', T('Avui en Biel no vol parlar amb ningú: ___ molt enfadat.', 'està', 'és', 'estava', 'era')),
-  P('02', SES, '«ser» amb la manera de ser', T('La Carla no crida mai: ___ una persona molt tranquil·la.', 'és', 'està', 'era', 'estava')),
+  P('01', SES, '«estar» amb un estat d’ànim', T('Avui en Biel no vol parlar amb ningú: ___ molt enfadat.', 'està', 'és', 'estava', 'era'),
+    T('Fa tres dies que en Quim no em truca i ___ molt preocupada.', 'estic', 'soc', 'estava', 'era')),
+  P('02', SES, '«ser» amb la manera de ser', T('La Carla no crida mai: ___ una persona molt tranquil·la.', 'és', 'està', 'era', 'estava'),
+    T('En Jordi sempre fa riure tothom: ___ un noi molt divertit.', 'és', 'està', 'era', 'estava')),
   // «Ho» o «hi»: —Encara està malalt? —No, ja no ho/hi està (GEIEC 13.8.3).
-  P('03', SES, 'el pronom «ho» amb «estar»', E('—Estan cansats, els nens? —No, no ___ estan.', 'ho', 'hi')),
+  P('03', SES, 'el pronom «ho» amb «estar»', E('—Estan cansats, els nens? —No, no ___ estan.', 'ho', 'hi'),
+    E('—Està oberta, la farmàcia? —Sí, encara ___ està.', 'ho', 'hi')),
   // Darrere de l'anterior: «no ho és» en donaria la resposta.
-  P('04', SES, '«semblar» per a la primera impressió', T('El nou director ___ seriós, però quan el coneixes veus que no ho és.', 'sembla', 'és', 'té', 'posa')),
+  P('04', SES, '«semblar» per a la primera impressió', T('El nou director ___ seriós, però quan el coneixes veus que no ho és.', 'sembla', 'és', 'té', 'posa'),
+    T('La veïna nova ___ antipàtica, però és molt amable amb tothom.', 'sembla', 'és', 'té', 'posa')),
 
-  P('05', ADC, 'femení plural en -ques', E('Les meves cosines són molt ___ (simpàtic).', 'simpàtiques')),
-  P('06', ADC, 'femení en -osa', E('La Berta és una noia molt ___ (generós): sempre ens ajuda.', 'generosa')),
+  P('05', ADC, 'femení plural en -ques', E('Les meves cosines són molt ___ (simpàtic).', 'simpàtiques'),
+    E('Les meves amigues són molt ___ (romàntic): sempre ploren amb les pel·lícules d’amor.', 'romàntiques')),
+  P('06', ADC, 'femení en -osa', E('La Berta és una noia molt ___ (generós): sempre ens ajuda.', 'generosa'),
+    E('La Martina és una nena molt ___ (curiós): ho pregunta tot.', 'curiosa')),
 
-  P('07', PAS, 'la forma de «nosaltres»', E('Dissabte passat nosaltres ___ (dinar) massa i de seguida ens va fer mal la panxa.', 'vam dinar', 'vàrem dinar', 'dinàrem')),
-  P('08', PAS, 'la forma d’«ells»', T('La setmana passada la Marta i en Pau ___ a Menorca.', 'van anar', 'vam anar', 'vau anar', 'aniran')),
-  P('09', PAS, 'perfet amb «avui»', T('Avui encara no ___ i tinc molta gana.', 'he dinat', 'vaig dinar', 'dinava', 'vaig dinat')),
-  P('10', PAS, 'la forma d’«ell»', E('L’any passat el meu germà ___ (tenir) un accident amb la moto.', 'va tenir', 'va tindre', 'tingué')),
+  P('07', PAS, 'la forma de «nosaltres»', E('Dissabte passat nosaltres ___ (dinar) massa i de seguida ens va fer mal la panxa.', 'vam dinar', 'vàrem dinar', 'dinàrem'),
+    E('Diumenge passat nosaltres ___ (pujar) fins a l’ermita i després va ploure tota la tarda.', 'vam pujar', 'vàrem pujar', 'pujàrem')),
+  P('08', PAS, 'la forma d’«ells»', T('La setmana passada la Marta i en Pau ___ a Menorca.', 'van anar', 'vam anar', 'vau anar', 'aniran'),
+    T('L’estiu passat els meus pares ___ un cotxe nou.', 'van comprar', 'vam comprar', 'vau comprar', 'compraran')),
+  P('09', PAS, 'perfet amb «avui»', T('Avui encara no ___ i tinc molta gana.', 'he dinat', 'vaig dinar', 'dinava', 'vaig dinat'),
+    T('Avui ja ___ quatre cafès: aquesta nit no dormiré.', 'he begut', 'vaig beure', 'bevia', 'vaig begut')),
+  P('10', PAS, 'la forma d’«ell»', E('L’any passat el meu germà ___ (tenir) un accident amb la moto.', 'va tenir', 'va tindre', 'tingué'),
+    E('Abans-d’ahir la Clara ___ (perdre) les claus de casa al metro.', 'va perdre', 'perdé')),
 
-  P('11', PFA, '«el», «la», «els», «les»', T('—On has comprat aquestes sabates? —___ he comprat al mercat.', 'Les', 'Els', 'La', 'Ho')),
-  P('12', PFA, '«en» de quantitat', E('—Tens germans? —Sí, ___ tinc dos.', 'en')),
-  P('13', PFA, 'el pronom darrere de l’infinitiu', T('M’agrada molt aquesta cançó. Vull ___ una altra vegada.', 'escoltar-la', 'la escoltar', 'escoltar-lo', 'escoltar-ho')),
-  P('14', PFA, '«li»', T('Aquesta tarda veuré la Laura i ___ donaré el regal.', 'li', 'la', 'hi', 'el')),
+  P('11', PFA, '«el», «la», «els», «les»', T('—On has comprat aquestes sabates? —___ he comprat al mercat.', 'Les', 'Els', 'La', 'Ho'),
+    T('—On són els meus pantalons negres? —___ he posat a la rentadora.', 'Els', 'Les', 'El', 'Ho')),
+  P('12', PFA, '«en» de quantitat', E('—Tens germans? —Sí, ___ tinc dos.', 'en'),
+    E('—Necessites ous per al pastís? —Sí, ___ necessito quatre.', 'en')),
+  P('13', PFA, 'el pronom darrere de l’infinitiu', T('M’agrada molt aquesta cançó. Vull ___ una altra vegada.', 'escoltar-la', 'la escoltar', 'escoltar-lo', 'escoltar-ho'),
+    T('Aquest llibre és molt interessant. Pots ___ aquest cap de setmana.', 'llegir-lo', 'el llegir', 'llegir-la', 'llegir-ho')),
+  P('14', PFA, '«li»', T('Aquesta tarda veuré la Laura i ___ donaré el regal.', 'li', 'la', 'hi', 'el'),
+    T('Demà és l’aniversari del meu pare i ___ compraré una camisa.', 'li', 'el', 'hi', 'ho')),
 
-  P('15', IMP, 'hàbit: «nosaltres»', E('Quan érem petits, sempre ___ (anar) a l’escola a peu.', 'anàvem')),
-  P('16', IMP, 'verbs en -re: «ells»', E('Abans els meus avis ___ (viure) en una casa amb jardí.', 'vivien')),
-  P('17', IMP, 'imperfet o passat perifràstic', T('No vaig sentir el telèfon perquè ___.', 'dormia', 'vaig dormir', 'dormo', 'he dormit')),
-  P('18', IMP, 'imperfet de «fer»', E('Abans ___ (fer, jo) esport cada dia, però ara no tinc temps.', 'feia')),
+  P('15', IMP, 'hàbit: «nosaltres»', E('Quan érem petits, sempre ___ (anar) a l’escola a peu.', 'anàvem'),
+    E('De petits, la meva germana i jo sempre ___ (jugar) a la plaça després de l’escola.', 'jugàvem')),
+  P('16', IMP, 'verbs en -re: «ells»', E('Abans els meus avis ___ (viure) en una casa amb jardí.', 'vivien'),
+    E('Abans els meus tiets ___ (rebre) cartes cada setmana; ara només els arriben factures.', 'rebien')),
+  P('17', IMP, 'imperfet o passat perifràstic', T('No vaig sentir el telèfon perquè ___.', 'dormia', 'vaig dormir', 'dormo', 'he dormit'),
+    T('Quan em vas trucar, ___ i no et vaig poder contestar.', 'em dutxava', 'em vaig dutxar', 'em dutxo', 'm’he dutxat')),
+  P('18', IMP, 'imperfet de «fer»', E('Abans ___ (fer, jo) esport cada dia, però ara no tinc temps.', 'feia'),
+    E('De joves, els meus pares ___ (fer) teatre cada divendres.', 'feien')),
 
-  P('19', LEX, 'ordenar una història: «al principi»', T('___ no entenia res, però al cap d’un mes ja parlava amb tothom.', 'Al principi', 'Al final', 'De seguida', 'Demà')),
-  P('20', LEX, 'femení de «sorprès»', E('La Mireia es va quedar molt ___ (sorprès) quan va veure el regal.', 'sorpresa')),
+  P('19', LEX, 'ordenar una història: «al principi»', T('___ no entenia res, però al cap d’un mes ja parlava amb tothom.', 'Al principi', 'Al final', 'De seguida', 'Demà'),
+    T('___ la feina nova era molt difícil, però després va ser cada vegada més fàcil.', 'Al principi', 'Al final', 'De seguida', 'Demà')),
+  P('20', LEX, 'femení de «sorprès»', E('La Mireia es va quedar molt ___ (sorprès) quan va veure el regal.', 'sorpresa'),
+    E('Les veïnes es van quedar molt ___ (sorprès) amb la notícia.', 'sorpreses')),
 
-  P('21', PI, '«per què» en una pregunta', T('—___ no vas venir al sopar? —Perquè tenia febre.', 'Per què', 'Perquè', 'Per a què', 'Quan')),
-  P('22', PI, '«quants» amb un nom', E('—___ anys fa que vius aquí? —Quatre.', 'Quants')),
-  P('23', PI, '«quin» per triar', T('—___ jersei t’agrada més? —El blau.', 'Quin', 'Què', 'Quina', 'Com')),
+  P('21', PI, '«per què» en una pregunta', T('—___ no vas venir al sopar? —Perquè tenia febre.', 'Per què', 'Perquè', 'Per a què', 'Quan'),
+    T('—___ plora, la nena? —Perquè ha caigut.', 'Per què', 'Perquè', 'Per a què', 'Quan')),
+  P('22', PI, '«quants» amb un nom', E('—___ anys fa que vius aquí? —Quatre.', 'Quants'),
+    E('—___ persones vindran a la festa? —Unes trenta.', 'Quantes')),
+  P('23', PI, '«quin» per triar', T('—___ jersei t’agrada més? —El blau.', 'Quin', 'Què', 'Quina', 'Com'),
+    T('—___ pel·lícula vols veure? —La de por.', 'Quina', 'Què', 'Quin', 'Com')),
 
-  P('24', FOB, 'el futur', T('L’any que ve la Núria ___ a viure a Girona.', 'anirà', 'va anar', 'anava', 'ha anat')),
-  P('25', FOB, 'l’obligació: «haver de»', T('Em fa mal una dent: ___ al dentista.', 'he d’anar', 'tinc que anar', 'haig anar', 'he que anar')),
+  P('24', FOB, 'el futur', T('L’any que ve la Núria ___ a viure a Girona.', 'anirà', 'va anar', 'anava', 'ha anat'),
+    T('D’aquí a dos anys els meus fills ___ a la universitat.', 'estudiaran', 'van estudiar', 'estudiaven', 'han estudiat')),
+  P('25', FOB, 'l’obligació: «haver de»', T('Em fa mal una dent: ___ al dentista.', 'he d’anar', 'tinc que anar', 'haig anar', 'he que anar'),
+    T('Demà em llevo a les cinc: avui ___ aviat.', 'he de sopar', 'tinc que sopar', 'haig sopar', 'he que sopar')),
 
-  P('26', ICH, 'l’imperatiu', T('Laura, ___ la finestra, que fa fred!', 'tanca', 'tancar', 'tanques', 'tancaves')),
-  P('27', ICH, 'comparar: «tan… com»', T('Aquest hotel és tan car ___ l’altre.', 'com', 'que', 'de', 'quant')),
-  P('28', ICH, 'el pronom «hi» de lloc', E('—Coneixes aquest restaurant? —Sí, ___ vaig anar diumenge amb la família.', 'hi')),
+  P('26', ICH, 'l’imperatiu', T('Laura, ___ la finestra, que fa fred!', 'tanca', 'tancar', 'tanques', 'tancaves'),
+    T('Pau, ___ el llum, que ja és molt tard!', 'apaga', 'apagar', 'apagues', 'apagaves')),
+  P('27', ICH, 'comparar: «tan… com»', T('Aquest hotel és tan car ___ l’altre.', 'com', 'que', 'de', 'quant'),
+    T('La meva filla ja és tan alta ___ jo.', 'com', 'que', 'de', 'quant')),
+  P('28', ICH, 'el pronom «hi» de lloc', E('—Coneixes aquest restaurant? —Sí, ___ vaig anar diumenge amb la família.', 'hi'),
+    E('—Vas sovint al gimnàs? —Sí, ___ vaig tres dies per setmana.', 'hi')),
 ];
 
 // Cada plaça és un text amb tres preguntes; també la primera opció és la bona.
@@ -70,19 +98,31 @@ const LECTURES_A2 = [
   P('t1', null, 'un correu', { titol: 'El pis nou', text: 'Hola, Irene!\nNosaltres ja vivim al pis nou. És més petit que el d’abans, però té un balcó i hi toca molt el sol. El barri és tranquil i els veïns semblen simpàtics. Només hi ha un problema: el metro és lluny, i ara en Dani ha d’anar a la feina amb autobús.\nDissabte que ve farem un sopar amb uns amics. Vols venir? No cal que portis res, però si vens amb cotxe, avisa’m, perquè al nostre carrer no es pot aparcar.\nUna abraçada,\nSònia', p: [
     ['Què li agrada, a la Sònia, del pis nou?', 'Que té molta llum.', 'Que és més gran.', 'Que és a prop del metro.'],
     ['Com va a treballar en Dani, ara?', 'Amb autobús.', 'Amb metro.', 'Amb cotxe.'],
-    ['Per què la Irene ha d’avisar si va al sopar amb cotxe?', 'Perquè no el podrà deixar al carrer.', 'Perquè haurà de portar en Dani.', 'Perquè haurà de portar el menjar.']] }),
+    ['Per què la Irene ha d’avisar si va al sopar amb cotxe?', 'Perquè no el podrà deixar al carrer.', 'Perquè haurà de portar en Dani.', 'Perquè haurà de portar el menjar.']] }, { titol: 'Les vacances', text: 'Hola, Marc!\nAl final no anirem a Mallorca a l’agost, perquè els vols són massa cars. Passarem una setmana als Pirineus, i hi anirem amb tren. Hem llogat una casa petita a prop d’un riu. Té tres habitacions i nosaltres només en necessitem dues.\nVols venir uns dies? De dia caminarem per la muntanya i a la nit mirarem les estrelles. Porta un jersei, que al vespre fa fred. Contesta’m abans de divendres: la propietària vol saber si serem quatre o cinc.\nUna abraçada,\nOriol', p: [
+    ['Per què no van a Mallorca?', 'Perquè el viatge costa massa diners.', 'Perquè no els agrada la platja.', 'Perquè no tenen vacances a l’agost.'],
+    ['On podria dormir en Marc?', 'En una habitació que queda lliure.', 'En un hotel a prop del riu.', 'A fora, sota les estrelles.'],
+    ['Què ha de fer en Marc abans de divendres?', 'Dir si hi va o no.', 'Comprar el bitllet de tren.', 'Trucar a la propietària.']] }),
   P('t2', null, 'un avís', { titol: 'Taller de cuina', text: 'El centre cívic organitza un taller de cuina els dijous de maig, de set a nou del vespre. Cada dia prepararem un plat diferent i, en acabar, ens el menjarem tots junts. No cal saber cuinar.\nEl preu és de 30 euros i inclou el menjar, però cada persona ha de portar un davantal. Hi ha dotze places. Us hi podeu apuntar a la recepció fins al 25 d’abril. Si el taller s’omple, en farem un altre al juny.', p: [
     ['Què fan al final de cada classe?', 'Sopen plegats.', 'Trien el plat del dia següent.', 'Netegen la cuina.'],
     ['Què han de portar els participants?', 'Un davantal.', 'El menjar.', 'Un plat.'],
-    ['Què passarà si s’hi apunta molta gent?', 'Hi haurà un segon taller.', 'El taller durarà més setmanes.', 'El taller costarà menys diners.']] }),
+    ['Què passarà si s’hi apunta molta gent?', 'Hi haurà un segon taller.', 'El taller durarà més setmanes.', 'El taller costarà menys diners.']] }, { titol: 'L’ascensor', text: 'Dimarts que ve començaran les obres per canviar l’ascensor. Duraran tres setmanes i, durant aquest temps, tothom haurà de pujar a peu. Els treballadors vindran de dilluns a divendres, de vuit del matí a cinc de la tarda.\nSi teniu problemes per pujar les escales, truqueu a l’administradora: un noi us ajudarà amb les bosses de la compra.\nDilluns, a les vuit del vespre, farem una reunió a l’entrada per contestar les vostres preguntes.', p: [
+    ['Quan no hi haurà soroll a l’edifici?', 'Dissabte i diumenge.', 'Dimarts al matí.', 'Cada dia, a partir de les tres.'],
+    ['Qui pot demanar ajuda?', 'Les persones que caminen amb dificultat.', 'Les persones que treballen als matins.', 'Les persones que no poden anar a la reunió.'],
+    ['Per què fan la reunió?', 'Per resoldre dubtes.', 'Per triar l’ascensor nou.', 'Per conèixer els treballadors.']] }),
   P('t3', null, 'una anècdota', { titol: 'La maleta', text: 'L’estiu passat vaig anar a Sicília amb la meva germana. A l’aeroport vaig agafar una maleta negra i vam anar a l’hotel. Quan la vaig obrir, no m’ho podia creure: a dins hi havia joguines i roba de nen!\nVaig trucar de seguida a l’aeroport. Una família tenia la meva maleta i també em buscava. Ens vam trobar al vespre i vam riure molt. Al final vam sopar tots junts, i encara ens escrivim.', p: [
     ['Quin problema hi va haver?', 'Va agafar una maleta que no era seva.', 'Li van robar la maleta a l’hotel.', 'La seva maleta no va sortir de l’avió.'],
     ['Què hi havia a la maleta?', 'Coses d’una criatura.', 'Roba de la seva germana.', 'Records de Sicília.'],
-    ['Com va acabar la història amb la família?', 'Es van fer amics.', 'Es van enfadar.', 'No es van arribar a veure.']] }),
+    ['Com va acabar la història amb la família?', 'Es van fer amics.', 'Es van enfadar.', 'No es van arribar a veure.']] }, { titol: 'La festa', text: 'Dissabte passat en Lluc celebrava l’aniversari a casa seva. Jo no sabia bé el pis: vaig trucar al tercer i em va obrir una senyora molt amable. A dins hi havia música i molta gent, i vaig deixar el pastís a la cuina.\nAl cap de deu minuts vaig preguntar per en Lluc, i ningú no el coneixia. Ell vivia al quart! La senyora va riure molt i jo li vaig donar un tros de pastís. Ara, quan vaig a veure en Lluc, sempre passo a saludar-la.', p: [
+    ['Quin error va fer?', 'Va entrar en un altre pis.', 'Va anar-hi un altre dia.', 'Va deixar el pastís a casa.'],
+    ['Com va descobrir l’error?', 'Allà no sabien qui era en Lluc.', 'La senyora l’hi va dir a la porta.', 'En Lluc li va trucar.'],
+    ['Com va reaccionar la senyora?', 'Li va fer gràcia.', 'Es va enfadar.', 'Es va espantar.']] }),
   P('t4', null, 'abans i ara', { titol: 'El meu poble', text: 'Em dic Ramon i tinc setanta anys. Quan era jove, al meu poble hi havia una escola, dues botigues i un cinema. Els caps de setmana ballàvem a la plaça i tothom es coneixia. Després, molta gent va marxar a la ciutat, i el cinema es va quedar sense públic i va tancar.\nAra les coses tornen a canviar. Han vingut famílies joves que treballen des de casa, i l’escola, que només tenia sis alumnes, ara en té vint. El cinema no tornarà, però aquest estiu tornarem a ballar a la plaça.', p: [
     ['Per què va tancar el cinema?', 'Perquè al poble quedava poca gent.', 'Perquè la gent preferia ballar.', 'Perquè a la ciutat n’hi havia un de millor.'],
     ['Qui ha arribat al poble fa poc?', 'Famílies que hi viuen i hi treballen.', 'Gent gran que hi havia nascut.', 'Turistes que hi passen l’estiu.'],
-    ['Com veu en Ramon el futur del poble?', 'Amb esperança.', 'Amb por.', 'Amb tristesa.']] }),
+    ['Com veu en Ramon el futur del poble?', 'Amb esperança.', 'Amb por.', 'Amb tristesa.']] }, { titol: 'La llibreria', text: 'Em dic Mercè i fa trenta anys que tinc una llibreria. Abans venia sobretot diaris: cada matí hi havia cua a la porta i jo obria a les sis. Després la gent va començar a llegir les notícies al mòbil, i gairebé vaig tancar.\nLa meva filla em va donar una idea: posar-hi quatre taules i servir cafè. Ara els clients s’hi queden més estona, i els divendres convidem algú que ha escrit un llibre. No guanyo tants diners com abans, però obro a les deu i cada matí hi vaig amb ganes.', p: [
+    ['Per què anava malament la llibreria?', 'Perquè es venien pocs diaris.', 'Perquè obria massa tard.', 'Perquè els llibres eren massa cars.'],
+    ['Què hi ha de nou, a la llibreria?', 'S’hi pot prendre alguna cosa.', 'Ara la porta la filla.', 'Ara només ven diaris.'],
+    ['Com se sent la Mercè, ara?', 'Contenta amb la feina.', 'Preocupada pels diners.', 'Cansada de treballar.']] }),
 ];
 
 // Un test per nivell. prop: a partir d'aquí, «hi ets a prop» (el 65 %).
