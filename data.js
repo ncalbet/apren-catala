@@ -5552,7 +5552,7 @@ const DATA = {
       display:"pronom que substitueix l'adjectiu «divertida»",
       answers:['ho'],
       variants:[
-        { sentence:"«Els teus pares estan contents?» «Sí, ___ estan molt.»", display:"pronom que substitueix l'adjectiu «contents»", answers:['ho'] },
+        { sentence:"«Els teus pares estan contents?» «Sí, ___ estan molt.»", display:"pronom que substitueix l'adjectiu «contents»", answers:['ho','hi'] },
         { sentence:"«Aquesta pel·lícula sembla avorrida?» «Doncs sí, ___ sembla bastant.»", display:"pronom que substitueix l'adjectiu «avorrida»", answers:['ho'] },
       ],
       theory:"«Ho» substitueix l'atribut (adjectiu) dels verbs ser, estar i semblar. No s'usa «la» o «el» per substituir adjectius.", example:"«Sembla tímid?» «Sí, ho sembla, però no ho és.»" },
