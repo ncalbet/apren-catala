@@ -19,12 +19,13 @@ var TestNivell = (() => {
 //   area: gram | lex | orto; op: opcions, LA PRIMERA ÉS LA BONA (es barregen en pintar-les)
 //   r: respostes que valen, la general primer; val: formes d'un parlar que també valen
 //   punt: què mira la pregunta
+//   L'id queda desat amb les respostes: una frase nova porta un id nou, i els que falten no es tornen a fer servir.
 const T = (id, d, area, text, op, punt) => ({ id, n: id.slice(0, 2), d, area, t: 'tria', text, op, punt });
 const E = (id, d, area, text, r, punt, val = []) => ({ id, n: id.slice(0, 2), d, area, t: 'escriu', text, r, val, punt });
 
 const PREGUNTES = [
   // ── A1 ──
-  T('a1-01', 1, 'gram', 'Em ___ Marta i visc a Girona.', ['dic', 'dius', 'diu', 'diuen'], 'present de «dir-se», jo'),
+  T('a1-01', 1, 'gram', 'Em ___ Marta i visc a Girona.', ['dic', 'dius', 'diu', 'diem'], 'present de «dir-se», jo'),
   T('a1-02', 2, 'lex', '___ set. Vull un got d’aigua.', ['Tinc', 'Soc', 'Faig', 'Estic'], '«tenir set»'),
   E('a1-03', 2, 'gram', 'La meva germana ___ (treballar) en un hospital.', ['treballa'], 'present regular, ella'),
   E('a1-04', 1, 'gram', 'A l’habitació hi ha dues ___ (cadira).', ['cadires'], 'plural en -es'),
@@ -51,12 +52,16 @@ const PREGUNTES = [
   T('a2-13', 2, 'lex', 'He fregat el terra i ara està ben ___.', ['net', 'brut', 'ple', 'ample'], 'adjectius contraris'),
   T('a2-14', 2, 'gram', 'Tinc dos germans ___ viuen a Lleida.', ['que', 'qui', 'quins', 'on'], 'relatiu «que»'),
   E('a2-15', 3, 'gram', 'Són les deu i encara no han ___ (obrir) la botiga.', ['obert'], 'participi irregular'),
+  T('a2-16', 3, 'gram', '—Aneu sovint al cinema? —Sí, ___ anem cada setmana.', ['hi', 'en', 'ho', 'el'], 'el pronom «hi» de lloc'),
+  E('a2-17', 3, 'gram', 'L’any que ve ___ (poder, nosaltres) viatjar més.', ['podrem'], 'futur irregular'),
+  E('a2-18', 2, 'gram', 'Quan ens vam conèixer, ell encara ___ (viure) amb els pares.', ['vivia'], 'imperfet de descripció'),
+  T('a2-19', 2, 'gram', 'Aquest pis és ___ car com l’altre, però és més gran.', ['tan', 'tant', 'igual', 'més'], 'comparatiu d’igualtat'),
 
   // ── B1 ──
   T('b1-01', 1, 'gram', 'Quan vam arribar a l’estació, el tren ja ___.', ['havia marxat', 'ha marxat', 'marxarà', 'hagi marxat'], 'plusquamperfet'),
   E('b1-02', 2, 'gram', 'Vull que em ___ (dir, tu) la veritat.', ['diguis'], 'subjuntiu irregular', ['digues']),
   E('b1-03', 2, 'gram', 'Si tingués més temps, ___ (aprendre, jo) a tocar el piano.', ['aprendria'], 'condicional'),
-  T('b1-04', 1, 'gram', '—Aneu sovint al cinema? —Sí, ___ anem cada setmana.', ['hi', 'en', 'ho', 'el'], 'el pronom «hi» de lloc'),
+  T('b1-18', 3, 'gram', '—Has portat els llibres a la biblioteca? —Sí, ___ he portat aquest matí.', ['els hi', 'els ho', 'hi els', 'les hi'], 'dos pronoms junts: «els hi», de lloc'),
   T('b1-05', 2, 'gram', '—Parleu de política a casa? —No, no ___ parlem mai.', ['en', 'hi', 'ho', 'la'], 'el pronom «en» amb verbs com «parlar de»'),
   T('b1-06', 2, 'gram', 'Em costa acostumar-me ___ nou horari.', ['al', 'del', 'amb el', 'pel'], 'verbs amb preposició: «acostumar-se a»'),
   T('b1-07', 2, 'gram', 'L’amiga amb ___ visc és de Lleida.', ['qui', 'que', 'quina', 'on'], 'relatiu amb preposició'),
@@ -65,17 +70,17 @@ const PREGUNTES = [
   T('b1-10', 2, 'gram', '___ plovia molt, vam sortir a passejar.', ['Tot i que', 'Com que', 'Per això', 'Així que'], 'concessiva'),
   T('b1-11', 2, 'lex', 'Cada mes ___ cent euros i els guardo per comprar-me un cotxe.', ['estalvio', 'gasto', 'dec', 'perdo'], 'verbs dels diners'),
   T('b1-12', 2, 'lex', 'L’aixeta de la cuina perd aigua. Truquem al ___!', ['lampista', 'fuster', 'manyà', 'vidrier'], 'oficis'),
-  E('b1-13', 1, 'gram', 'L’any que ve ___ (poder, nosaltres) viatjar més.', ['podrem'], 'futur irregular'),
+  E('b1-19', 1, 'gram', 'La professora vol que l’Enric ___ (parlar) més a classe.', ['parli'], 'subjuntiu regular', ['parle']),
   T('b1-14', 2, 'orto', 'Ahir vaig veure la ___ del segon a la botiga.', ['veïna', 'veina', 'veína', 'beïna'], 'dièresi'),
   T('b1-15', 2, 'gram', 'He buscat les claus pertot arreu, però no són ___.', ['enlloc', 'mai', 'gens', 'algun lloc'], '«enlloc»'),
   T('b1-16', 3, 'gram', 'El pa? ___ al forn de la cantonada, que és molt bo.', ['Compra’l', 'Compra-lo', 'Compra-el', 'Compra-ho'], 'pronom darrere del verb'),
-  E('b1-17', 1, 'gram', 'Quan ens vam conèixer, ell encara ___ (viure) amb els pares.', ['vivia'], 'imperfet de descripció'),
+  E('b1-20', 2, 'gram', 'Aquesta catedral va ser ___ (construir) al segle XIV.', ['construïda'], 'participi de la passiva'),
 
   // ── B2 ──
   E('b2-01', 1, 'gram', 'Dubto que el projecte ___ (estar) acabat abans de l’estiu.', ['estigui'], 'subjuntiu de dubte', ['estiga']),
   T('b2-02', 1, 'gram', 'Si m’ho haguessis dit, t’___ ajudat.', ['hauria', 'havia', 'hagi', 'he'], 'condicional compost'),
   T('b2-03', 2, 'gram', '—Has donat les claus al porter? —Sí, ___ he donades aquest matí.', ['les hi', 'les li', 'els hi', 'la hi'], 'dos pronoms junts: «les hi»'),
-  T('b2-04', 2, 'gram', 'Aquests formularis són ___ alumnes nous.', ['per als', 'pels', 'per els', 'a pels'], '«per a» de destinatari'),
+  T('b2-04', 2, 'gram', 'En un text formal: «Aquests formularis són ___ alumnes nous.»', ['per als', 'pels', 'per els', 'a pels'], '«per a» de destinatari'),
   T('b2-05', 2, 'gram', 'Confio ___ tot anirà bé.', ['que', 'en que', 'de que', 'amb que'], 'verb amb preposició davant de «que»'),
   T('b2-06', 2, 'gram', 'És un tema ___ s’ha parlat molt aquests dies.', ['del qual', 'que', 'el qual', 'de que'], 'relatiu amb preposició'),
   T('b2-07', 2, 'gram', 'No ho recordo bé, però ___ ser les vuit quan va trucar.', ['devien', 'havien', 'tenien', 'debien'], '«deure» de probabilitat'),
@@ -85,7 +90,7 @@ const PREGUNTES = [
   T('b2-11', 3, 'lex', 'Quin pastís més bonic! Fa molt de ___.', ['goig', 'cas', 'mal', 'compte'], '«fer goig»'),
   E('b2-12', 2, 'gram', 'Em va demanar que l’___ (ajudar, jo) amb la mudança.', ['ajudés'], 'imperfet de subjuntiu', ['ajudara', 'ajudàs']),
   T('b2-13', 1, 'orto', 'Han fet una feina ___.', ['excel·lent', 'excelent', 'excellent', 'exel·lent'], 'ela geminada'),
-  T('b2-14', 1, 'gram', 'Aquest pis és ___ car com l’altre, però és més gran.', ['tan', 'tant', 'igual', 'més'], 'comparatiu d’igualtat'),
+  T('b2-17', 1, 'gram', 'Com més hi penso, ___ ho entenc.', ['menys', 'tan', 'tant', 'gens'], 'comparatiu proporcional: «com més…, menys…»'),
   E('b2-15', 3, 'gram', 'T’ho explicaré tan bon punt ___ (acabar, jo) la feina.', ['acabi', 'hagi acabat', 'acabaré', 'hauré acabat'], '«tan bon punt» amb valor de futur', ['acabe', 'haja acabat']),
   E('b2-16', 2, 'gram', 'Quan ho ___ (haver, vosaltres) llegit, en parlarem.', ['hàgiu', 'hagueu', 'haureu'], '«quan» amb perfet', ['hàgeu']),
 
@@ -100,11 +105,11 @@ const PREGUNTES = [
   T('c1-08', 3, 'lex', 'Sempre promet molt, però a l’hora de la veritat fa ___.', ['figa', 'pinya', 'goig', 'bondat'], '«fer figa»'),
   E('c1-09', 1, 'lex', 'La ___ (dimitir) del conseller va sorprendre tothom.', ['dimissió'], 'nominalització'),
   T('c1-10', 2, 'gram', 'D’aquells diners, no ___ va dir res a ningú.', ['en', 'hi', 'ho', 'els'], 'el pronom «en» que reprèn un tema'),
-  T('c1-11', 2, 'gram', '—Ho has explicat als teus pares? —Sí, ___ vaig explicar ahir.', ['els ho', 'els hi', 'li ho', 'els en'], 'dos pronoms junts: «els ho»'),
+  T('c1-18', 2, 'gram', 'En un text formal: «Els pares ja ho saben, perquè l’escola ___ va explicar ahir.»', ['els ho', 'els hi', 'li ho', 'els en'], 'dos pronoms junts: «els ho»'),
   T('c1-12', 3, 'gram', 'El comitè, els membres ___ s’escullen per sorteig, es reunirà dilluns.', ['del qual', 'dels quals', 'que', 'el qual'], 'relatiu possessiu'),
   T('c1-13', 2, 'lex', 'El contracte es pot ___ amb un avís previ de trenta dies.', ['rescindir', 'prescindir', 'escindir', 'rescatar'], 'lèxic administratiu'),
   T('c1-14', 3, 'gram', '___ ens n’havien advertit, no vam prendre cap mesura.', ['Si bé', 'Ni que', 'Malgrat', 'Tot i'], 'concessiva amb indicatiu'),
-  E('c1-15', 3, 'gram', 'Com més aviat ho ___ (resoldre, nosaltres), millor.', ['resolguem'], 'subjuntiu irregular'),
+  E('c1-19', 2, 'gram', 'El client vol que ho ___ (resoldre, nosaltres) abans de divendres.', ['resolguem'], 'subjuntiu irregular'),
   T('c1-16', 1, 'lex', 'Les dues versions són ___: no poden ser certes alhora.', ['contradictòries', 'redundants', 'anàlogues', 'complementàries'], 'precisió lèxica'),
   T('c1-17', 2, 'gram', 'Quina frase és correcta en un text formal?', ['L’autobús va bolcar i tres persones van resultar ferides.', 'L’autobús va bolcar, resultant ferides tres persones.', 'L’autobús va bolcar, tot resultant ferides tres persones.', 'L’autobús va bolcar, essent ferides tres persones.'], 'gerundi de posterioritat'),
 ];
@@ -112,8 +117,8 @@ const PREGUNTES = [
 // ── Text amb paraules a mitges (C-test). [arrel|final]; amb més d'un final bo: [gr|an/os] ──
 const MITGES = [
   { id: 'mig-1', dif: 2.0, titol: 'Dissabte al matí', text: 'El dissabte al matí la Nora va al mercat amb el seu pare. Compren [fru|ita], verdura i un pa [gr|an/os]. Després [pre|nen] un [ca|fè] a la plaça i [par|len] amb els [ve|ïns]. Al migdia [tor|nen] a casa i [f|an] el dinar. A la [ta|rda], la Nora fa els [deu|res] i el pare llegeix el diari.' },
-  { id: 'mig-2', dif: 3.0, titol: 'El barri canvia', text: 'Fa uns anys, moltes botigues petites del barri van tancar. La gent [comp|rava] als [cen|tres] comercials i els [car|rers] van [que|dar] buits. Ara, però, [alg|uns] joves hi han [ob|ert] negocis nous i els veïns hi [tor|nen] a passejar. [Enc|ara] hi ha [loc|als] per [llo|gar], però l’ambient ja és un altre.' },
-  { id: 'mig-3', dif: 4.2, titol: 'Treballar des de casa', text: 'Treballar des de casa ha deixat de ser una excepció. Molts [empl|eats] en valoren la [flexib|ilitat], però reconeixen que els [co|sta] desconnectar. Les [empr|eses] temen que la falta de [cont|acte] afebleixi els [equ|ips]. Per això moltes opten per un [mo|del] mixt, que [com|bina] la feina [prese|ncial] i la feina a distància sense que això [perju|diqui] el rendiment.' },
+  { id: 'mig-2', dif: 3.0, titol: 'El barri canvia', text: 'Fa uns anys, moltes botigues petites del barri van tancar. La gent [comp|rava] als [cen|tres] comercials i els [car|rers] van [que|dar] buits. Ara, però, [alg|uns] empresaris joves hi han [ob|ert] negocis nous i els veïns hi [tor|nen] a passejar. [Enc|ara] hi ha [loc|als] per [llo|gar], però l’ambient ja és un altre.' },
+  { id: 'mig-3', dif: 4.2, titol: 'Treballar des de casa', text: 'Treballar des de casa ha deixat de ser una excepció. Molts [empl|eats] en valoren la [flexib|ilitat], però reconeixen que els [co|sta] desconnectar. Les [empr|eses] temen que la falta de [cont|acte] afebleixi els [equ|ips]. Per això moltes opten per un [mo|del] mixt, que [com|bina] la feina [prese|ncial] i la feina a distància sense que això [perju|diqui/dique] el rendiment.' },
 ];
 
 // ── Lectures: tres preguntes de comprensió cadascuna. La primera opció és la bona ──
@@ -124,7 +129,7 @@ const LECTURES = [
     ['Quan va al metge?', 'Demà.', 'Avui.', 'Dilluns.']] },
   { id: 'lec-a2-1', n: 'a2', titol: 'La piscina municipal', text: 'Benvolguts usuaris, la piscina estarà tancada del 3 al 14 d’agost perquè hem d’arreglar els vestidors. El gimnàs continuarà obert, però només als matins. Si teniu un curs de natació pagat, podeu recuperar les classes al setembre o demanar que us tornem els diners. Cal avisar a recepció abans del 31 de juliol.', p: [
     ['Per què tanca la piscina?', 'Perquè hi fan obres.', 'Perquè hi ha poca gent.', 'Perquè el personal fa vacances.'],
-    ['Què es pot fer els matins d’agost?', 'Anar al gimnàs.', 'Fer classes de natació.', 'Fer servir els vestidors nous.'],
+    ['Què es pot fer al matí mentre la piscina està tancada?', 'Anar al gimnàs.', 'Fer classes de natació.', 'Fer servir els vestidors nous.'],
     ['Què ha de fer qui vol els diners del curs?', 'Dir-ho a recepció al juliol.', 'Esperar fins al setembre.', 'Enviar un correu a l’agost.']] },
   { id: 'lec-a2-2', n: 'a2', titol: 'El primer dia', text: 'Dilluns vaig començar a treballar en una fleca. Em vaig llevar a les quatre i vaig arribar-hi mitja hora abans, però la porta era tancada. Vaig esperar al carrer fins que va venir l’encarregada. Al principi estava nerviós i em vaig equivocar amb un canvi, però una clienta m’ho va dir amb molta amabilitat. Ara ja conec tothom i m’agrada molt l’olor de pa a primera hora.', p: [
     ['Què va passar quan va arribar a la feina?', 'Encara no hi havia ningú.', 'Va arribar tard.', 'L’encarregada l’esperava.'],
@@ -162,7 +167,7 @@ const ESCOLTES = [
     ['Per què truca?', 'Per canviar una visita.', 'Per demanar un medicament.', 'Per anul·lar una reunió.'],
     ['Quin dia hi anirà?', 'Dilluns.', 'Dijous.', 'Divendres.'],
     ['A quina hora?', 'A les 16.30.', 'A les 17.30.', 'A les 9.00.']] },
-  { id: 'esc-b1-1', n: 'b1', audio: null, titol: 'El pis nou', text: '—Què, com va el pis nou?\n—Bé, però no és el que m’esperava. És lluminós i cèntric, i el preu no està malament. El que passa és que a sota hi ha un bar i fins a la una no hi ha manera de dormir.\n—I no n’has parlat amb l’amo?\n—Sí, i em va prometre que tancaria la terrassa a les onze. De moment ho compleix entre setmana, però els caps de setmana, res de res.\n—I et penses quedar?\n—Fins a l’estiu, segur. Després ja ho veurem.', p: [
+  { id: 'esc-b1-1', n: 'b1', audio: null, titol: 'El pis nou', text: '—Què, com va el pis nou?\n—Bé, però no és el que m’esperava. És lluminós i cèntric, i el preu no està malament. El que passa és que a sota hi ha un bar i fins a la una no hi ha manera de dormir.\n—I no n’has parlat amb l’amo del bar?\n—Sí, i em va prometre que tancaria la terrassa a les onze. De moment ho compleix entre setmana, però els caps de setmana, res de res.\n—I et penses quedar?\n—Fins a l’estiu, segur. Després ja ho veurem.', p: [
     ['Què no li agrada del pis?', 'El soroll del bar.', 'El preu.', 'Que és massa fosc.'],
     ['Què ha fet l’amo del bar?', 'Ha complert la promesa només en part.', 'No ha volgut parlar-ne.', 'Ha tancat la terrassa del tot.'],
     ['Què pensa fer?', 'Quedar-s’hi uns mesos i després decidir.', 'Marxar tan aviat com pugui.', 'Quedar-s’hi per sempre.']] },
