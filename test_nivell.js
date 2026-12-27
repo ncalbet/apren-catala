@@ -74,7 +74,7 @@ const PREGUNTES = [
   T('b1-14', 2, 'orto', 'Ahir vaig veure la ___ del segon a la botiga.', ['veïna', 'veina', 'veína', 'beïna'], 'dièresi'),
   T('b1-15', 2, 'gram', 'He buscat les claus pertot arreu, però no són ___.', ['enlloc', 'mai', 'gens', 'algun lloc'], '«enlloc»'),
   T('b1-16', 3, 'gram', 'El pa? ___ al forn de la cantonada, que és molt bo.', ['Compra’l', 'Compra-lo', 'Compra-el', 'Compra-ho'], 'pronom darrere del verb'),
-  E('b1-20', 2, 'gram', 'Aquesta catedral va ser ___ (construir) al segle XIV.', ['construïda'], 'participi de la passiva'),
+  E('b1-20', 3, 'gram', 'Aquesta catedral va ser ___ (construir) al segle XIV.', ['construïda'], 'participi de la passiva'),
 
   // ── B2 ──
   E('b2-01', 1, 'gram', 'Dubto que el projecte ___ (estar) acabat abans de l’estiu.', ['estigui'], 'subjuntiu de dubte', ['estiga']),
@@ -93,6 +93,7 @@ const PREGUNTES = [
   T('b2-17', 1, 'gram', 'Com més hi penso, ___ ho entenc.', ['menys', 'tan', 'tant', 'gens'], 'comparatiu proporcional: «com més…, menys…»'),
   E('b2-15', 3, 'gram', 'T’ho explicaré tan bon punt ___ (acabar, jo) la feina.', ['acabi', 'hagi acabat', 'acabaré', 'hauré acabat'], '«tan bon punt» amb valor de futur', ['acabe', 'haja acabat']),
   E('b2-16', 2, 'gram', 'Quan ho ___ (haver, vosaltres) llegit, en parlarem.', ['hàgiu', 'hagueu', 'haureu'], '«quan» amb perfet', ['hàgeu']),
+  E('b2-18', 3, 'gram', 'El client vol que ho ___ (resoldre, nosaltres) abans de divendres.', ['resolguem', 'hàgim resolt', 'haguem resolt'], 'subjuntiu irregular', ['hàgem resolt']),
 
   // ── C1 ──
   E('c1-01', 1, 'gram', 'No conec ningú que ho ___ (saber) fer millor que ell.', ['sàpiga'], 'subjuntiu en relativa', ['sàpia']),
@@ -109,7 +110,6 @@ const PREGUNTES = [
   T('c1-12', 3, 'gram', 'El comitè, els membres ___ s’escullen per sorteig, es reunirà dilluns.', ['del qual', 'dels quals', 'que', 'el qual'], 'relatiu possessiu'),
   T('c1-13', 2, 'lex', 'El contracte es pot ___ amb un avís previ de trenta dies.', ['rescindir', 'prescindir', 'escindir', 'rescatar'], 'lèxic administratiu'),
   T('c1-14', 3, 'gram', '___ ens n’havien advertit, no vam prendre cap mesura.', ['Si bé', 'Ni que', 'Malgrat', 'Tot i'], 'concessiva amb indicatiu'),
-  E('c1-19', 2, 'gram', 'El client vol que ho ___ (resoldre, nosaltres) abans de divendres.', ['resolguem'], 'subjuntiu irregular'),
   T('c1-16', 1, 'lex', 'Les dues versions són ___: no poden ser certes alhora.', ['contradictòries', 'redundants', 'anàlogues', 'complementàries'], 'precisió lèxica'),
   T('c1-17', 2, 'gram', 'Quina frase és correcta en un text formal?', ['L’autobús va bolcar i tres persones van resultar ferides.', 'L’autobús va bolcar, resultant ferides tres persones.', 'L’autobús va bolcar, tot resultant ferides tres persones.', 'L’autobús va bolcar, essent ferides tres persones.'], 'gerundi de posterioritat'),
 ];
