@@ -8,7 +8,8 @@
 // index.html el carrega, darrere de test_nivell.js (que li deixa les pantalles), només quan algú
 // l'obre (obreTestFinal). La targeta del nivell i la medalla són a index.html.
 // Aquest fitxer és la font única del banc: Catala/TestNivell/fes_revisio_final.cjs en fa el .md.
-const TestFinal = (() => {
+// «var» i no «const»: si peta en carregar-se, un «const» no es pot tornar a declarar, i el botó quedaria mort.
+var TestFinal = (() => {
 // ── EL BANC ──
 // Preguntes que no surten ni a la pràctica ni als tests de nivell. Cada PLAÇA té un id (queda desat
 // amb les respostes: no es canvia), un tema (null: lectura), el punt que mira i les seves variants,

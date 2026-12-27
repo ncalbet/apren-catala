@@ -12,7 +12,8 @@
 // Fa servir d'index.html: tx, langTx, TRADUCCIONS, progress, saveProgress, _testObert,
 // _testPendent, mostraBenvinguda, onbTriaRecorregut, modalTriaRecorregut, onbTotsNivells,
 // obreTriaRecorregut, recorregutsVisibles, aturaAudio, _audio, _senseAudio i _dadesDe.
-const TestNivell = (() => {
+// «var» i no «const»: si peta en carregar-se, un «const» no es pot tornar a declarar, i el botó quedaria mort.
+var TestNivell = (() => {
 // ── EL BANC ──
 //   n: nivell (a1…c1); d: 1 fàcil, 2 mitjana, 3 difícil dins del nivell (estimat, sense dades encara)
 //   area: gram | lex | orto; op: opcions, LA PRIMERA ÉS LA BONA (es barregen en pintar-les)
