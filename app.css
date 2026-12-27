@@ -587,5 +587,8 @@
     .tn-niv i.fet { background:var(--border);color:var(--text-soft); }
     .tn-niv i.ara { background:var(--heading);border-color:var(--heading);color:var(--card);font-weight:500; }
     .tn-fila { margin-bottom:16px; }
+    .tn-fila .tn-barra { margin-top:7px; }
+    .tn-minim { font-size:14px;color:var(--muted); }
+    .tn-punts { font-family:'Fraunces',serif;font-size:34px;font-weight:600;color:var(--heading);margin:0 0 10px; }
     .tn-fila b { font-weight:500;font-size:15px;color:var(--heading); }
     .tn-fila ul { margin:4px 0 0;padding-left:20px;font-size:15px;line-height:1.6;color:var(--text-soft); }
