@@ -549,3 +549,43 @@
     .joc-barra { height:100%;background:#2563eb;border-radius:0 4px 4px 0; }
     [data-theme="dark"] .joc-barra { background:#3b82f6; }
     .joc-barra-n { width:28px;flex-shrink:0;text-align:right; }
+    /* Els tests de nivell (test_nivell.js), a pantalla completa. */
+    .tn-fons { position:fixed;inset:0;z-index:10000;overflow-y:auto;background:var(--bg);color:var(--text); }
+    .tn { max-width:440px;margin:0 auto;padding:14px 16px 28px;box-sizing:border-box;outline:none; }
+    .tn h1 { font-family:'Fraunces',serif;font-weight:600;font-size:25px;line-height:1.25;color:var(--heading);margin:0 0 10px; }
+    .tn h2 { font-family:'Fraunces',serif;font-weight:600;font-size:19px;line-height:1.3;color:var(--heading);margin:0 0 10px; }
+    .tn-dalt { display:flex;align-items:center;gap:12px;margin-bottom:22px; }
+    .tn-dalt.tn-sol { margin-bottom:10px; }
+    .tn-x { width:44px;height:44px;margin:-6px -8px -6px -12px;background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer; }
+    .tn-barra { flex:1;height:8px;border-radius:4px;background:var(--border);overflow:hidden; }
+    .tn-barra i { display:block;height:100%;background:var(--heading);border-radius:4px; }
+    .tn-compte { font-size:13px;color:var(--muted);min-width:44px;text-align:right; }
+    .tn-part { font-size:13px;color:var(--muted);margin-bottom:6px; }
+    .tn-consigna { font-size:15px;line-height:1.45;color:var(--text-soft);margin-bottom:16px; }
+    .tn-frase { font-size:20px;line-height:1.5;color:var(--heading);margin-bottom:24px; }
+    .tn-frase.tn-petita { font-size:17px;margin-bottom:14px; }
+    .tn-buit { display:inline-block;min-width:58px;height:1em;border-bottom:2px solid var(--heading);vertical-align:baseline; }
+    .tn .tn-op { display:block;width:100%;text-align:left;font-size:16px;line-height:1.4;padding:13px 15px;margin:0 0 9px; }
+    .tn .tn-bot { width:100%;font-size:15px;padding:13px 14px;margin:0 0 9px; }
+    .tn-nose { display:block;width:100%;background:none;border:0;color:var(--muted);font:inherit;font-size:15px;text-decoration:underline;padding:13px;cursor:pointer; }
+    .tn-camp { width:100%;box-sizing:border-box;font:inherit;font-size:18px;padding:12px 14px;border:1.5px solid var(--c1-line);border-radius:10px;background:var(--card);color:var(--text);margin-bottom:12px; }
+    .tn-caixa { background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;font-size:16px;line-height:1.6;margin-bottom:18px; }
+    .tn-caixa.tn-oberta { line-height:2.05; }
+    .tn-caixa.tn-so { text-align:center; }
+    .tn-caixa .tn-nota { display:block;margin:8px 0 0; }
+    .tn-nopuc { font-size:13px;padding:10px 0 0; }
+    .tn-mig { white-space:nowrap; }
+    .tn-mig input { font:inherit;font-size:16px;line-height:1.2;letter-spacing:1px;border:0;border-bottom:2px solid var(--heading);border-radius:0;background:transparent;color:var(--text);padding:2px 0 1px; }
+    .tn-mig input::placeholder { color:var(--muted);opacity:.75; }
+    .tn-p { font-size:15px;line-height:1.55;color:var(--text-soft);margin:0 0 14px; }
+    .tn-nota { font-size:13px;line-height:1.5;color:var(--muted);margin:0 0 18px; }
+    .tn-tria { display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--c1-line);border-radius:14px;padding:15px 16px;margin:0 0 12px;cursor:pointer;font:inherit;color:var(--text); }
+    .tn-tria b { display:block;font-size:17px;font-weight:500;color:var(--heading); }
+    .tn-tria span { display:block;font-size:14px;line-height:1.45;color:var(--text-soft);margin-top:3px; }
+    .tn-niv { display:flex;gap:5px;margin:8px 0 14px; }
+    .tn-niv i { flex:1;font-style:normal;text-align:center;font-size:13px;padding:7px 0;border-radius:8px;border:1px solid var(--border);color:var(--muted); }
+    .tn-niv i.fet { background:var(--border);color:var(--text-soft); }
+    .tn-niv i.ara { background:var(--heading);border-color:var(--heading);color:var(--card);font-weight:500; }
+    .tn-fila { margin-bottom:16px; }
+    .tn-fila b { font-weight:500;font-size:15px;color:var(--heading); }
+    .tn-fila ul { margin:4px 0 0;padding-left:20px;font-size:15px;line-height:1.6;color:var(--text-soft); }
