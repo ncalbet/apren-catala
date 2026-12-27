@@ -22,6 +22,7 @@ const ASSETS_TO_CACHE = [
   './joc.js',
   './nadal.js',
   './test_nivell.js',
+  './test_final.js',
   './firebase.js'
 ];
 

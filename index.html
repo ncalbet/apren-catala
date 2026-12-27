@@ -640,6 +640,8 @@ const TRADUCCIONS = {
     totsNivells: 'Ver todos los niveles',
     testBoto: 'No lo sé: ayúdame a elegir', testBotoSub: 'Un test de 4 minutos',
     testNoCarrega: 'No se ha podido cargar el test. Comprueba la conexión y vuelve a intentarlo.',
+    tfTargeta: 'Test de final del {n}', tfTargetaSub: '{t} preguntas, unos 20 minutos', tfTargetaProvat: 'Ya has probado todos los ejercicios. Mira si dominas el nivel.',
+    tfTargetaMig: 'Lo tienes a medias: {n} de {t} preguntas', tfTargetaPassat: 'Superado', tfTargetaUltima: 'La última vez: {s} de {t}',
     objPerfil: 'En el reto diario te saldrán más a menudo ejercicios relacionados.',
     testPerfil: '¿Qué nivel tengo? Haz el test',
     benvingudaNota: 'Los ejercicios están en catalán. La teoría del A1 también la tienes en español.',
@@ -975,6 +977,8 @@ const TRADUCCIONS = {
     totsNivells: 'See all levels',
     testBoto: 'Not sure? Help me choose', testBotoSub: 'A 4-minute test',
     testNoCarrega: "The test couldn't be loaded. Check your connection and try again.",
+    tfTargeta: '{n} final test', tfTargetaSub: '{t} questions, about 20 minutes', tfTargetaProvat: "You've tried all the exercises. See if you've mastered the level.",
+    tfTargetaMig: 'In progress: {n} of {t} questions', tfTargetaPassat: 'Passed', tfTargetaUltima: 'Last time: {s} out of {t}',
     objPerfil: 'Related exercises will come up more often in your daily challenge.',
     testPerfil: "What's my level? Take the test",
     benvingudaNota: 'The exercises are in Catalan. The A1 theory is also available in English.',
@@ -1446,7 +1450,7 @@ function esDeLObjectiu(q) {
 // ══ TESTS DE NIVELL (decisió de l'usuari, 27/12/2026) ══
 // Opcionals: proposen un nivell per començar a qui no el sap. Tot és a test_nivell.js, que només
 // es carrega quan algú els obre. Aquí hi ha els botons que hi porten i el que n'ha de saber l'app.
-let _testObert = false;     // el test és a sobre de tot: Enrere el tanca
+let _testObert = false;     // true, o 'final': el test és a sobre de tot, i Enrere el tanca
 let _testPendent = false;   // hi ha una proposta i encara no s'ha triat nivell
 let _testScript = null;     // mentre es baixa test_nivell.js
 function testBotoHTML() {
@@ -1455,14 +1459,50 @@ function testBotoHTML() {
       <span style="display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:2px;">${tx('testBotoSub', 'Un test de 4 minuts')}</span>
     </button>`;
 }
-function obreTest(origen) {
-  if (typeof TestNivell !== 'undefined') return TestNivell.obre(origen);
+const TEST_FITXERS = { 'test_nivell.js': () => typeof TestNivell !== 'undefined', 'test_final.js': () => typeof TestFinal !== 'undefined' };
+function obreTest(origen) { carregaTest(['test_nivell.js'], () => TestNivell.obre(origen)); }
+function obreTestFinal(nivell) { carregaTest(['test_nivell.js', 'test_final.js'], () => TestFinal.obre(nivell)); }
+function carregaTest(fitxers, obre) {
   if (_testScript) return;   // un doble toc
+  const falta = fitxers.find(f => !TEST_FITXERS[f]());
+  if (!falta) return obre();
   _testScript = document.createElement('script');
-  _testScript.src = 'test_nivell.js';
-  _testScript.onload = () => { _testScript = null; TestNivell.obre(origen); };
+  _testScript.src = falta;
+  _testScript.onload = () => { if (!TEST_FITXERS[falta]()) return _testScript.onerror(); _testScript = null; carregaTest(fitxers, obre); };
   _testScript.onerror = () => { _testScript = null; showAlert(tx('testNoCarrega', "No s'ha pogut carregar el test. Comprova la connexió i torna-ho a provar."), idiomaApp()); };
   document.head.appendChild(_testScript);
+}
+// El test de final de nivell (27/12/2026): test_final.js. Es desa a progress.testsFinals[nivell]
+// l'últim resultat i el dia que es va passar; el que és a mitges, en aquest dispositiu.
+const TEST_FINAL_NIVELLS = ['a2'], TEST_FINAL_CLAU = 'cat_test_final_v1_', TEST_FINAL_DIES = 7, TEST_FINAL_PREGUNTES = 40;
+function testFinalDesat(nivell) {
+  const d = safeParse(TEST_FINAL_CLAU + nivell);
+  return d && Array.isArray(d.r) && Array.isArray(d.peces) && d.r.length && !(d.de && d.de !== _dadesDe) && Date.now() - d.quan <= 14 * 864e5 ? d : null;
+}
+// Els dies que falten per poder-lo repetir; 0 si ja es pot.
+function testFinalEspera(nivell) {
+  const u = (progress.testsFinals || {})[nivell];
+  if (!u) return 0;
+  const passats = Math.round((new Date(diaLocal() + 'T12:00') - new Date(u.dia + 'T12:00')) / 864e5);
+  return Math.max(0, Math.min(TEST_FINAL_DIES, TEST_FINAL_DIES - passats));
+}
+// La targeta, sempre a la pantalla del nivell: a baix de tot; o a dalt, si és a mitges o si ja
+// s'han provat tots els exercicis i es pot fer.
+function testFinalTargeta(level) {
+  if (!TEST_FINAL_NIVELLS.includes(level)) return { dalt: '', baix: '' };
+  const d = testFinalDesat(level), u = (progress.testsFinals || {})[level], n = TEST_FINAL_PREGUNTES, N = level.toUpperCase();
+  const punts = u && String(u.llengua + u.comprensio).replace('.', idiomaInterficie() === 'en' ? '.' : ',');
+  const provat = DATA[level].every(q => getMastery(q.id) > 0) && !(u && u.passat) && !testFinalEspera(level);
+  const sub = d ? txi('tfTargetaMig', `El tens a mitges: ${d.r.join('').length} de ${n} preguntes`, { n: d.r.join('').length, t: n })
+    : u && u.passat ? '🏅 ' + txi('tfTargetaPassat', 'Superat')
+    : u ? txi('tfTargetaUltima', `L'última vegada: ${punts} de ${n}`, { s: punts, t: n })
+    : provat ? txi('tfTargetaProvat', "Ja has provat tots els exercicis. Mira si domines el nivell.")
+    : txi('tfTargetaSub', `${n} preguntes, uns 20 minuts`, { t: n });
+  const h = destacat => `<button type="button" class="ct-btn secondary" id="test-final" onclick="obreTestFinal('${level}')" style="width:100%;text-align:left;line-height:1.35;padding:13px 15px;margin:${destacat ? '0 0 10px;border:2px solid var(--c1-line)' : '24px 0 0'};">
+        <span style="display:block;font-size:15px;font-weight:600;color:var(--heading);"><span aria-hidden="true">🎓</span>&nbsp; ${txi('tfTargeta', `Test de final ${level[0] === 'a' ? "de l'" : 'del '}${N}`, { n: N })}</span>
+        <span style="display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:2px;">${sub}</span>
+      </button>`;
+  return d || provat ? { dalt: h(true), baix: '' } : { dalt: '', baix: h(false) };
 }
 // La tria de nivell de la benvinguda, amagada mentre el test és a sobre.
 function mostraBenvinguda(si) {
@@ -2441,6 +2481,7 @@ function renderLevelMenu(level) {
   // Fase 2 (pas 2, 18/11): els textos de la pantalla, en l'idioma triat amb txi(). Els
   // temes, en català amb la glossa (nomTemaHTML). La descripció i les etapes es tradueixen
   // per nivell (nivellDesc_<nivell>, etapa_<nivell>_<k>); sense traducció, en català.
+  const testFinal = testFinalTargeta(level);
   const etapesHTML = etapesDe(level).map((e, i) => `
       <div style="font-size:13px;font-weight:700;color:var(--heading);margin:${i ? 22 : 4}px 0 10px;">${e.k === null ? txi('etapaAltres', e.nom) : txi(`etapa_${level}_${e.k}`, e.nom)}</div>
       <div class="ct-grid">${e.cats.map(c => cardDe(c, cats[c], !!seg && seg.cat === c)).join('')}</div>`).join('');
@@ -2461,8 +2502,10 @@ function renderLevelMenu(level) {
             <span style="display:block;font-size:12px;font-weight:400;opacity:0.85;margin-top:2px;">${nomTemaHTML(seg.cat)}</span>
           </button>`
         : `<div style="background:var(--accent-green-bg);color:var(--accent-green-text);border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:13px;font-weight:600;">✅ ${txi('recorregutFet', "Has fet tots els exercicis d'aquest recorregut. Ara toca repassar-los.")}</div>`}
+      ${testFinal.dalt}
       <button class="ct-btn secondary" style="width:100%;margin-bottom:20px;" onclick="startAllSession('${level}')">▶ ${txi('practicaTots', `Practicar tots els exercicis (${items.length})`, { n: items.length })}</button>
       ${etapesHTML}
+      ${testFinal.baix}
     </div>`;
 }
 // El nom d'un tema a la interfície traduïda (fase 2): en català i amb lang="ca", i amb la
@@ -4486,6 +4529,10 @@ function buildGrammarMedals() {
       }
     });
   });
+  // La del test de final: s'obre un cop passat i no es perd encara que després no surti bé.
+  medals.push({ id:'final_a2', level:'a2', icon:'🎓', name:"Test de final de l'A2",
+    desc:"Passa el test de final de l'A2.",
+    check: p => !!(((p.testsFinals || {}).a2 || {}).passat) });
   const b1cats = [...new Set((DATA.b1||[]).map(q => q.category))];
   b1cats.forEach(cat => {
     const th = THEORY[cat];
@@ -6688,7 +6735,7 @@ if (typeof DATA === 'undefined' || typeof THEORY === 'undefined') {
    Navega jeràrquicament: exercici→categoria, categoria→nivell,
    nivell/repàs/etc→inici. A l'inici no fa res (no tanca l'app). */
 function _goBack() {
-  if (_testObert) return TestNivell.tanca();
+  if (_testObert) return (_testObert === 'final' ? TestFinal : TestNivell).tanca();
   const s = _navState;
   if (s.screen === 'exercise') {
     saveActiveSession();
@@ -8054,6 +8101,15 @@ function fusionaProgres(aqui, nuvol) {
   }
   for (const k of ['celebratedLevels', 'capsulesVistes', 'xpReps']) {
     if (a[k] || b[k]) f[k] = { ...(altre[k] || {}), ...(recent[k] || {}) };
+  }
+  // El test de final: l'últim resultat, i el primer dia que es va passar.
+  if (a.testsFinals || b.testsFinals) {
+    const x = a.testsFinals || {}, y = b.testsFinals || {};
+    f.testsFinals = {};
+    for (const n of new Set([...Object.keys(x), ...Object.keys(y)])) {
+      const dos = [x[n], y[n]].filter(Boolean).sort((p, q) => (p.dia < q.dia ? 1 : p.dia > q.dia ? -1 : 0));
+      f.testsFinals[n] = { ...dos[0], passat: dos.map(z => z.passat).filter(Boolean).sort()[0] || null };
+    }
   }
   if (Array.isArray(a.celebratedAch) || Array.isArray(b.celebratedAch)) {
     f.celebratedAch = [...new Set([...(a.celebratedAch || []), ...(b.celebratedAch || [])])];

@@ -346,13 +346,17 @@ function desat() {
   } catch (e) { return null; }
 }
 
-function obre(des_de) {
-  origen = des_de; _testObert = true;
+// La capa a pantalla completa. test_final.js també la fa servir, amb les peces d'«eines».
+function capa(titol) {
   el('test-overlay')?.remove();
   const o = document.createElement('div');
   o.id = 'test-overlay'; o.className = 'tn-fons';
-  o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', tx('testTitol', 'Quin nivell tinc?'));
+  o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', titol);
   document.body.appendChild(o);
+}
+function obre(des_de) {
+  origen = des_de; _testObert = true;
+  capa(tx('testTitol', 'Quin nivell tinc?'));
   mostraBenvinguda(false);
   pintaInici();
 }
@@ -368,15 +372,19 @@ function pinta(h) {
   o.scrollTop = 0; des = Date.now();
   el('tn-cos')?.focus?.({ preventScroll: true });
 }
-const creu = () => `<button type="button" class="tn-x" onclick="TestNivell.tanca()" aria-label="${tx('testTanca', 'Tanca el test')}">✕</button>`;
+const creu = (qui = 'TestNivell') => `<button type="button" class="tn-x" onclick="${qui}.tanca()" aria-label="${tx('testTanca', 'Tanca el test')}">✕</button>`;
 function dalt(n = 1) {
-  const f = fetes(t), tot = TOTAL[t.tipus], num = n > 1 ? `${f + 1}–${f + n}` : f + 1;
-  return `<div class="tn-dalt">${creu()}<div class="tn-barra" role="progressbar" aria-valuemin="0" aria-valuenow="${f}" aria-valuemax="${tot}"><i style="width:${100 * f / tot}%"></i></div><div class="tn-compte">${tx('testCompte', `${num} de ${tot}`, { n: num, t: tot })}</div></div>`;
+  const f = fetes(t);
+  return barra(f, TOTAL[t.tipus], n > 1 ? `${f + 1}–${f + n}` : f + 1);
+}
+function barra(f, tot, num, qui) {
+  return `<div class="tn-dalt">${creu(qui)}<div class="tn-barra" role="progressbar" aria-valuemin="0" aria-valuenow="${f}" aria-valuemax="${tot}"><i style="width:${100 * f / tot}%"></i></div><div class="tn-compte">${tx('testCompte', `${num} de ${tot}`, { n: num, t: tot })}</div></div>`;
 }
 const part = s => (t.tipus === 'llarg' ? `<div class="tn-part">${s}</div>` : '');
-const noHoSe = f => `<button type="button" class="tn-nose" onclick="TestNivell.${f}(-1)">${tx('testNoHoSe', 'No ho sé')}</button>`;
-const llistaOpcions = f => opcions.map((o, i) => `<button type="button" class="ct-btn secondary tn-op" lang="ca" onclick="TestNivell.${f}(${i})">${esc(o)}</button>`).join('');
+const noHoSe = (f, qui = 'TestNivell') => `<button type="button" class="tn-nose" onclick="${qui}.${f}(-1)">${tx('testNoHoSe', 'No ho sé')}</button>`;
+const llistaOpcions = (f, ops = opcions, qui = 'TestNivell') => ops.map((o, i) => `<button type="button" class="ct-btn secondary tn-op" lang="ca" onclick="${qui}.${f}(${i})">${esc(o)}</button>`).join('');
 const boto = (text, accio, classe = 'secondary') => `<button type="button" class="ct-btn ${classe} tn-bot" onclick="${accio}">${text}</button>`;
+const campEscriu = (qui = 'TestNivell') => `<input class="tn-camp" id="tn-camp" lang="ca" aria-label="${tx('testLaTeva', 'La teva resposta')}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter')${qui}.escriu()">${boto(tx('testSeguent', 'Següent'), `${qui}.escriu()`, 'primary')}`;
 
 function pintaInici() {
   const d = desat(), n = d ? d.r.reduce((s, [, c]) => s + c.length, 0) : 0;
@@ -403,7 +411,8 @@ function avança() {
 }
 function apuntaIsegueix(codis) { contesta(t, ara.q, codis); desa(); avança(); }
 // Un doble toc no pot respondre també la pregunta següent, que surt al mateix lloc.
-const massaAviat = () => !t || !ara || Date.now() - des < 300;
+const tocMassaAviat = () => Date.now() - des < 300;
+const massaAviat = () => !t || !ara || tocMassaAviat();
 const barreja = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 
 function pintaPregunta() {
@@ -412,7 +421,7 @@ function pintaPregunta() {
   const consigna = !q.text.includes('___') ? '' : tria ? tx('testQueHiVa', 'Què hi va?') : tx('testEscriu', 'Escriu el que falta. Entre parèntesis tens la paraula de partida.');
   pinta(dalt() + part(tx('testPart1', 'Part 1 de 3 · Gramàtica i vocabulari')) + (consigna ? `<div class="tn-consigna">${consigna}</div>` : '')
     + `<div class="tn-frase" lang="ca">${esc(q.text).replace('___', '<span class="tn-buit"></span>')}</div>`
-    + (tria ? llistaOpcions('tria') : `<input class="tn-camp" id="tn-camp" lang="ca" aria-label="${tx('testLaTeva', 'La teva resposta')}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter')TestNivell.escriu()">${boto(tx('testSeguent', 'Següent'), 'TestNivell.escriu()', 'primary')}`)
+    + (tria ? llistaOpcions('tria') : campEscriu())
     + noHoSe('tria'));
   if (!tria) el('tn-camp')?.focus?.();
 }
@@ -504,7 +513,8 @@ function pintaResultat(p) {
 function tria1(id) { const o = origen; tanca(); if (o === 'onb') onbTriaRecorregut(id); else modalTriaRecorregut(id); }
 function altre() { const o = origen; tanca(); if (o === 'onb') onbTotsNivells(); else obreTriaRecorregut(); }
 
-return { obre, tanca, comenca, continua, afina, tria, escriu, mitges, triaText, so, sense, tria1, altre,
+return { eines: { NOTES, codi, barreja, esc, el, boto, creu, barra, noHoSe, llistaOpcions, campEscriu, capa, pinta, massaAviat: tocMassaAviat },
+  obre, tanca, comenca, continua, afina, tria, escriu, mitges, triaText, so, sense, tria1, altre,
   // Per a les proves i les eines de Catala/TestNivell:
   PREGUNTES, MITGES, LECTURES, ESCOLTES, NIVELLS, TOTAL, difDe, encert, proposta, nouTest, pas, contesta, refes, resultat, codi, fetes,
   estat: () => ({ t, ara, opcions, bones }), rellotge: v => { des = v; } };
