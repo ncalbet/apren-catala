@@ -638,15 +638,10 @@ const TRADUCCIONS = {
     objParlar: 'Para hablarlo cada día', objEscriure: 'Para escribirlo mejor',
     objExamen: 'Para preparar un examen', objAltre: 'Para otra cosa',
     totsNivells: 'Ver todos los niveles',
-    provaBoto: 'No lo sé: ayúdame a elegir', provaBotoSub: 'Unas cuantas preguntas', provaTanca: 'Cerrar la prueba',
-    provaPregunta: 'Pregunta {n}', provaParaula: '¿Qué palabra va en el hueco?', provaOpcio: '¿Qué opción va en el hueco?', provaNoHoSe: 'No lo sé',
-    provaProposem: 'Te proponemos el {n}', provaComenca: 'Empezar por el {n}', provaAltre: 'Elegir otro nivel',
-    provaFins: 'Has resuelto bien las preguntas del {a}, y las del {n} ya te han costado más.',
-    provaTot: 'Has resuelto bien las preguntas del {n}, el nivel más alto.',
-    provaBase: 'Las preguntas del A2 todavía te han costado: con el {n} cogerás una buena base.',
-    provaOrienta: 'Es una orientación para empezar, no un certificado de nivel.',
+    testBoto: 'No lo sé: ayúdame a elegir', testBotoSub: 'Un test de 4 minutos',
+    testNoCarrega: 'No se ha podido cargar el test. Comprueba la conexión y vuelve a intentarlo.',
     objPerfil: 'En el reto diario te saldrán más a menudo ejercicios relacionados.',
-    provaPerfil: '¿Qué nivel me va bien? Haz la prueba',
+    testPerfil: '¿Qué nivel tengo? Haz el test',
     benvingudaNota: 'Los ejercicios están en catalán. La teoría del A1 también la tienes en español.',
     seguent: 'Siguiente →',
     comencem: '¡Empecemos! 🚀',
@@ -977,15 +972,10 @@ const TRADUCCIONS = {
     objParlar: 'To speak it every day', objEscriure: 'To write it better',
     objExamen: 'To prepare for an exam', objAltre: 'Something else',
     totsNivells: 'See all levels',
-    provaBoto: 'Not sure? Help me choose', provaBotoSub: 'A few questions', provaTanca: 'Close the test',
-    provaPregunta: 'Question {n}', provaParaula: 'Which word fits?', provaOpcio: 'Which option fits?', provaNoHoSe: "I don't know",
-    provaProposem: 'We suggest {n}', provaComenca: 'Start with {n}', provaAltre: 'Choose another level',
-    provaFins: 'You did well on the {a} questions, and the {n} ones were harder for you.',
-    provaTot: 'You did well on the {n} questions, the highest level.',
-    provaBase: 'The A2 questions were still hard for you: {n} will give you a good foundation.',
-    provaOrienta: "It's a guide to get you started, not a level certificate.",
+    testBoto: 'Not sure? Help me choose', testBotoSub: 'A 4-minute test',
+    testNoCarrega: "The test couldn't be loaded. Check your connection and try again.",
     objPerfil: 'Related exercises will come up more often in your daily challenge.',
-    provaPerfil: 'Which level suits me? Take the test',
+    testPerfil: "What's my level? Take the test",
     benvingudaNota: 'The exercises are in Catalan. The A1 theory is also available in English.',
     seguent: 'Next →',
     comencem: "Let's get started! 🚀",
@@ -1449,125 +1439,31 @@ function esDeLObjectiu(q) {
   const temes = o.temes[q.id.split('-')[0]];
   return temes ? temes.includes(q.category) : o.tipus.includes(q.type);
 }
-// ══ PROVA DE NIVELL (decisió de l'usuari, 26/12/2026) ══
-// Opcional i curta: proposa un nivell per començar a qui no el sap. No és cap certificat, no
-// dona XP ni domini i no ensenya les solucions, perquè les preguntes són exercicis del corpus.
-// 5 preguntes per nivell, de menys a més difícils: amb 4 encerts es passa al següent i amb 2
-// errors s'atura. Per atzar, amb tres opcions, un nivell es passa un 5 % de les vegades.
-// Comença per l'A2, o pel B1 amb l'objectiu d'escriure o d'un examen; si el B1 no surt, l'A2.
-const PROVA_ENCERTS = 4, PROVA_ERRORS = 2;
-const PROVA_NIVELLS = ['a2', 'b1', 'b2', 'c1'];
-const PROVA = {
-  a2: ['a2-pi1', 'a2-ses2', 'a2-pas4', 'a2-pfa1', 'a2-pfa4'],
-  b1: ['b1-ip9', 'b1-pf1', 'b1-sub1', 'b1-prep3', 'b1-rv3'],
-  b2: ['b2-con6', 'b2-pfb3', 'b2-prep5', 'b2-prep1', 'b2-int2'],
-  c1: ['c1-sa8', 'c1-rel1', 'c1-pf3', 'c1-sa6', 'c1-ff4'],
-};
-let _prova = null;          // la prova oberta
-let _provaPendent = false;  // hi ha una proposta i encara no s'ha triat nivell
-function provaBotoHTML() {
-  return `<button type="button" class="ct-btn secondary" id="onb-prova" onclick="obreProva('onb')" style="width:100%;margin:0 0 14px;text-align:left;padding:11px 14px;border-style:dashed;line-height:1.35;">
-      <span style="display:block;font-size:14px;font-weight:600;color:var(--heading);"><span aria-hidden="true">🧭</span>&nbsp; ${tx('provaBoto', "No ho sé: ajuda'm a triar")}</span>
-      <span style="display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:2px;">${tx('provaBotoSub', 'Unes quantes preguntes')}</span>
+// ══ TESTS DE NIVELL (decisió de l'usuari, 27/12/2026) ══
+// Opcionals: proposen un nivell per començar a qui no el sap. Tot és a test_nivell.js, que només
+// es carrega quan algú els obre. Aquí hi ha els botons que hi porten i el que n'ha de saber l'app.
+let _testObert = false;     // el test és a sobre de tot: Enrere el tanca
+let _testPendent = false;   // hi ha una proposta i encara no s'ha triat nivell
+let _testScript = null;     // mentre es baixa test_nivell.js
+function testBotoHTML() {
+  return `<button type="button" class="ct-btn secondary" id="onb-test" onclick="obreTest('onb')" style="width:100%;margin:0 0 14px;text-align:left;padding:11px 14px;border-style:dashed;line-height:1.35;">
+      <span style="display:block;font-size:14px;font-weight:600;color:var(--heading);"><span aria-hidden="true">🧭</span>&nbsp; ${tx('testBoto', "No ho sé: ajuda'm a triar")}</span>
+      <span style="display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:2px;">${tx('testBotoSub', 'Un test de 4 minuts')}</span>
     </button>`;
 }
-function obreProva(origen) {
-  const inici = ['escriure', 'examen'].includes(progress.objectiu) ? 'b1' : 'a2';
-  _prova = { origen, inici, nivell: inici, k: 0, n: 1, notes: { [inici]: { be: 0, mal: 0 } }, des: 0 };
-  document.getElementById('prova-overlay')?.remove();
-  const el = document.createElement('div');
-  el.id = 'prova-overlay';
-  el.setAttribute('role', 'dialog');
-  el.setAttribute('aria-modal', 'true');
-  el.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.65);z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;';
-  document.body.appendChild(el);
-  mostraBenvinguda(false);
-  pintaProva();
+function obreTest(origen) {
+  if (typeof TestNivell !== 'undefined') return TestNivell.obre(origen);
+  if (_testScript) return;   // un doble toc
+  _testScript = document.createElement('script');
+  _testScript.src = 'test_nivell.js';
+  _testScript.onload = () => { _testScript = null; TestNivell.obre(origen); };
+  _testScript.onerror = () => { _testScript = null; showAlert(tx('testNoCarrega', "No s'ha pogut carregar el test. Comprova la connexió i torna-ho a provar."), idiomaApp()); };
+  document.head.appendChild(_testScript);
 }
-// La tria de nivell de la benvinguda, amagada mentre la prova és a sobre.
+// La tria de nivell de la benvinguda, amagada mentre el test és a sobre.
 function mostraBenvinguda(si) {
   const onb = document.getElementById('onboarding-overlay');
   if (onb) onb.style.display = si ? 'flex' : 'none';
-}
-function tancaProva() {
-  _prova = null;
-  document.getElementById('prova-overlay')?.remove();
-  mostraBenvinguda(true);
-}
-function provaTargeta(cos) {
-  document.getElementById('prova-overlay').innerHTML = `<div${langTx()} style="position:relative;background:var(--card);border-radius:22px;padding:28px 20px 24px;max-width:380px;width:100%;max-height:calc(100vh - 40px);overflow-y:auto;text-align:center;">
-    <button type="button" onclick="tancaProva()" aria-label="${tx('provaTanca', 'Tanca la prova')}" style="position:absolute;top:8px;right:8px;width:40px;height:40px;background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;">✕</button>
-    ${cos}
-  </div>`;
-}
-function pintaProva() {
-  const q = findExerciseById(PROVA[_prova.nivell][_prova.k]);
-  // Una frase per completar, amb la consigna traduïda; si no n'hi ha, l'enunciat de l'exercici.
-  const buit = (q.text || '').includes('___');
-  const consigna = q.options.some(o => o.includes(' ')) ? tx('provaOpcio', 'Quina opció hi va?') : tx('provaParaula', 'Quina paraula hi va?');
-  _prova.des = Date.now();
-  provaTargeta(`
-    <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">${tx('provaPregunta', `Pregunta ${_prova.n}`, { n: _prova.n })}</div>
-    ${buit ? `<div style="font-size:14px;color:var(--text-soft);margin-bottom:14px;">${consigna}</div>` : ''}
-    <div lang="ca" style="font-size:17px;line-height:1.55;color:var(--heading);margin-bottom:20px;text-align:left;">${buit ? q.text : q.question}</div>
-    ${q.options.map((o, i) => `<button type="button" class="ct-btn secondary" lang="ca" onclick="responProva(${i})" style="width:100%;margin:0 0 8px;text-align:left;font-size:15px;padding:11px 14px;">${o}</button>`).join('')}
-    <button type="button" onclick="responProva(-1)" style="display:block;width:100%;background:none;border:none;color:var(--muted);font-family:inherit;font-size:14px;text-decoration:underline;cursor:pointer;padding:10px;">${tx('provaNoHoSe', 'No ho sé')}</button>`);
-}
-function responProva(i) {
-  // Un doble toc no pot respondre també la pregunta següent, que surt al mateix lloc.
-  if (!_prova || Date.now() - _prova.des < 300) return;
-  const p = _prova, nota = p.notes[p.nivell];
-  if (i === findExerciseById(PROVA[p.nivell][p.k]).correct) nota.be++; else nota.mal++;
-  p.k++; p.n++;
-  const passa = nota.be >= PROVA_ENCERTS, falla = nota.mal >= PROVA_ERRORS;
-  if (!passa && !falla) return pintaProva();
-  const pos = PROVA_NIVELLS.indexOf(p.nivell);
-  const seg = PROVA_NIVELLS[passa ? pos + 1 : pos - 1];
-  if (seg && !p.notes[seg]) {
-    Object.assign(p, { nivell: seg, k: 0, notes: { ...p.notes, [seg]: { be: 0, mal: 0 } } });
-    return pintaProva();
-  }
-  acabaProva();
-}
-// El nivell proposat: el primer que no s'ha passat; si es passen tots, el C1; si no s'ha
-// passat ni l'A2, el primer recorregut que hi hagi (l'A1).
-function proposaNivell(notes) {
-  const passats = PROVA_NIVELLS.filter(n => notes[n] && notes[n].be >= PROVA_ENCERTS);
-  if (!passats.length) return recorregutsVisibles()[0].id;
-  return PROVA_NIVELLS[Math.min(PROVA_NIVELLS.indexOf(passats[passats.length - 1]) + 1, PROVA_NIVELLS.length - 1)];
-}
-function acabaProva() {
-  const { notes, inici } = _prova;
-  const id = proposaNivell(notes);
-  // Es desa per saber si la prova encerta: el nivell proposat, els encerts i el que es tria.
-  progress.provaNivell = { dia: diaLocal(), inici, proposat: id, triat: null, notes };
-  _provaPendent = true;
-  saveProgress();
-  const N = id.toUpperCase(), vocal = N[0] === 'A';
-  const pos = PROVA_NIVELLS.indexOf(id), abans = pos > 0 ? PROVA_NIVELLS[pos - 1].toUpperCase() : '';
-  const de = x => (x[0] === 'A' ? "de l'" : 'del ') + x;
-  const badge = `<span class="ct-badge ${id}" lang="ca" style="font-size:18px;vertical-align:middle;">${N}</span>`;
-  const passatTot = notes[id] && notes[id].be >= PROVA_ENCERTS;
-  const motiu = passatTot ? tx('provaTot', `Has resolt bé les preguntes del ${N}, el nivell més alt.`, { n: N })
-    : abans ? tx('provaFins', `Has resolt bé les preguntes ${de(abans)}, i les ${de(N)} ja t'han costat més.`, { a: abans, n: N })
-    : tx('provaBase', `Les preguntes de l'A2 encara t'han costat: amb ${vocal ? "l'" : 'el '}${N} agafaràs una bona base.`, { n: N });
-  provaTargeta(`
-    <div style="font-size:52px;margin-bottom:12px;" aria-hidden="true">🧭</div>
-    <div style="font-family:'Fraunces',serif;font-size:24px;color:var(--heading);margin-bottom:12px;">${tx('provaProposem', `Et proposem ${vocal ? "l'" : 'el '}${badge}`, { n: badge })}</div>
-    <p style="font-size:14px;color:var(--text-soft);line-height:1.6;margin:0 0 8px;">${motiu}</p>
-    <p style="font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 22px;">${tx('provaOrienta', 'És una orientació per començar, no un certificat de nivell.')}</p>
-    <button type="button" class="ct-btn primary" id="prova-comenca" onclick="provaComenca('${id}')" style="width:100%;margin:0 0 8px;font-size:14px;padding:11px 14px;">${tx('provaComenca', `Comença ${vocal ? "per l'" : 'pel '}${N}`, { n: N })}</button>
-    <button type="button" class="ct-btn secondary" onclick="provaAltre()" style="width:100%;margin:0;font-size:14px;padding:11px 14px;">${tx('provaAltre', 'Tria un altre nivell')}</button>`);
-}
-function provaComenca(id) {
-  const { origen } = _prova;
-  tancaProva();
-  if (origen === 'onb') onbTriaRecorregut(id); else modalTriaRecorregut(id);
-}
-function provaAltre() {
-  const { origen } = _prova;
-  tancaProva();
-  if (origen === 'onb') onbTotsNivells(); else obreTriaRecorregut();
 }
 // Mida del repte diari de qui segueix un recorregut (la sessió d'avui).
 const REPTE_REPASSOS = 3;
@@ -1700,10 +1596,10 @@ function reptePerRefer() {
 }
 function triaRecorregut(id) {
   const nou = recorregutDe(id) ? id : null;
-  // El primer que es tria després de la prova de nivell, per comparar-ho amb la proposta.
-  if (_provaPendent) {
-    _provaPendent = false;
-    if (progress.provaNivell) progress.provaNivell.triat = nou || 'lliure';
+  // El primer que es tria després del test de nivell, per comparar-ho amb la proposta.
+  if (_testPendent) {
+    _testPendent = false;
+    if (progress.testNivell) progress.testNivell.triat = nou || 'lliure';
     saveProgress();
   }
   if (nou === progress.recorregut) return;
@@ -6344,7 +6240,7 @@ function renderOnboarding() {
         <div style="font-family:'Fraunces',serif;font-size:22px;color:var(--heading);margin-bottom:8px;line-height:1.25;">${tx('perOnComencar', 'Per on vols començar?')}</div>
         <p style="font-size:13px;color:var(--text-soft);line-height:1.6;margin-bottom:16px;">${tx('recorregutsExplicacio', 'Sempre pots entrar a qualsevol tema.')}</p>
         <div style="display:flex;gap:6px;justify-content:center;margin-bottom:16px;">${dots}</div>
-        ${provaBotoHTML()}
+        ${testBotoHTML()}
         ${recorregutOpcionsHTML('onbTriaRecorregut', true, tots ? null : (objectiuActiu() || {}).nivells)}
       </div>` : `
       <div${langTx()} style="background:var(--card);border-radius:22px;padding:40px 28px 32px;max-width:360px;width:100%;max-height:calc(100vh - 40px);overflow-y:auto;text-align:center;animation:popIn 0.35s cubic-bezier(0.34,1.56,0.64,1);">
@@ -6599,7 +6495,7 @@ function triaIdiomaInicial(id) {
   obrePantallaInicial();
 }
 // Al Perfil, per a tothom: és on la troba qui ja feia servir l'app.
-// L'objectiu i la prova de nivell, al Perfil (26/12/2026): qui ja feia servir l'app no havia vist
+// L'objectiu i el test de nivell, al Perfil (26/12/2026): qui ja feia servir l'app no havia vist
 // la pregunta de la benvinguda, i qui l'ha resposta pot canviar d'idea.
 function objectiuPerfilHTML() {
   const actual = (objectiuActiu() || {}).id;
@@ -6607,7 +6503,7 @@ function objectiuPerfilHTML() {
         <div style="font-family:'Fraunces',serif;font-size:18px;color:var(--heading);margin-bottom:6px;"><svg class="ct-hico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg> ${tx('objPregunta', 'Per a què vols el català?')}</div>
         <p style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:12px;">${tx('objPerfil', 'Al repte diari et sortiran més sovint exercicis que hi tenen a veure.')}</p>
         ${OBJECTIUS.map(o => `<button type="button" class="ct-btn ${o.id === actual ? 'primary' : 'secondary'}" aria-pressed="${o.id === actual}" onclick="canviaObjectiu('${o.id}')" style="width:100%;margin:0 0 8px;text-align:left;font-size:14px;padding:10px 14px;"><span aria-hidden="true">${o.emoji}</span>&nbsp; ${o.text()}</button>`).join('')}
-        <button type="button" class="ct-btn secondary" id="perfil-prova" onclick="obreProva('perfil')" style="width:100%;margin:10px 0 0;font-size:14px;padding:11px 14px;border-style:dashed;"><span aria-hidden="true">🧭</span>&nbsp; ${tx('provaPerfil', 'Quin nivell em va bé? Fes la prova')}</button>
+        <button type="button" class="ct-btn secondary" id="perfil-test" onclick="obreTest('perfil')" style="width:100%;margin:10px 0 0;font-size:14px;padding:11px 14px;border-style:dashed;"><span aria-hidden="true">🧭</span>&nbsp; ${tx('testPerfil', 'Quin nivell tinc? Fes el test')}</button>
       </div>`;
 }
 function canviaObjectiu(id) {
@@ -6788,7 +6684,7 @@ if (typeof DATA === 'undefined' || typeof THEORY === 'undefined') {
    Navega jeràrquicament: exercici→categoria, categoria→nivell,
    nivell/repàs/etc→inici. A l'inici no fa res (no tanca l'app). */
 function _goBack() {
-  if (_prova) return tancaProva();
+  if (_testObert) return TestNivell.tanca();
   const s = _navState;
   if (s.screen === 'exercise') {
     saveActiveSession();
