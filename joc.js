@@ -3,7 +3,7 @@
 // Dos reptes al dia (des del 21/12/2026): el 4×4 (16 paraules en 4 grups de 4) i el 3×3 (9
 // paraules en 3 grups de 3, més senzill). Tots dos amb 4 errors com a màxim (el quart acaba la
 // partida). Mana tenir menys errors; si hi ha empat, el temps. El rànquing del dia és un per
-// joc; el de la setmana, un de sol que suma tots dos (el 4×4 fins a 5 punts, el 3×3 fins a 3).
+// joc; el de la setmana, un de sol que suma tots dos (el 4×4 fins a 8 punts, el 3×3 fins a 5).
 // Totes les decisions: Catala/Documentacio/Producte/joc-diari.md.
 //
 // La mida surt sempre de la CLAU de la partida: 'AAAAMMDD' (o 'prova') és el 4×4 i
@@ -174,8 +174,11 @@ const JOC_TEXT_COMPARTIR = `${JOC_NOM}, el joc de paraules en català. Cada dia,
 // error l'acaba), t = segons, g = el registre d'intents. El temps, com a mínim JOC_TEMPS_MIN:
 // les regles no n'admeten menys, i una partida perduda de quatre tocs ràpids també s'ha de
 // poder desar (només hi perd: el temps desempata a favor de qui en fa menys).
+// n = grups trobats, només si no s'ha resolt (resolta, són tots): va al rànquing, perquè també
+// puntuen (28/12/2026). Al document privat no hi cal: són els intents menys els errors.
 function jocResultat(p) {
-  return { e: p.errors, t: Math.max(jocSegons(p) || 0, JOC_TEMPS_MIN), g: p.intents.slice() };
+  return { e: p.errors, t: Math.max(jocSegons(p) || 0, JOC_TEMPS_MIN), g: p.intents.slice(),
+           ...(p.errors >= JOC_ERRORS_MAX ? { n: p.trobats.length } : {}) };
 }
 
 // Refà una partida des del registre d'intents (la d'avui jugada en un altre dispositiu): el
@@ -217,18 +220,23 @@ function jocTotesLesSetmanes(avui = String(diaMadrid(Date.now()))) {
 }
 if (typeof window !== 'undefined') window.jocTotesLesSetmanes = jocTotesLesSetmanes;
 
-// Punts de la setmana per a cada partida (decisions del 4/12 i del 21/12). 4×4: 5 sense errors, 4
-// amb un, 3 amb dos, 2 amb tres i 1 si no es resol. 3×3: 3 sense errors, 2 amb un i 1 amb dos o
-// més o si no es resol (la mateixa regla: cada error en resta un, però en dona menys perquè no
-// sigui la via fàcil). Jugar sempre suma.
-const JOC_PUNTS = { 4: [5, 4, 3, 2, 1], 3: [3, 2, 1, 1, 1] };
-function jocPuntsDia(e, mida = 4) { return JOC_PUNTS[mida === 3 ? 3 : 4][Math.min(Math.max(e | 0, 0), JOC_ERRORS_MAX)]; }
+// Punts de cada partida (decisió del 28/12/2026, bústia #213: els grups trobats també puntuen
+// quan no es resol; abans, 5-4-3-2 i 1 si no es resolia). Resolta, segons els errors: 4×4, 8, 7, 6
+// i 5; 3×3, 5, 4, 3 i 3 (en dona menys perquè no sigui la via fàcil). Sense resoldre: 1 per jugar i
+// 1 per cada grup trobat, fins a 2 al 4×4 i 1 al 3×3 (amb un de més, l'últim ja surt sol). Resoldre
+// sempre val més. «n» no hi és als resultats que ha desat una versió vella de l'app: compten 0 grups.
+const JOC_PUNTS = { 4: [8, 7, 6, 5], 3: [5, 4, 3, 3] };
+function jocPuntsDia(e, mida = 4, n = 0) {
+  const m = mida === 3 ? 3 : 4;
+  if (e >= JOC_ERRORS_MAX) return 1 + Math.min(Math.max(n | 0, 0), m - 2);
+  return JOC_PUNTS[m][Math.max(e | 0, 0)];
+}
 
 // El que es diu al final (24/12/2026): els punts que suma al rànquing de la setmana del joc (no a la Lliga,
 // que és a part). Qui no hi surt encara no en suma: se li diu quants en val. Els reptes de prova, res.
 function jocPuntsText(p, hiSurt) {
   if (!JOC_CLAU_RE.test(p.clau)) return '';
-  const n = jocPuntsDia(p.errors, jocMidaDe(p.clau));
+  const n = jocPuntsDia(p.errors, jocMidaDe(p.clau), (p.trobats || []).length);
   return `${hiSurt && p.publica !== false ? 'Sumes' : 'Val'} ${n} ${n === 1 ? 'punt' : 'punts'} al rànquing de la setmana.`;
 }
 
@@ -237,13 +245,14 @@ function jocAmbPosicions(files, igual) {
   files.forEach((f, i) => { f.posicio = (i > 0 && igual(f, files[i - 1])) ? files[i - 1].posicio : i + 1; });
   return files;
 }
-// El rànquing d'un dia i d'un joc («dia» és la clau: AAAAMMDD o AAAAMMDD-3): menys errors; si hi
-// ha empat, menys temps.
+// El rànquing d'un dia i d'un joc («dia» és la clau: AAAAMMDD o AAAAMMDD-3): més punts; si hi ha
+// empat, menys temps (28/12/2026; abans, menys errors i menys temps).
 function jocRanquingDia(parts, dia) {
   const files = parts.filter(p => p.dies && p.dies[dia])
-    .map(p => ({ lid: p.lid, pseudonim: p.pseudonim, e: p.dies[dia].e, t: p.dies[dia].t }));
-  files.sort((a, b) => a.e - b.e || a.t - b.t || a.pseudonim.localeCompare(b.pseudonim, 'ca'));
-  return jocAmbPosicions(files, (a, b) => a.e === b.e && a.t === b.t);
+    .map(p => ({ lid: p.lid, pseudonim: p.pseudonim, t: p.dies[dia].t,
+                 punts: jocPuntsDia(p.dies[dia].e, jocMidaDe(dia), p.dies[dia].n) }));
+  files.sort((a, b) => b.punts - a.punts || a.t - b.t || a.pseudonim.localeCompare(b.pseudonim, 'ca'));
+  return jocAmbPosicions(files, (a, b) => a.punts === b.punts && a.t === b.t);
 }
 // El rànquing de la setmana, un de sol per als dos jocs: més punts; si hi ha empat, menys temps
 // en total. «dies» són els dies que ha jugat (a un joc o a tots dos).
@@ -251,7 +260,7 @@ function jocRanquingSetmana(parts) {
   const files = parts.map(p => {
     const claus = Object.keys(p.dies || {}).filter(k => JOC_CLAU_RE.test(k));
     return { lid: p.lid, pseudonim: p.pseudonim, dies: new Set(claus.map(k => k.slice(0, 8))).size,
-             punts: claus.reduce((s, k) => s + jocPuntsDia(p.dies[k].e, jocMidaDe(k)), 0),
+             punts: claus.reduce((s, k) => s + jocPuntsDia(p.dies[k].e, jocMidaDe(k), p.dies[k].n), 0),
              t: claus.reduce((s, k) => s + (p.dies[k].t || 0), 0) };
   }).filter(f => f.dies > 0);
   files.sort((a, b) => b.punts - a.punts || a.t - b.t || a.pseudonim.localeCompare(b.pseudonim, 'ca'));
@@ -905,8 +914,8 @@ function jocRanquingHTML(quin) {
     : `<p class="joc-nota">${quin === 'avui' ? 'Avui encara no hi surt ningú.' : 'Aquesta setmana encara no hi surt ningú.'}</p>`;
   const m = jocMidaVista();
   const com = quin === 'avui'
-    ? `És el del ${m}×${m}: cada tauler té el seu. ${m === 3 ? '3 punts si el resols sense errors, 2 amb un error i 1 amb dos o més o si no el resols' : '5 punts si el resols sense errors, 4 amb un error, 3 amb dos, 2 amb tres i 1 si no el resols'}. Si hi ha empat a punts, primer qui ha fet menys errors i, després, menys temps.`
-    : 'Sumen els dos taulers. El 4×4 dona 5 punts si el resols sense errors, 4 amb un error, 3 amb dos, 2 amb tres i 1 si no el resols; el 3×3, 3 punts sense errors, 2 amb un error i 1 amb dos o més o si no el resols. Si hi ha empat, guanya qui ha fet menys temps en total. La setmana va de dilluns a diumenge.';
+    ? `És el del ${m}×${m}: cada tauler té el seu. ${m === 3 ? '5 punts si el resols sense errors, 4 amb un error i 3 amb dos o tres' : '8 punts si el resols sense errors, 7 amb un error, 6 amb dos i 5 amb tres'}. Si no el resols, 1 punt per jugar i 1 més per cada grup trobat. Si hi ha empat a punts, primer qui ha fet menys temps.`
+    : 'Sumen els dos taulers. El 4×4 dona 8 punts si el resols sense errors, 7 amb un error, 6 amb dos i 5 amb tres; el 3×3, 5 punts sense errors, 4 amb un error i 3 amb dos o tres. Si no el resols, 1 punt per jugar i 1 més per cada grup trobat. Si hi ha empat, guanya qui ha fet menys temps en total. La setmana va de dilluns a diumenge.';
   return `${llista}
     <details class="joc-com"><summary>Com es classifica?</summary><p>${com}</p></details>
     ${_jocEstat && _jocEstat.ranquing ? jocSurtHTML() : jocEntraHTML()}`;
@@ -914,8 +923,8 @@ function jocRanquingHTML(quin) {
 
 function jocFilaHTML(f, quin, mi) {
   // El del dia, en punts com el de la setmana (24/12/2026): els errors i el «No resolt» d'una altra persona
-  // no s'ensenyen. L'ordre no canvia: jocRanquingDia ordena per errors i, després, per temps.
-  const punts = quin === 'avui' ? jocPuntsDia(f.e, jocMidaVista()) : f.punts;
+  // no s'ensenyen.
+  const punts = f.punts;
   const dada = `${punts} ${punts === 1 ? 'punt' : 'punts'}`;
   const sota = `<div class="joc-fila-sota">${quin === 'setmana' ? `${f.dies === 1 ? '1 dia' : `${f.dies} dies`} · ` : ''}${jocFormataTemps(f.t)}</div>`;
   return `<div class="joc-fila${mi ? ' meva' : ''}">

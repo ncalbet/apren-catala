@@ -496,7 +496,8 @@ window.fbJocEstat = async () => {
 // pseudonim, clau}), al rànquing de la setmana. Tots dos en un lot: les regles demanen que el
 // registre privat hi sigui (getAfter). Es pot cridar tantes vegades com calgui: el que ja hi
 // és no es torna a escriure.
-//   dia 'AAAAMMDD', setmana 'AAAA-MM-DD', r {e, t, g}
+//   dia 'AAAAMMDD', setmana 'AAAA-MM-DD', r {e, t, g} i, si no s'ha resolt, n (els grups
+//   trobats: només va al rànquing, perquè puntuen)
 // Torna { ok: true, publica } (publica: si el dia és al rànquing), { ok: false, reason:
 // 'un-altre', remot } si el núvol ja té un altre resultat d'aquell dia (jugat en un altre
 // dispositiu: mana aquell), o { ok: false, reason } si no s'ha pogut.
@@ -521,7 +522,7 @@ window.fbJocPuja = async (dia, setmana, r, perfil) => {
       if (!remot) lot.set(privRef, { ultim: dia, dies: { [dia]: { e: r.e, t: r.t, g: r.g } } }, { merge: true });
       if (ambPublica) {
         lot.set(pRef, { pseudonim: perfil.pseudonim, clau: perfil.clau, ultim: dia,
-                        dies: { [dia]: { e: r.e, t: r.t } } }, { merge: true });
+                        dies: { [dia]: { e: r.e, t: r.t, ...(r.n === undefined ? {} : { n: r.n }) } } }, { merge: true });
       }
       if (!remot || ambPublica) await lot.commit();
     };
