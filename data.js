@@ -5268,14 +5268,14 @@ const DATA = {
 
     { id:'b1-pas2', type:'choice', level:'b1', category:'Veu passiva B1',
       question:'Tria la forma correcta de la passiva reflexa:',
-      text:'En aquesta fàbrica ___ cotxes elèctrics.',
+      text:'Aquests cotxes elèctrics ___ a Martorell.',
       options:['es fabriquen','es fabrica','fabriquen'],
       correct:0,
       variants:[
         { text:'Al mercat ___ verdura fresca cada dia.', options:['es venen','es ven','venen'], correct:1 },
-        { text:'En aquella botiga ___ records per als turistes.', options:['es ven','venen','es venen'], correct:2 },
+        { text:'Els records per als turistes ___ en aquella botiga.', options:['es ven','venen','es venen'], correct:2 },
       ],
-      theory:"En la passiva reflexa (es + verb) el verb concorda amb el pacient: «es fabriquen cotxes» (plural), «es ven verdura» (singular). El pronom «es» és imprescindible.", example:"Es venen pisos. / Es necessita personal." },
+      theory:"En la passiva reflexa (es + verb) el verb concorda amb el pacient: «els cotxes es fabriquen» (plural), «es ven verdura» (singular). El pronom «es» és imprescindible. En els parlars nord-occidentals, si el nom va darrere del verb, també és correcte no concordar-hi: «es fabrica cotxes».", example:"Es venen pisos. / Es necessita personal." },
 
     { id:'b1-pas3', type:'fill', level:'b1', category:'Veu passiva B1',
       question:"Completa amb la preposició que introdueix l'agent:",
@@ -5305,13 +5305,13 @@ const DATA = {
 
     { id:'b1-pas6', type:'fill', level:'b1', category:'Veu passiva B1',
       question:'Completa amb la passiva reflexa (es + verb concordat):',
-      sentence:'En aquesta pastisseria ___ uns croissants boníssims cada matí. (fer)',
+      sentence:'Els croissants d\'aquesta pastisseria ___ cada matí. (fer)',
       answers:['es fan'],
       variants:[
         { sentence:'En aquest restaurant ___ un arròs excel·lent. (cuinar)', answers:['es cuina'] },
-        { sentence:'A la fàbrica ___ joguines de fusta artesanals. (pintar)', answers:['es pinten'] },
+        { sentence:'Aquestes joguines de fusta ___ a mà. (pintar)', answers:['es pinten'] },
       ],
-      theory:"La passiva reflexa es forma amb «es» + el verb concordat amb el pacient: «es fan croissants» (plural), «es cuina un arròs» (singular).", example:"Es construeixen cases. / Es parla català." },
+      theory:"La passiva reflexa es forma amb «es» + el verb concordat amb el pacient: «els croissants es fan» (plural), «es cuina un arròs» (singular). En els parlars nord-occidentals, si el nom va darrere del verb, també és correcte no concordar-hi: «es fa croissants».", example:"Es construeixen cases. / Es parla català." },
   ],
   a2: [
     // ── SER, ESTAR I SEMBLAR ──
