@@ -2972,7 +2972,7 @@
           { label:'Darrere de «com si»', example:'«Parla com si ho sabés tot.»' },
         ] },
       { title:'Verbs regulars', icon:'📊',
-        body:'<p>Els verbs com <strong>perdre</strong> tenen les mateixes terminacions que <strong>parlar</strong>: perdés, perdessis, perdés…</p>',
+        body:'<p>Els verbs com <strong>perdre</strong> tenen les mateixes terminacions que <strong>parlar</strong>: perdés, perdessis, perdés, perdéssim, perdéssiu, perdessin.</p>',
         table:{ headers:['Persona','parlar','dormir'], rows:[
           ['jo','parlés','dormís'],
           ['tu','parlessis','dormissis'],
