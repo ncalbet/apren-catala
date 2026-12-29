@@ -1471,7 +1471,7 @@
           rows: [
             ['Acabar de + inf.', 'Acció recentment acabada', 'Acabo d\'arribar.'],
             ['Estar + gerundi', 'Acció en curs', 'Estic escrivint l\'informe.'],
-            ['Anar a + inf.', 'Futur immediat', 'Vaig a presentar els resultats.'],
+            ['Estar a punt de + inf.', 'Acció imminent', 'El tren està a punt d\'arribar.'],
             ['Tornar a + inf.', 'Repetició', 'Va tornar a cometre el mateix error.'],
             ['Deixar de + inf.', 'Interrupció', 'Ha deixat de fumar.'],
           ]
