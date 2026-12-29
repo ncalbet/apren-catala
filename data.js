@@ -8510,8 +8510,8 @@ const DATA = {
       display:'expressió formal equivalent a «no tenir pèls a la llengua»',
       answers:['total franquesa','plena franquesa','franquesa i claredat','claredat i franquesa','franquesa','sinceritat'],
       variants:[
-        { question:'Reformula la locució «fer els ulls grossos» per a un informe sobre control intern.', sentence:'Un sistema d\'auditoria rigorós no pot ___ les irregularitats detectades en els comptes.', display:'expressió formal equivalent a «fer els ulls grossos»', answers:['passar per alt','ignorar','tolerar'],
-          theory:'«Fer els ulls grossos» → en registre formal: «passar per alt», «ignorar», «tolerar». Vol dir fer veure que no es veu una irregularitat. En un informe de control intern la locució literal desentona.', example:'Formal: «L\'auditoria no pot passar per alt les desviacions detectades.»' },
+        { question:'Reformula la locució «fer els ulls grossos» per a un informe sobre control intern.', sentence:'Un sistema d\'auditoria rigorós no pot ___ les irregularitats detectades en els comptes.', display:'expressió formal equivalent a «fer els ulls grossos»', answers:['passar per alt','ignorar','tolerar','obviar'],
+          theory:'«Fer els ulls grossos» → en registre formal: «passar per alt», «ignorar», «tolerar», «obviar». Vol dir fer veure que no es veu una irregularitat. En un informe de control intern la locució literal desentona.', example:'Formal: «L\'auditoria no pot passar per alt les desviacions detectades.»' },
         { question:'Reformula la locució «anar al gra» per a un manual d\'estil professional.', sentence:'Un bon informe ha d\'exposar les conclusions amb ___, sense divagacions innecessàries.', display:'expressió formal equivalent a «anar al gra»', answers:['concisió','brevetat','claredat'],
           theory:'«Anar al gra» → en registre formal, el nom que en recull el sentit: «concisió», «brevetat», «claredat». La locució descriu anar de dret a l\'essencial sense preàmbuls.', example:'Formal: «Exposar les conclusions amb concisió, sense digressions.»' },
       ],
