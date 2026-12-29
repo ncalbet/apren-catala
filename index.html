@@ -1478,7 +1478,7 @@ function carregaTest(fitxers, obre) {
 }
 // El test de final de nivell (27/12/2026): test_final.js. Es desa a progress.testsFinals[nivell]
 // l'últim resultat i el dia que es va passar; el que és a mitges, en aquest dispositiu.
-const TEST_FINAL_NIVELLS = ['a2', 'b1'], TEST_FINAL_CLAU = 'cat_test_final_v1_', TEST_FINAL_DIES = 7, TEST_FINAL_PREGUNTES = 40;
+const TEST_FINAL_NIVELLS = ['a2', 'b1', 'b2'], TEST_FINAL_CLAU = 'cat_test_final_v1_', TEST_FINAL_DIES = 7, TEST_FINAL_PREGUNTES = 40;
 function testFinalDesat(nivell) {
   const d = safeParse(TEST_FINAL_CLAU + nivell);
   return d && Array.isArray(d.r) && Array.isArray(d.peces) && d.r.length && !(d.de && d.de !== _dadesDe) && Date.now() - d.quan <= 14 * 864e5 ? d : null;
@@ -4566,6 +4566,9 @@ function buildGrammarMedals() {
       }
     });
   });
+  medals.push({ id:'final_b2', level:'b2', icon:'🎓', name:'Test de final del B2',
+    desc:'Passa el test de final del B2.',
+    check: p => !!(((p.testsFinals || {}).b2 || {}).passat) });
   const c1cats = [...new Set(DATA.c1.map(q => q.category))];
   c1cats.forEach(cat => {
     const th = THEORY[cat];

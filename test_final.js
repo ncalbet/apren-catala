@@ -239,9 +239,123 @@ const LECTURES_B1 = [
     ['Com va acabar la història?', 'Li van oferir la feina.', 'El van rebre, però no el van agafar.', 'Va trobar feina en una altra empresa.']] }),
 ];
 
+// ── B2 (29/12/2026) ── 14 temes: dues places de cada un com a mínim, tret de «Temps verbals» (`sensePlaces`): el que
+// ensenya al B2 (hàbits, plusquamperfet) ja ho miren els tests de l'A2 i del B1. «Comprensió lectora» és la part 2.
+const CON2 = 'Connectors', SUB2 = 'Subjuntiu', COH2 = 'Cohesió textual', PRO2 = 'Producció escrita', LEX2 = 'Lèxic formal B2',
+  INT2 = 'Interferències', PER2 = 'Perífrasis verbals', PRE2 = 'Preposicions',
+  CMP2 = 'Construccions comparatives', ORT2 = 'Ortografia B2', PF2 = 'Pronoms febles B2',
+  IH2 = 'Imperfet de subjuntiu i hipòtesis', RP2 = 'Relatius i preposicions';
+
+const LLENGUA_B2 = [
+  P('01', CON2, 'la causa', T('Han ajornat la reunió ___ la directora és de viatge.', 'ja que', 'per tant', 'a fi que', 'tanmateix'),
+    T('Encara no podem publicar els resultats, ___ falten dues enquestes per revisar.', 'atès que', 'per tant', 'a fi que', 'tanmateix')),
+  P('02', CON2, 'la conseqüència', T('La carretera estava tallada per la neu; ___, vam haver d’ajornar el viatge.', 'per consegüent', 'no obstant això', 'en canvi', 'per exemple'),
+    T('L’empresa no va presentar els comptes a temps; ___, ha hagut de pagar una multa.', 'en conseqüència', 'tot i així', 'en canvi', 'per exemple')),
+
+  P('03', SUB2, 'el dubte: subjuntiu irregular', E('No crec que l’Arnau ___ (poder, en subjuntiu) acabar l’informe per a demà.', 'pugui', 'puga'),
+    E('Dubto que la Irene ___ (voler, en subjuntiu) canviar de feina, ara que hi està tan bé.', 'vulgui', 'vulga')),
+  P('04', SUB2, '«abans que», «per tal que» + subjuntiu', E('Hem de recollir la roba estesa abans que ___ (ploure).', 'plogui', 'ploga'),
+    E('Posarem un cartell per tal que tothom ___ (saber) on és la sortida.', 'sàpiga', 'sàpia')),
+
+  P('05', COH2, 'reprendre una idea amb un nom', T('El sindicat ha convocat una vaga per al dia dotze. Aquesta ___ afectarà sobretot els trens de rodalia.', 'mobilització', 'empresa', 'negociació', 'normativa'),
+    T('L’ajuntament vol prohibir els patinets al centre. La ___ s’aprovarà al ple de dijous.', 'mesura', 'multa', 'protesta', 'circulació')),
+  P('06', COH2, 'ordenar les parts del text', T('Primer, escalfeu l’oli; ___, afegiu-hi la ceba; finalment, tireu-hi l’arròs.', 'a continuació', 'en canvi', 'per consegüent', 'tanmateix'),
+    T('D’una banda, el projecte crea llocs de treball; ___, respecta l’entorn natural.', 'de l’altra', 'per tant', 'en canvi', 'per exemple')),
+
+  P('07', PRO2, 'una carta formal: el tractament de vostè', T('Benvolguda senyora Riera, ___ per demanar-li informació sobre el curs d’estiu.', 'em poso en contacte amb vostè', 'em poso en contacte amb tu', 'em poso en contacte amb vosaltres', 'em poso en contacte amb ella'),
+    T('Benvolgut senyor Soler, ___ que hem rebut la seva sol·licitud.', 'em plau comunicar-li', 'em plau comunicar-te', 'em plau comunicar-vos', 'em plau comunicar-los')),
+  P('08', PRO2, 'la conclusió d’un text formal', T('___, el centre necessita més personal, com demostren les dades que acabem d’exposar.', 'En definitiva', 'Doncs res', 'Per exemple', 'A continuació'),
+    T('___, els avantatges del projecte superen clarament els inconvenients que hem comentat al llarg de l’informe.', 'Per concloure', 'Au, va', 'Per exemple', 'Per començar')),
+
+  P('09', LEX2, 'el verb precís', T('El jurat va ___ el premi a una novel·la inèdita.', 'concedir', 'proclamar', 'nomenar', 'reconèixer'),
+    T('El consell va ___ la proposta per unanimitat.', 'aprovar', 'complir', 'convocar', 'promulgar')),
+  P('10', LEX2, '«quant a», «pel que fa a»', T('___ preu, totes dues ofertes són semblants.', 'Quant al', 'En quant al', 'A nivell del', 'Respecte el'),
+    T('___ terminis, encara no hi ha res decidit.', 'Pel que fa als', 'En quant als', 'A nivell dels', 'Respecte els')),
+
+  P('11', INT2, 'el neutre, sense «lo»', E('___ que més m’agrada del poble és la tranquil·litat.', 'El', 'Allò', 'La cosa'),
+    E('Fes ___ que et sembli millor: tu coneixes el tema.', 'el', 'allò', 'la cosa', 'tot el', 'tot allò')),
+  // «En base a» no és acceptable: GEIEC 15.4.1.
+  P('12', INT2, 'les alternatives a «en base a»', T('Van fixar el preu ___ les ofertes que havien rebut.', 'a partir de', 'en base a', 'en base de', 'a base'),
+    T('El tribunal ha decidit ___ les proves presentades.', 'd’acord amb', 'en base a', 'd’acord a', 'en base de')),
+
+  P('13', PER2, '«deure» + infinitiu: una cosa probable', T('El llum del despatx és encès: la Júlia encara ___ a dins.', 'deu ser', 'deu de ser', 'té que ser', 'ha ser'),
+    T('Aquella casa ___ molts anys quan la van enderrocar.', 'devia tenir', 'devia de tenir', 'tenia que tenir', 'devia tenint')),
+  P('14', PER2, '«estar a punt de»', E('No em distreguis ara, que estic a ___ d’acabar el trencaclosques.', 'punt'),
+    E('Apagueu els mòbils: la funció està a ___ de començar.', 'punt')),
+
+  // «En subjuntiu»: «si teníem» i «si podia» també són possibles (GEIEC 27.2.1), i no es poden comptar com a error.
+  P('15', IH2, 'una situació imaginària: «si» + imperfet de subjuntiu', E('Si ___ (tenir, nosaltres, en subjuntiu) més espai, adoptaríem un gos.', 'tinguéssim', 'tinguérem', 'tenguéssim'),
+    E('Si ___ (poder, jo, en subjuntiu), canviaria de feina.', 'pogués', 'poguera')),
+  P('16', IH2, '«com si» + imperfet de subjuntiu', E('En Pol gasta com si ___ (ser) milionari.', 'fos', 'fora'),
+    E('Em mira com si no m’___ (entendre).', 'entengués', 'entenguera')),
+
+  // «En un text formal»: en molts parlars, i en textos poc formals, «per» també hi val (GEIEC 14.5.1).
+  P('17', PRE2, '«per a»: destinació i termini', T('En un text formal: «Hem reservat una sala ___ reunió de dilluns.»', 'per a la', 'per la', 'pel', 'per al'),
+    T('En un text formal: «Les ajudes són ___ famílies amb pocs ingressos.»', 'per a les', 'per les', 'pels', 'per als')),
+  P('18', PRE2, 'verbs amb «en»: «consistir en», «basar-se en»', E('L’examen consisteix ___ una redacció i una entrevista.', 'en'),
+    E('Una bona amistat es basa ___ la confiança.', 'en')),
+
+  P('19', CMP2, 'comparar amb una frase: «del que», «de les que»', T('El viatge ha estat més car ___ em pensava.', 'del que', 'del qual', 'de que', 'com'),
+    T('Han vingut menys persones ___ esperàvem.', 'de les que', 'de les quals', 'de que', 'que les')),
+  P('20', CMP2, 'el superlatiu amb «-íssim»', E('Les maduixes d’aquest pagès són ___ (fresc, amb «-íssim»).', 'fresquíssimes'),
+    E('La cua per entrar al museu era ___ (llarg, amb «-íssim»).', 'llarguíssima')),
+
+  P('21', ORT2, 'quan no hi va dièresi', T('Volen ___ una escola nova al barri.', 'construir', 'construïr', 'construír', 'cunstruir'),
+    T('Els voluntaris s’encarreguen de ___ el menjar entre les famílies.', 'distribuir', 'distribuïr', 'distribuír', 'destribuir')),
+  P('22', ORT2, 'la essa sorda: «ss», «ç»', T('La ___ sobre els horaris va durar fins a la matinada.', 'discussió', 'discusió', 'discució', 'disscusió'),
+    T('Demà estrenen una ___ de teatre d’una autora jove.', 'peça', 'pessa', 'pesa', 'peza')),
+
+  P('23', PF2, 'dos pronoms junts', E('—Em deixes els teus apunts? —Sí, demà ___ deixo.', 'te’ls'),
+    E('—Que et portaran la nevera avui? —No, ___ portaran dilluns.', 'me la')),
+  P('24', PF2, 'dos pronoms junts: «la hi», «l’hi»', T('—Has tornat la bicicleta a en Pau? —Sí, ___ he tornada.', 'la hi', 'li ho', 'l’ho', 'les hi'),
+    T('—Has enviat el contracte al client? —Sí, ___ he enviat.', 'l’hi', 'li ho', 'l’ho', 'els hi')),
+
+  P('25', IH2, 'una petició o un desig: imperfet de subjuntiu', E('La veïna em va demanar que li ___ (guardar, jo) el gat uns quants dies.', 'guardés', 'guardara', 'guardàs'),
+    E('M’encantaria que la Carla ___ (viure) més a prop.', 'visqués', 'visquera')),
+  P('26', IH2, 'la hipòtesi en el passat: condicional compost', T('Si haguéssim sortit abans, ___ a temps.', 'hauríem arribat', 'hem arribat', 'haurem arribat', 'arribarem'),
+    T('Si haguessin avisat amb temps, no ___ el viatge en va.', 'hauríem fet', 'hem fet', 'haurem fet', 'farem')),
+
+  P('27', RP2, '«el qual», «la qual» darrere d’una preposició', E('Són uns arbres sota ___ (el qual, en la forma que toca) fèiem la migdiada.', 'els quals'),
+    E('És una llei contra ___ (el qual, en la forma que toca) s’han manifestat milers de persones.', 'la qual')),
+  P('28', RP2, 'la preposició que cau davant de «que»', T('En un text formal: «Estem segurs ___ la proposta tirarà endavant.»', 'que', 'de que', 'en que', 'a que'),
+    T('En un text formal: «Els veïns es queixen ___ ningú no els ha avisat.»', 'que', 'de que', 'en que', 'a que')),
+];
+
+const LECTURES_B2 = [
+  P('t1', null, 'una carta formal', { titol: 'La factura de l’aigua', text: 'Benvolguda senyora Pallarès,\nHem rebut la seva reclamació sobre la factura de novembre i lamentem les molèsties. Un cop revisat el cas, hem comprovat que l’import és correcte: el consum va pujar perquè entre els dies 8 i 15 hi va haver una fuita d’aigua. Com que la fuita és a la instal·lació interior de l’habitatge, la reparació no va a càrrec de la companyia.\nAra bé, el reglament preveu una rebaixa per a casos com el seu, sempre que l’avaria s’hagi reparat en menys de trenta dies. Si ens envia el rebut del lampista abans de final de mes, li tornarem la meitat del que ha pagat de més. No cal que torni a omplir el formulari: només ha de respondre aquest missatge.\nAtentament,\nDaniel Fuster\nServei d’Atenció al Client', p: [
+    ['Què diu la companyia de la factura?', 'Que correspon a l’aigua gastada.', 'Que conté un error de càlcul.', 'Que és d’un altre habitatge.'],
+    ['Qui ha de pagar la reparació?', 'La senyora Pallarès.', 'La companyia de l’aigua.', 'La meitat cadascú.'],
+    ['Què ha de fer la senyora Pallarès per tenir la rebaixa?', 'Demostrar que ha arreglat la fuita.', 'Tornar a omplir el formulari.', 'Fer canviar el comptador.']] }, { titol: 'Menys taules que persones', text: 'Benvolguts companys,\nCom sabeu, a partir del gener l’oficina ocuparà només la segona planta. No hi haurà prou taules per a tothom, i per això la direcció proposa que cadascú treballi dos dies a la setmana des de casa. Abans de decidir res, però, voldríem conèixer la vostra opinió.\nSom conscients que la mesura no afecta tothom igual: hi ha qui viu lluny i hi surt guanyant, i hi ha qui a casa no disposa d’un espai adequat. Per a aquests casos reservarem deu llocs fixos, que s’assignaran segons les necessitats de cadascú i no pas per antiguitat.\nUs demanem que respongueu l’enquesta adjunta abans del dia 15. Els resultats es comentaran a la reunió del dia 20, on es prendrà la decisió definitiva.\nCordialment,\nÀngels Batlle', p: [
+    ['Per què es proposa treballar des de casa?', 'Perquè l’oficina tindrà menys espai.', 'Perquè els treballadors ho han demanat.', 'Perquè molts viuen massa lluny.'],
+    ['Qui podrà tenir un lloc fix?', 'Qui més el necessiti.', 'Qui fa més anys que hi treballa.', 'Qui respongui primer l’enquesta.'],
+    ['En quina fase és la proposta?', 'Encara no és definitiva.', 'S’aplicarà a partir del dia 15.', 'S’ha descartat per les queixes.']] }),
+  P('t2', null, 'un article divulgatiu', { titol: 'La primera oreneta', text: 'Fa mig segle que uns quants aficionats als ocells apunten cada primavera el dia que veuen la primera oreneta. Aquells quaderns, que ningú no s’havia pres gaire seriosament, s’han convertit en una font valuosa per als científics: demostren que les orenetes arriben, de mitjana, onze dies abans que als anys setanta.\nPodria semblar una bona notícia, però els investigadors no ho veuen així. Els insectes de què s’alimenten no han avançat el seu cicle al mateix ritme, de manera que les primeres setmanes hi ha ocells, però no prou menjar. El resultat és que crien menys.\nEls autors de l’estudi admeten que les dades tenen límits, perquè no sempre hi ha hagut el mateix nombre d’observadors. Tot i això, la tendència és tan clara que no la poden atribuir a l’atzar.', p: [
+    ['De què han servit els quaderns?', 'De base per a un estudi científic.', 'De guia per protegir els insectes.', 'De prova que hi ha més orenetes.'],
+    ['Per què és un problema que arribin abans?', 'Perquè encara troben poc aliment.', 'Perquè encara fa massa fred.', 'Perquè ningú no les pot observar.'],
+    ['Què pensen els autors de les dades?', 'Que són vàlides, tot i no ser perfectes.', 'Que s’haurien de tornar a recollir.', 'Que no permeten treure conclusions.']] }, { titol: 'El cafè de les reparacions', text: 'Un dissabte al mes, el casal del barri s’omple de torradores que no torren i de ràdios mudes. Al Cafè de les Reparacions, una dotzena de voluntaris ajuden qui ho vol a arreglar els seus aparells. No és un servei tècnic gratuït, insisteixen: el propietari s’asseu al costat del voluntari i agafa el tornavís.\nDes que va obrir, ara fa dos anys, s’hi han salvat sis de cada deu objectes. Els altres solen quedar sense solució per dos motius: el fabricant no en ven els recanvis, o ha enganxat les peces de manera que no es poden separar sense trencar-les.\nAlguns comerciants temien perdre clients, però ha passat el contrari. La ferreteria, per exemple, ven més eines que mai, i ha acabat col·laborant amb el projecte.', p: [
+    ['Què hi fa qui porta un aparell espatllat?', 'Participa en la reparació.', 'El deixa i el recull un altre dia.', 'El canvia per un altre de nou.'],
+    ['Per què alguns objectes no es poden arreglar?', 'Per decisions del fabricant.', 'Per la falta de voluntaris.', 'Pel preu de la reparació.'],
+    ['Com ha afectat el projecte la ferreteria?', 'Li ha portat més vendes.', 'Li ha fet perdre clients.', 'L’ha obligada a abaixar els preus.']] }),
+  P('t3', null, 'un article d’opinió', { titol: 'Restaurants sense criatures', text: 'Cada cop hi ha més restaurants que anuncien que no admeten criatures. Els qui ho defensen parlen del dret a sopar tranquils, i confesso que algun vespre, amb un nen cridant a la taula del costat, els he donat la raó. Ara bé, quan hi penso amb calma, la idea em sembla perillosa.\nNo hi ha cap altre grup de persones que gosem excloure amb aquesta naturalitat. El problema no és l’edat, sinó la passivitat de qui acompanya el nen i no li diu res; i d’adults que criden, n’hi ha a tot arreu. A més, com aprendran a comportar-se en un restaurant si no hi poden entrar?\nPosar normes, sí, i exigir que tothom les respecti. Tancar la porta segons l’edat, no.', p: [
+    ['Què reconeix qui escriu l’article?', 'Que a vegades els crits l’han molestat.', 'Que prefereix sopar a casa.', 'Que els seus fills criden massa.'],
+    ['Segons el text, qui té la culpa del soroll dels nens?', 'Els adults que van amb ells.', 'Els amos dels restaurants.', 'Els clients que es queixen.'],
+    ['Quina solució proposa?', 'Que les normes siguin iguals per a tothom.', 'Que hi hagi restaurants per a famílies.', 'Que els nens hi vagin en un altre horari.']] }, { titol: 'Llibres a mitges', text: 'Durant anys vaig acabar tots els llibres que començava, encara que m’avorrissin. Em semblava una qüestió de respecte cap a l’autor, o potser d’orgull. Fins que una bibliotecària em va fer un càlcul senzill: si en llegia vint cada any, me’n quedaven uns vuit-cents. «En vol dedicar gaires, als que no li diuen res?», em va preguntar.\nD’ençà d’aquell dia, si a la pàgina cinquanta un llibre no m’ha interessat, el tanco sense remordiments. Algú em dirà que hi ha obres que demanen paciència, i és cert: per això en guardo unes quantes per a més endavant. No dic que siguin dolentes; dic que potser encara no és el moment.\nAbandonar un llibre no és cap fracàs. El fracàs seria deixar de llegir.', p: [
+    ['Per què acabava tots els llibres, abans?', 'Perquè creia que ho havia de fer.', 'Perquè tots li agradaven.', 'Perquè en tenia molt pocs.'],
+    ['Què li va fer entendre la bibliotecària?', 'Que el temps per llegir és limitat.', 'Que llegia massa a poc a poc.', 'Que triava malament les lectures.'],
+    ['Què pensa d’alguns dels llibres que deixa?', 'Que potser els reprendrà.', 'Que no tenen prou qualitat.', 'Que són massa llargs.']] }),
+  P('t4', null, 'un relat', { titol: 'L’últim mirall', text: 'Feia quaranta anys que el senyor Roure penjava la clau de la barberia al mateix ganxo. Aquell dilluns, però, se la va guardar a la butxaca. El fill del forner, que hi anava cada mes, li va preguntar si la pròxima vegada podria venir una mica més tard.\n—Vine quan vulguis —va respondre ell, i es va posar a escombrar un terra que ja era net.\nQuan es va quedar sol, va tapar els miralls amb llençols, un per un, com qui acotxa una criatura. El de l’entrada el va deixar per al final. S’hi va mirar una estona, es va arreglar el coll de la camisa i va fer que sí amb el cap, com feia amb els clients quan la feina havia quedat bé.\nDesprés va apagar el llum. Al carrer, tot continuava com si res.', p: [
+    ['Què passa aquell dilluns?', 'El barber plega per sempre.', 'El barber estrena una botiga.', 'El barber se’n va de vacances.'],
+    ['Què en sap, el fill del forner?', 'No sospita res.', 'Ha vingut a acomiadar-se.', 'Vol quedar-se la barberia.'],
+    ['Com se sent el barber davant de l’últim mirall?', 'Satisfet de la seva feina.', 'Enfadat amb els clients.', 'Avergonyit del seu aspecte.']] }, { titol: 'A la sala d’espera', text: 'La Tecla i l’Ernest no es parlaven des de l’enterrament del pare, i d’això feia nou anys. Quan ella el va veure assegut a la sala d’espera de l’hospital, va estar temptada de fer mitja volta. Ell va aixecar el cap, va treure l’abric de la cadira del costat i va tornar a mirar el diari.\nLa Tecla s’hi va asseure. Van passar vint minuts sense dir res. De tant en tant ell girava full, massa de pressa per haver-lo llegit. Quan per fi va sortir la metgessa i va dir que la mare es posaria bé, l’Ernest va plegar el diari en quatre, com feia el pare.\n—Has sopat? —va preguntar, sense mirar-la.\nNo era una disculpa, però la Tecla va pensar que s’hi assemblava força.', p: [
+    ['Quina relació tenen la Tecla i l’Ernest?', 'Són germans i estaven barallats.', 'Són un matrimoni separat.', 'Són veïns i gairebé no es coneixen.'],
+    ['Com es nota que l’Ernest està nerviós?', 'Fa veure que llegeix.', 'Parla sense parar.', 'Surt a buscar la metgessa.'],
+    ['Què vol dir la pregunta final?', 'Que l’Ernest vol fer les paus.', 'Que l’Ernest té molta gana.', 'Que l’Ernest vol que ella se’n vagi.']] }),
+];
+
 // Un test per nivell. prop: a partir d'aquí, «hi ets a prop» (el 65 %).
 const TALLS = { passa: 30, prop: 26, minims: { llengua: 20, comprensio: 8 } };
-const TESTS = { a2: { llengua: LLENGUA_A2, lectures: LECTURES_A2, ...TALLS }, b1: { llengua: LLENGUA_B1, lectures: LECTURES_B1, ...TALLS } };
+const TESTS = { a2: { llengua: LLENGUA_A2, lectures: LECTURES_A2, ...TALLS }, b1: { llengua: LLENGUA_B1, lectures: LECTURES_B1, ...TALLS },
+  b2: { llengua: LLENGUA_B2, lectures: LECTURES_B2, sensePlaces: ['Temps verbals'], ...TALLS } };
 
 // ── EL MOTOR (sense DOM) ──
 // Una peça és una plaça i la seva variant: «07a», «t2a». De cada resposta se'n desa un codi, com
