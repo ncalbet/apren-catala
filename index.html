@@ -894,7 +894,6 @@ const TRADUCCIONS = {
     compteFinalXP: 'no pierdes tus {xp} XP', compteFinalNoHoPerds: 'no lo pierdes',
     compteFinalFet: '✓ ¡Hecho! Lo que has practicado queda guardado en tu cuenta.',
     recFiPregunta: 'Mañana, ¿a qué hora te avisamos para practicar?',
-    recFiNomes: 'Solo los días que no hayas practicado.',
     recFiHora9: 'Mañana (9&nbsp;h)', recFiHora13: 'Mediodía (13&nbsp;h)', recFiHora19: 'Tarde (19&nbsp;h)', recFiHora21: 'Noche (21&nbsp;h)',
     recFiSi: 'Avísame',
     recFiFet: '✓ ¡Hecho! Te avisaremos hacia las {h}&nbsp;h los días que no hayas practicado. Puedes cambiar la hora en Perfil.',
@@ -1223,7 +1222,6 @@ const TRADUCCIONS = {
     compteFinalXP: 'you keep your {xp} XP', compteFinalNoHoPerds: "you won't lose it",
     compteFinalFet: "✓ Done! What you've practised is saved to your account.",
     recFiPregunta: 'What time should we remind you to practise tomorrow?',
-    recFiNomes: "Only on days you haven't practised.",
     recFiHora9: 'Morning (9:00)', recFiHora13: 'Midday (13:00)', recFiHora19: 'Evening (19:00)', recFiHora21: 'Night (21:00)',
     recFiSi: 'Remind me',
     recFiFet: "✓ Done! We'll remind you at around {h}:00 on days you haven't practised. You can change the time in Profile.",
@@ -7371,8 +7369,7 @@ function preguntaRecordatoriHTML() {
           <div style="flex:1;min-width:0;">
             <div id="recordatori-titol" style="font-size:14px;font-weight:600;color:var(--accent-blue-text);line-height:1.4;">${txi('recFiPregunta', "Demà, a quina hora t'avisem per practicar?")}</div>
             <div id="recordatori-hores" role="group" aria-labelledby="recordatori-titol" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">${horesRecordatoriHTML()}</div>
-            <div style="font-size:12.5px;color:var(--accent-blue-text);margin-top:8px;line-height:1.5;">${txi('recFiNomes', 'Només els dies que no hagis practicat.')}</div>
-            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+            <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
               <button class="ct-btn primary" style="font-size:14px;min-height:40px;padding:6px 18px;margin:0;" onclick="respostaRecordatoriFinal(true)">${txi('recFiSi', "Avisa'm")}</button>
               <button class="ct-btn secondary" style="font-size:14px;min-height:40px;padding:6px 14px;margin:0;" onclick="respostaRecordatoriFinal(false)">${txi('araNo', 'Ara no')}</button>
             </div>
