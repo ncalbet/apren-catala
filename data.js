@@ -6500,6 +6500,42 @@ const DATA = {
       ],
       theory:'En futur porten accent «jo» (-é), «tu» (-às) i «ell/ella» (-à). «Nosaltres» (-em), «vosaltres» (-eu) i «ells/elles» (-an), no.', example:'Jo cantaré, tu cantaràs i ella cantarà. / Nosaltres cantarem.' },
 
+    { id:'a2-fob11', type:'listen', level:'a2', category:'Futur i obligació',
+      question:'Quan podran quedar?',
+      text:'Hola, Mar! Soc la Júlia. Dissabte no podré anar a la platja, perquè he de cuidar el meu germà. Diumenge al matí aniré al mercat, però a la tarda sí que podrem quedar. Fins diumenge!',
+      audio:'a2/a2-fob11-v1.mp3',
+      options:['Diumenge a la tarda','Dissabte','Diumenge al matí'],
+      correct:0,
+      theory:'Dissabte la Júlia no podrà i diumenge al matí anirà al mercat; podran quedar diumenge a la tarda.',
+      example:'A la tarda sí que podrem quedar.',
+      variants:[
+        { question:'Quan estarà lliure en Marc?', text:'Hola, Pau! Soc en Marc. Demà al matí no podré venir a córrer, perquè he d\'anar al metge. A la tarda tindré classe, però dijous al vespre estaré lliure. Ja m\'ho diràs!', audio:'a2/a2-fob11-var1-v1.mp3', options:['Dijous al vespre','Demà al matí','Demà a la tarda'], correct:0, theory:'Demà al matí va al metge i a la tarda té classe; estarà lliure dijous al vespre.', example:'Dijous al vespre estaré lliure.' },
+      ] },
+
+    { id:'a2-fob12', type:'listen', level:'a2', category:'Futur i obligació',
+      question:'Què ha de fer aquesta tarda?',
+      text:'—Vens al cinema aquesta tarda? —No puc: he d\'estudiar. —I no has d\'anar a comprar? —No, avui hi anirà la meva mare. Jo faré el sopar demà.',
+      audio:'a2/a2-fob12-v1.mp3',
+      options:['Estudiar','Anar a comprar','Fer el sopar'],
+      correct:0,
+      theory:'«He d\'estudiar» és per a aquesta tarda; a comprar hi anirà la mare, i el sopar el farà demà.',
+      example:'Avui he d\'estudiar.',
+      variants:[
+        { question:'Què ha de fer dissabte al matí?', text:'—Què faràs dissabte al matí? —He de netejar el pis. —I no has de treballar? —No, aquest dissabte no. A la tarda rentaré el cotxe.', audio:'a2/a2-fob12-var1-v1.mp3', options:['Netejar el pis','Treballar','Rentar el cotxe'], correct:0, theory:'Al matí ha de netejar el pis; dissabte no treballa i el cotxe el rentarà a la tarda.', example:'He de netejar el pis.' },
+      ] },
+
+    { id:'a2-fob13', type:'listen', level:'a2', category:'Futur i obligació',
+      question:'Quan s\'han de tornar els llibres?',
+      text:'Atenció, si us plau. Demà la biblioteca obrirà a les deu i tancarà a les dues. Recordeu que els llibres d\'aquesta setmana s\'han de tornar abans de divendres.',
+      audio:'a2/a2-fob13-v1.mp3',
+      options:['Abans de divendres','Demà a les deu','Demà a les dues'],
+      correct:0,
+      theory:'Les deu i les dues són l\'horari de demà; els llibres s\'han de tornar abans de divendres.',
+      example:'Els llibres s\'han de tornar abans de divendres.',
+      variants:[
+        { question:'A quina hora obrirà dissabte la piscina?', text:'Atenció, si us plau. Dissabte que ve la piscina no obrirà a les deu, com sempre, sinó a les quatre, i tancarà a les vuit. Recordeu que heu de portar el carnet.', audio:'a2/a2-fob13-var1-v1.mp3', options:['A les quatre','A les deu','A les vuit'], correct:0, theory:'Obre normalment a les deu, però dissabte obrirà a les quatre; a les vuit tancarà.', example:'Dissabte obrirà a les quatre.' },
+      ] },
+
     { id:'a2-ich1', type:'choice', level:'a2', category:'Imperatiu, comparacions i «hi»',
       question:'Demanes a algú que faci una cosa. Tria la forma correcta:',
       text:"Pau, ___ més a poc a poc, que no t'entenc!",
@@ -6598,6 +6634,42 @@ const DATA = {
       options:['Donar llet al gat','Regar la planta gran','Anar a buscar les claus'],
       correct:0,
       theory:'La nota diu «no li donis llet». En canvi, «rega les plantes» és una instrucció que ha de seguir, i les claus les ha de demanar a la veïna.', example:'Tanca la porta, però no apaguis el llum.' },
+
+    { id:'a2-ich10', type:'listen', level:'a2', category:'Imperatiu, comparacions i «hi»',
+      question:'Què NO ha de fer en Nil?',
+      text:'Nil, soc la mare. Arribaré tard. Treu el gos, si us plau, i posa la taula. No facis el sopar: ja el faré jo.',
+      audio:'a2/a2-ich10-v1.mp3',
+      options:['El sopar','Treure el gos','Posar la taula'],
+      correct:0,
+      theory:'«No facis el sopar»; «treu» i «posa» són coses que sí que ha de fer.',
+      example:'No facis el sopar.',
+      variants:[
+        { question:'Què NO ha de fer la Laia?', text:'Laia, soc el pare. Rega les plantes i compra pa, si us plau. No posis la rentadora, que no va bé. Demà la miraré.', audio:'a2/a2-ich10-var1-v1.mp3', options:['Posar la rentadora','Regar les plantes','Comprar pa'], correct:0, theory:'«No posis la rentadora»; «rega» i «compra» són coses que sí que ha de fer.', example:'No posis la rentadora.' },
+      ] },
+
+    { id:'a2-ich11', type:'listen', level:'a2', category:'Imperatiu, comparacions i «hi»',
+      question:'Què és més barat que el tren?',
+      text:'—Com anem a Girona? En tren o en autobús? —El tren és més ràpid que l\'autobús, però és més car. —I en cotxe? —El cotxe és més còmode, però no en tenim.',
+      audio:'a2/a2-ich11-v1.mp3',
+      options:['L\'autobús','El cotxe','Cap dels dos'],
+      correct:0,
+      theory:'Si el tren és més car que l\'autobús, l\'autobús és més barat.',
+      example:'El tren és més car que l\'autobús.',
+      variants:[
+        { question:'Quin pis té més llum?', text:'—Has vist els tres pisos? —Sí. El del centre és més gran que els altres, i el de l\'estació és més barat. —I el de la platja? —El de la platja té més llum que tots.', audio:'a2/a2-ich11-var1-v1.mp3', options:['El de la platja','El del centre','El de l\'estació'], correct:0, theory:'El del centre és el gran i el de l\'estació, el barat; el que té més llum és el de la platja.', example:'El de la platja té més llum.' },
+      ] },
+
+    { id:'a2-ich12', type:'listen', level:'a2', category:'Imperatiu, comparacions i «hi»',
+      question:'On va avui?',
+      text:'—Vas al gimnàs avui? —No, avui no hi vaig. Vaig a la biblioteca. —I al mercat? —Al mercat hi aniré demà.',
+      audio:'a2/a2-ich12-v1.mp3',
+      options:['A la biblioteca','Al gimnàs','Al mercat'],
+      correct:0,
+      theory:'Al gimnàs «no hi vaig» i al mercat «hi aniré demà».',
+      example:'Al gimnàs, avui no hi vaig.',
+      variants:[
+        { question:'On és la Marta?', text:'—La Marta és a casa? —No, no hi és. —És a la feina? —Tampoc: avui fa festa. És a casa de l\'àvia.', audio:'a2/a2-ich12-var1-v1.mp3', options:['A casa de l\'àvia','A casa','A la feina'], correct:0, theory:'A casa «no hi és» i a la feina «tampoc»: és a casa de l\'àvia.', example:'A casa no hi és.' },
+      ] },
   ],
 
   b2: [
