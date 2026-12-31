@@ -8189,7 +8189,7 @@ const DATA = {
         { options:['desconexar','desconexió','desconèixer'], correct:2 },
         { options:['desconexió','desconèixer','desconexar'], correct:1 },
       ],
-      theory:'El prefix «des-» expressa negació o reversió: «desconèixer» (no conèixer), «desfer» (revertir «fer»). Cal usar les arrels catalanes.', example:'desfer / desconèixer / desaparèixer / desmuntar / desacord.' },
+      theory:'El prefix «des-» expressa negació o reversió: «desconèixer» (no conèixer), «desfer» (revertir «fer»). Cal usar les arrels catalanes: «desconexió» no existeix; el nom és «desconnexió», de «connexió», amb dues enes.', example:'desfer / desconèixer / desaparèixer / desmuntar / desacord.' },
     { id:'c1-df3', type:'fill', level:'c1', strictAccents:true, category:'Derivació i flexió',
       text:'Alguns mots acabats en consonant formen el plural de manera que cal vigilar l\'accentuació i les regles ortogràfiques.',
       question:'Forma el plural correcte del mot indicat:',
