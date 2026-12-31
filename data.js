@@ -5975,10 +5975,10 @@ const DATA = {
       display:"passat perifràstic 3a pers. pl. de «venir»",
       answers:['van venir','varen venir'],
       variants:[
-        { sentence:"El cap de setmana els nens ___ (jugar) al parc tota la tarda.", display:"passat perifràstic 3a pers. pl. de «jugar»", answers:['van jugar','varen jugar'], theory:"Passat perifràstic de «jugar» en 3a pers. pl.: van jugar (forma oral estàndard) o varen jugar (forma literària/occidental, igualment correcta). L'auxiliar «van/varen» + infinitiu «jugar»." },
-        { sentence:"A la tarda les meves germanes ___ (sortir) a fer un volt pel centre.", display:"passat perifràstic 3a pers. pl. de «sortir»", answers:['van sortir','varen sortir'], theory:"Passat perifràstic de «sortir» en 3a pers. pl.: van sortir (forma oral estàndard) o varen sortir (forma literària/occidental, igualment correcta). L'auxiliar «van/varen» + infinitiu «sortir»." },
+        { sentence:"El cap de setmana els nens ___ (jugar) al parc tota la tarda.", display:"passat perifràstic 3a pers. pl. de «jugar»", answers:['van jugar','varen jugar'], theory:"Passat perifràstic de «jugar» en 3a pers. pl.: «van jugar» o «varen jugar». Totes dues són correctes; «van» és la més freqüent. L'auxiliar «van/varen» + infinitiu «jugar»." },
+        { sentence:"A la tarda les meves germanes ___ (sortir) a fer un volt pel centre.", display:"passat perifràstic 3a pers. pl. de «sortir»", answers:['van sortir','varen sortir'], theory:"Passat perifràstic de «sortir» en 3a pers. pl.: «van sortir» o «varen sortir». Totes dues són correctes; «van» és la més freqüent. L'auxiliar «van/varen» + infinitiu «sortir»." },
       ],
-      theory:"Passat perifràstic de «venir» en 3a pers. pl.: van venir (forma oral estàndard) o varen venir (forma literària/occidental, igualment correcta). L'auxiliar «van/varen» + infinitiu «venir».", example:"Van venir tots a la festa. / Varen venir de molt lluny." },
+      theory:"Passat perifràstic de «venir» en 3a pers. pl.: «van venir» o «varen venir». Totes dues són correctes; «van» és la més freqüent. L'auxiliar «van/varen» + infinitiu «venir».", example:"Van venir tots a la festa. / Varen venir de molt lluny." },
 
     { id:'a2-pas6', type:'reading', level:'a2', category:'Passat perifràstic',
       text:"Quan vaig arribar a l'escola, vaig anar directament a l'aula. Vaig seure i de seguida va arribar el professor. Es va presentar i vam fer una activitat. Després va passar llista, però no hi va trobar el meu nom.",
