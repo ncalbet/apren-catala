@@ -6897,7 +6897,7 @@ const DATA = {
       sentence:'Quedo a la vostra ___ per a qualsevol consulta addicional.',
       display:'substantiu de disponibilitat (fórmula de tancament)',
       answers:['disposició','disposició i servei'],
-      theory:'«Quedo a la vostra disposició» és la fórmula estàndard de tancament en català formal. Va seguida de l\'acomiadament: «Atentament» o «Ben cordialment».', example:'Quedo a la vostra disposició. Atentament, [signatura]' },
+      theory:'«Quedo a la vostra disposició» és una fórmula habitual de tancament en català formal. Va seguida de l\'acomiadament: «Atentament» o «Ben cordialment».', example:'Quedo a la vostra disposició. Atentament, [signatura]' },
 
     // LÈXIC FORMAL
     { id:'b2-lex1', type:'choice', level:'b2', category:'Lèxic formal B2',
