@@ -5410,7 +5410,7 @@ const DATA = {
         { text:"No es va fixar ___ cap detall de l'habitació.", options:['amb','en','a','de'], correct:1 },
         { text:'Fixeu-vos ___ les diferències entre els dos textos.', options:['a','amb','en','de'], correct:2 },
       ],
-      theory:"El verb «fixar-se» regeix la preposició «en» (fixar-se en alguna cosa). Dir «fixar-se amb» és un castellanisme molt estès que cal evitar.", example:"Fixa't en això. / No m'havia fixat en aquest detall." },
+      theory:"El verb «fixar-se» regeix la preposició «en» (fixar-se en alguna cosa). «Fixar-se amb» és un error freqüent: la preposició és «en».", example:"Fixa't en això. / No m'havia fixat en aquest detall." },
 
     { id:'b1-rv2', type:'choice', level:'b1', category:'Règim verbal B1',
       question:'Tria la preposició que regeix el verb:',
