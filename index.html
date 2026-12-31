@@ -445,15 +445,29 @@ function _setNav(s) {
 }
 
 // ══ VERSIÓ NOVA ══
-// Quan hi ha una versió nova ja baixada, la pàgina s'ha de recarregar per fer-la servir, i la
-// recàrrega deixa a l'Inici. Fins al 24/12/2026 es feia de seguida: treia d'una partida del joc
-// (amb el temps comptant) o d'un exercici. Ara espera que s'arribi a l'Inici, sense cap finestra
-// oberta. Mentrestant, la pàgina ja té tot el seu codi carregat i continua anant bé; i si no s'hi
-// arriba, la versió nova surt la propera vegada que s'obre l'app.
+// En obrir l'app, els fitxers ja vénen de la xarxa (sw.js) i són els nous: no cal recarregar res.
+// Només cal si la pàgina feia estona que era oberta, o si la xarxa era lenta i s'ha servit la còpia.
+// La recàrrega NO s'ha de veure mai: es fa quan l'app s'amaga (es passa a una altra app o
+// pestanya), si s'és a l'Inici i sense cap finestra oberta. Si no s'hi arriba, la versió nova surt
+// la propera vegada que s'obre l'app; mentrestant, la pàgina ja té el seu codi carregat.
+// Història: fins al 24/12/2026 es recarregava de seguida i treia d'una partida o d'un exercici;
+// fins al 31/12, de seguida si s'era a l'Inici, i el primer cop del dia la pantalla d'entrada
+// sortia dues vegades (bústia #215).
 let _versioNova = false;   // la posa el controllerchange del Service Worker (al final del fitxer)
+// Excepció: la pàgina és nova però algun fitxer de codi (joc.js, app.css…) pot ser vell i no
+// quadrar-hi. Llavors sí que es recarrega a la vista, com abans, en ser a l'Inici. Passa en dos casos:
+// l'app s'ha obert amb un Service Worker d'abans de la v255 (un sol cop per dispositiu), o la xarxa
+// ha portat la pàgina i s'ha encallat amb un fitxer (ho avisa sw.js, amb CODI_DE_LA_COPIA).
+let _codiBarrejat = false;
+const swAbansDe255 = caus => caus.some(n => { const m = /^catala-trainer-v(\d+)$/.exec(n); return !!m && +m[1] < 255; });
+try {
+  if (window.caches) caches.keys().then(caus => { if (swAbansDe255(caus)) _codiBarrejat = true; }).catch(() => {});
+} catch (e) {}
 function aplicaVersioNova() {
   if (!_versioNova || _navState.screen !== 'menu') return;
-  if (shouldShowOnboarding() || document.querySelector('.ct-modal-overlay')) return;
+  if (document.visibilityState !== 'hidden' && !_codiBarrejat) return;
+  // La pantalla d'entrada compta com una finestra: Google s'obre a sobre i amaga l'app.
+  if (shouldShowOnboarding() || document.querySelector('.ct-modal-overlay, #auth-splash-overlay')) return;
   _versioNova = false;
   // Qui havia entrat amb l'enllaç ?joc i ja és a l'Inici no ha de tornar al joc.
   if (location.search) history.replaceState(history.state, '', location.pathname);
@@ -8214,8 +8228,8 @@ function repintaProgres() {
 
 /* ══ PWA: Registre del Service Worker ══ */
 if ('serviceWorker' in navigator) {
-  // Quan un SW nou pren el control (codi actualitzat), cal recarregar perquè el client deixi
-  // de servir versions antigues en caché: es fa a l'Inici (vegeu aplicaVersioNova).
+  // Quan un SW nou pren el control hi ha codi nou: la pàgina es recarrega quan l'app s'amaga, mai
+  // a la vista (vegeu aplicaVersioNova).
   // A la primera visita no hi havia cap SW: el primer que pren el control no porta res de nou, i
   // recarregar tallava el que s'estigués fent (una partida del joc, 24/12/2026).
   let _swControlava = !!navigator.serviceWorker.controller;
@@ -8224,6 +8238,10 @@ if ('serviceWorker' in navigator) {
     _versioNova = true;
     aplicaVersioNova();
   });
+  navigator.serviceWorker.addEventListener('message', e => {
+    if (e.data && e.data.type === 'CODI_DE_LA_COPIA') _codiBarrejat = true;
+  });
+  document.addEventListener('visibilitychange', aplicaVersioNova);
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js')
       .then(reg => console.log('[SW] Registrat correctament:', reg.scope))
@@ -8233,7 +8251,7 @@ if ('serviceWorker' in navigator) {
   // continua amb el codi amb què es va carregar, encara que n'hi hagi de nou: el
   // navegador només ho mira en carregar-la. En tornar-hi, es demana al Service Worker
   // que miri si hi ha versió nova; si n'hi ha, s'instal·la, pren el control i la pàgina
-  // es recarrega quan s'és a l'Inici (controllerchange, a dalt). Com a molt un cop cada 5 minuts.
+  // es recarrega quan l'app es torna a amagar (a dalt). Com a molt un cop cada 5 minuts.
   // 28/09: la lliga «anava i venia» segons si el mòbil reprenia una pàgina vella o no.
   let _swMiratAt = Date.now();
   document.addEventListener('visibilitychange', () => {
