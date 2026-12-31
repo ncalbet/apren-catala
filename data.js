@@ -6729,11 +6729,11 @@ const DATA = {
       variants:[
         { sentence:'Desitjo que ___ molt aquest viatge.', display:'gaudir (2a pers. sing.)', answers:['gaudeixis','gaudisques','gaudesquis'],
           formes:{ 'gaudisques':{ etiqueta:'valencià', nota:"«Gaudisques» és el present de subjuntiu valencià; el general és «gaudeixis».", font:'GEIEC 5.3.2' },
-            'gaudesquis':{ etiqueta:'balear', nota:"«Gaudesquis» és el present de subjuntiu balear; el general és «gaudeixis».", font:'GEIEC 5.3.2' } }, theory:"Amb «desitjo que» el verb subordinat va en subjuntiu. A la 2a persona del singular la terminació és -is: «gaudeixis». El pronom «tu» no hi cal: la desinència ja diu de qui es parla, i en català el pronom subjecte només s'expressa per a marcar contrast o èmfasi." },
+            'gaudesquis':{ etiqueta:'balear', nota:"«Gaudesquis» és el present de subjuntiu balear; el general és «gaudeixis».", font:'GEIEC 5.3.2' } }, theory:"Amb «desitjo que» el verb subordinat va en subjuntiu. A la 2a persona del singular la terminació és -is: «gaudeixis». El pronom «tu» no hi cal: la desinència ja diu de qui es parla, i en català el pronom subjecte s'expressa sobretot per a marcar contrast o èmfasi." },
         { sentence:'Espero que ___ la decisió correcta.', display:'prendre (2a pers. sing.)', answers:['prenguis','prengues'],
           formes:{ 'prengues':{ etiqueta:'valencià', nota:"«Prengues» és el present de subjuntiu valencià, tan acceptable com «prenguis».", font:'GEIEC 5.3.3, quadre 210' } }, theory:"Amb «espero que», que aquí expressa un desig, el verb subordinat va en subjuntiu. A la 2a persona del singular la terminació és -is: «prenguis». El pronom «tu» no hi cal: la desinència ja diu de qui es parla." },
       ],
-      theory:'Amb «vull que» el verb subordinat va en subjuntiu. A la 2a persona del singular la terminació és -is. El pronom «tu» no hi cal: la desinència ja diu de qui es parla, i en català el pronom subjecte només s\'expressa per a marcar contrast o èmfasi.', example:'Espero que puguis venir demà. / Vull que hi arribis d\'hora.' },
+      theory:'Amb «vull que» el verb subordinat va en subjuntiu. A la 2a persona del singular la terminació és -is. El pronom «tu» no hi cal: la desinència ja diu de qui es parla, i en català el pronom subjecte s\'expressa sobretot per a marcar contrast o èmfasi.', example:'Espero que puguis venir demà. / Vull que hi arribis d\'hora.' },
     { id:'b2-sub2', type:'choice', level:'b2', category:'Subjuntiu',
       question:'Quina frase usa el subjuntiu correctament?',
       text:'El mode verbal de la subordinada depèn del verb principal: certesa o dubte. Tria la frase que combina correctament «dubtar» amb el mode adequat.',
