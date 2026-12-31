@@ -7327,13 +7327,13 @@ const DATA = {
     // +1 INTERFERÈNCIES
     { id:'b2-int7', type:'choice', level:'b2', category:'Interferències',
       question:'Quina frase és correcta en català?',
-      text:'El verb «dependre» exigeix una construcció concreta davant d\'una condició introduïda per «si». Dues de les frases la deformen per influència del castellà. Tria la correcta.',
-      options:['Això depèn de si vens o no.','Això depèn de si o no vens.','Això depèn si vens o no.'],
+      text:'El verb «dependre» exigeix una construcció concreta davant d\'una condició introduïda per «si». Tria la correcta.',
+      options:['Això depèn de si vens o no.','Això depèn de si o no vens.','Això depèn en si vens o no.'],
       correct:0, variants:[
-        { options:['Això depèn de si o no vens.','Això depèn si vens o no.','Això depèn de si vens o no.'], correct:2 },
-        { question:'Tria la frase correcta amb «dependre de si»:', options:['Depèn si fas el treball o no.','Depèn de si fas el treball o no.','Depèn de si o no fas el treball.'], correct:1 },
+        { options:['Això depèn de si o no vens.','Això depèn en si vens o no.','Això depèn de si vens o no.'], correct:2 },
+        { question:'Tria la frase correcta amb «dependre de si»:', options:['Depèn en si fas el treball o no.','Depèn de si fas el treball o no.','Depèn de si o no fas el treball.'], correct:1 },
       ],
-      theory:'«Dependre de si» és la construcció catalana correcta. Ometre «de» davant «si» és una interferència del castellà «depende si».', example:'Depèn de si tinc temps. / Dependrà de si aproven el pressupost.' },
+      theory:'«Dependre» porta la preposició «de»: «depèn de si vens o no». Davant de «si», la preposició també es pot ometre: «depèn si vens».', example:'Depèn de si tinc temps. / Dependrà de si aproven el pressupost.' },
 
     // ORTOGRAFIA B2
     { id:'b2-ort1', type:'choice', level:'b2', category:'Ortografia B2',
