@@ -7072,7 +7072,7 @@ const DATA = {
         { options:['estic a punt de','acabo de','haig de','solia'], correct:0 },
         { question:'Quina frase expressa imminència?', text:'', options:['Haig de sortir aviat.','Solia sortir a les cinc.','Estic a punt de tancar l\'ordinador.','Acabo de sortir de la feina.'], correct:2 },
       ],
-      theory:'«Estar a punt de + infinitiu» expressa imminència. Atenció: «anar a + infinitiu» amb valor de futur és un calc del castellà en present; només és correcte en passat («anava a sortir quan vas trucar»).', example:'Afanya\'t, que el tren està a punt de sortir.' },
+      theory:'«Estar a punt de + infinitiu» expressa imminència. Per parlar del futur, «vaig a estudiar» no és correcte: «estudiaré» o «penso estudiar». Sí que ho és si vol dir que hi vas: «vaig a estudiar a la biblioteca». En passat, «anava a sortir quan vas trucar» també és correcte.', example:'Afanya\'t, que el tren està a punt de sortir.' },
     { id:'b2-per7', type:'choice', level:'b2', category:'Perífrasis verbals',
       question:'Tria la manera correcta de dir que és probable:',
       text:'La Nora no contesta: ___ ocupada.',
