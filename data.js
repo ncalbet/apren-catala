@@ -2769,7 +2769,7 @@
       {
         title: 'Què és el règim verbal',
         icon: '📌',
-        body: `<p>Molts verbs exigeixen una <strong>preposició concreta</strong> quan van seguits d'un complement. Aquesta preposició és fixa i sovint no coincideix amb la del castellà: dir «pensar amb tu» en lloc de «pensar <strong>en</strong> tu» és un dels errors més freqüents.</p>`
+        body: `<p>Molts verbs exigeixen una <strong>preposició concreta</strong> quan van seguits d'un complement. Aquesta preposició és fixa i s'ha d'aprendre amb cada verb: dir «pensar amb tu» en lloc de «pensar <strong>en</strong> tu» és un dels errors més freqüents.</p>`
       },
       {
         title: 'Verbs freqüents i la seva preposició',
@@ -2785,7 +2785,7 @@
         }
       },
       {
-        title: 'Error freqüent: la interferència del castellà',
+        title: 'Error freqüent: canviar la preposició',
         icon: '⚠️',
         rules: [
           { label: 'pensar / confiar / fixar-se → EN, no «amb»', example: 'Penso en tu (no «*penso amb tu»).' },
@@ -5421,7 +5421,7 @@ const DATA = {
         { text:"No para de pensar ___ les vacances d'estiu.", options:['amb','en','a','de'], correct:1 },
         { text:'Pensa ___ la sort que tens i valora-ho.', options:['de','a','en','amb'], correct:2 },
       ],
-      theory:"«Pensar en» (pensar en algú o alguna cosa) és la forma correcta; «pensar amb» és un error d'interferència. Amb infinitiu s'usa «pensar a» (pensa a tancar la porta).", example:"Penso en tu. / Pensa a comprar pa." },
+      theory:"«Pensar en» (pensar en algú o alguna cosa) és la forma correcta; «pensar amb algú», en aquest sentit, és un error. Amb infinitiu s'usa «pensar a» (pensa a tancar la porta).", example:"Penso en tu. / Pensa a comprar pa." },
 
     { id:'b1-rv3', type:'choice', level:'b1', category:'Règim verbal B1',
       question:'Tria la preposició que regeix el verb:',
