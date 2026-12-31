@@ -5306,8 +5306,10 @@ function recordFila(icona, nom, valor, sota) {
     <span style="font-size:15px;font-weight:700;color:var(--heading);flex-shrink:0;">${valor}</span>
   </div>`;
 }
-function lligaRecordsFilesHTML(r) {
-  if (!r || !r.fins) return recordFila('🏆', 'Rècords de la lliga', '…');
+function lligaRecordsFilesHTML(r, fallat) {
+  if (!r || !r.fins) return fallat
+    ? recordFila('🏆', 'Rècords de la lliga', '—', 'Ara no es poden carregar.')
+    : recordFila('🏆', 'Rècords de la lliga', '…');
   if (!r.punts) return recordFila('🏆', 'Rècords de la lliga', '—', 'Encara no tens cap setmana tancada amb punts.');
   return recordFila('⭐', 'Setmana amb més punts', `${formatXP(r.punts.valor)} punts`)
     + recordFila('🏆', 'Millor posició a la lliga', `${r.posicio.valor}a`);
@@ -5331,8 +5333,12 @@ function recordsHTML() {
 async function lligaRecordsRefresca() {
   const r = await lligaRecordsActualitza();
   const el = document.getElementById('records-lliga');
-  if (r && el) el.innerHTML = lligaRecordsFilesHTML(r);
+  // Sense connexió, Firebase pot no haver arribat a dir qui ha entrat (r és null).
+  const fallat = _lligaRecordsFallat || navigator.onLine === false;
+  if (el && (r || fallat)) el.innerHTML = lligaRecordsFilesHTML(r || lligaRecordsLocal(lligaLocal().lid), fallat);
 }
+// Quan torna la connexió amb Fites oberta, es tornen a demanar sense haver de sortir-ne.
+window.addEventListener('online', () => { if (document.getElementById('records-lliga')) lligaRecordsRefresca(); });
 
 // ══ LLIGA SETMANAL ══
 // Disseny sencer: §4 de Catala/Documentacio/Producte/pla-millores-recorreguts.md. Qui fa complir les normes
@@ -5409,6 +5415,7 @@ function desaCacheLliga(c) {
 const LLIGA_RECORDS_KEY = 'cat_lliga_records_v1';
 let _lligaRecordsEnCurs = null;
 let _lligaRecordsIntentAt = 0;
+let _lligaRecordsFallat = false;   // l'últim intent de llegir-los ha fallat
 function lligaRecordsLocal(lid) {
   const r = safeParse(LLIGA_RECORDS_KEY);
   return r && r.lid === lid ? r : { lid, fins: null, punts: null, posicio: null };
@@ -5424,7 +5431,7 @@ function lligaRecordsAmb(r, setmana, totsPunts) {
 }
 // Llegeix les setmanes tancades que falten i torna els rècords (els del dispositiu, si falla).
 // Una setmana que el cron encara no ha tancat (el dilluns de matinada) atura el recompte: es
-// torna a mirar al cap de 10 minuts com a mínim.
+// torna a mirar al cap de 10 minuts com a mínim. Si la lectura falla, al proper intent.
 function lligaRecordsActualitza() {
   if (_lligaRecordsEnCurs) return _lligaRecordsEnCurs;
   const lid = lligaLocal().lid;
@@ -5444,8 +5451,11 @@ function lligaRecordsActualitza() {
         r = { ...r, fins: pendents[i] };
       }
       try { localStorage.setItem(LLIGA_RECORDS_KEY, JSON.stringify(r)); } catch (e) {}
+      _lligaRecordsFallat = false;
       return r;
     } catch (e) {
+      _lligaRecordsFallat = true;
+      _lligaRecordsIntentAt = 0;
       return r;   // sense connexió: els del dispositiu, i es torna a provar més tard
     } finally {
       _lligaRecordsEnCurs = null;
