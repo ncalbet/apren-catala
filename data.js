@@ -6968,9 +6968,9 @@ const DATA = {
     { id:'b2-int2', type:'choice', level:'b2', category:'Interferències',
       question:'Quina frase és correcta en català?',
       text:'Per dir que t\'has fonamentat en alguna cosa per actuar, una de les opcions és un calc del castellà. Tria l\'única frase correcta en català.',
-      options:['Ho vaig fer en base a les teves instruccions.','Ho vaig fer basant-me en les teves instruccions.','Ho vaig realitzar a base de seguir les instruccions.'],
+      options:['Ho vaig fer en base a les teves instruccions.','Ho vaig fer basant-me en les teves instruccions.','Ho vaig fer en base de les teves instruccions.'],
       correct:1, variants:[
-        { options:['Ho vaig fer basant-me en les teves instruccions.','Ho vaig fer en base a les teves instruccions.','Ho vaig realitzar a base de seguir les instruccions.'], correct:0 },
+        { options:['Ho vaig fer basant-me en les teves instruccions.','Ho vaig fer en base a les teves instruccions.','Ho vaig fer en base de les teves instruccions.'], correct:0 },
         { question:'Tria la frase catalana correcta:', options:['En base a les dades, es va decidir actuar.','D\'acord amb les dades, es va decidir actuar.','A base de dades, es va decidir actuar.'], correct:1 },
       ],
       theory:'«En base a» és un calc del castellà. La forma catalana correcta és «basant-se en», «a partir de» o «d\'acord amb».', example:'✗ En base a les dades. ✓ A partir de les dades disponibles.' },
