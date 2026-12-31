@@ -6878,7 +6878,7 @@ const DATA = {
       ],
       theory:'Una conclusió formal usa connectors de síntesi («en definitiva», «per concloure») i reprèn la tesi de manera elevada.', example:'En definitiva, cal adoptar un enfocament integral que abasti tots els aspectes de la qüestió.' },
     { id:'b2-pro7', type:'fill', level:'b2', category:'Producció escrita',
-      text:'En un text argumentatiu, els connectors de contrast guien el lector des d\'un punt positiu cap a una objecció o limitació, sense recórrer al col·loquial «però».',
+      text:'En un text argumentatiu, els connectors de contrast guien el lector des d\'un punt positiu cap a una objecció o limitació, sense repetir sempre «però».',
       question:'Omple amb el connector de contrast adequat:',
       sentence:'El projecte té molts punts forts. ___, el pressupost inicial sembla insuficient.',
       display:'connector de contrast formal (no «però»)',
