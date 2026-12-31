@@ -6936,7 +6936,7 @@ const DATA = {
         { options:['a nivell de','quant a','pel que fa a','a partir de'], correct:0 },
         { question:'Quina de les expressions NO és un calc del castellà?', text:'Tres d\'aquestes expressions són calcs del castellà molt estesos en el registre formal; només una és genuïna. Troba-la.', options:['a nivell de','en base a','quant a','a nivell econòmic'], correct:2 },
       ],
-      theory:'«A nivell de» és un calc de «a nivel de». En català: «quant a», «pel que fa a», «en matèria de», «en l\'àmbit de».', example:'✗ A nivell econòmic → ✓ Quant a l\'economia.' },
+      theory:'«A nivell de» és un calc de «a nivel de». En català: «quant a», «pel que fa a», «en matèria de», «en l\'àmbit de». Quan parla d\'altura, «a nivell de» és correcte: «a nivell del mar».', example:'✗ A nivell econòmic → ✓ Quant a l\'economia.' },
     { id:'b2-lex5', type:'fill', level:'b2', category:'Lèxic formal B2',
       question:'Tria el verb precís per completar la frase formal:',
       sentence:'Les autoritats van ___ les mesures de seguretat davant el risc d\'inundació.',
