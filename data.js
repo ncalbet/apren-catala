@@ -6353,7 +6353,7 @@ const DATA = {
         { options:['Vius aquí, ¿verdad?','Vius aquí, no?','Tu vius aquí, si?'], correct:1 },
         { options:['Tu ja has menjat, si?','Ja has menjat, ¿verdad?','Ja has menjat, oi?'], correct:2 },
       ],
-      theory:'La fórmula de confirmació en català és «no?» (o «oi?» en registre col·loquial). «Coletilla» és un castellanisme; «¿Verdad?» és castellà i «Si?» no és la forma estàndard.', example:'Ets d\'aquí, no? / Vindràs a sopar, oi?' },
+      theory:'Per demanar confirmació, al final hi posem «no?», «oi?» o «veritat?». «¿Verdad?» és castellà i «Si?» no és la forma estàndard.', example:'Ets d\'aquí, no? / Vindràs a sopar, oi?' },
     { id:'a2-pi6', type:'reorder', level:'a2', category:'Preguntes i interrogació',
       question:'Ordena les paraules per formar una pregunta correcta:',
       text:'En les preguntes en català, la paraula interrogativa va al principi. El pronom subjecte (tu) és opcional i sol anar després del verb.',
