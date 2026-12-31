@@ -6890,7 +6890,7 @@ const DATA = {
       sentence:'Em ___ adreçar-me a vostè per sol·licitar informació sobre el procés de matrícula.',
       display:'verb de cortesia formal (1a pers. sing.)',
       answers:["plau","plau d'","complau","complau d'","em complau","em complau d'"],
-      theory:'«Em plau (de) + infinitiu» és la fórmula estàndard d\'obertura formal en català. Davant d\'infinitiu començat en vocal, «de» s\'apostrofa: «em plau d\'adreçar-me». Alternativa equivalent: «Em dirigeixo a vostè per...»', example:'Em plau adreçar-me a vostè per confirmar la recepció del seu escrit.' },
+      theory:'«Em plau (de) + infinitiu» és una fórmula habitual d\'obertura formal en català. Davant d\'infinitiu començat en vocal, «de» s\'apostrofa: «em plau d\'adreçar-me». Alternativa equivalent: «Em dirigeixo a vostè per...»', example:'Em plau adreçar-me a vostè per confirmar la recepció del seu escrit.' },
     { id:'b2-pro9', type:'fill', level:'b2', category:'Producció escrita',
       text:'El tancament d\'una carta o correu formal inclou una fórmula de disponibilitat estandarditzada que precedeix l\'acomiadament.',
       question:'Omple amb la fórmula de tancament formal correcta:',
