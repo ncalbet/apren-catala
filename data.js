@@ -5208,7 +5208,7 @@ const DATA = {
         { sentence:"Hauríem de comprar un *cubo nou per a la brossa.", display:'terme català per a «cubo» (masculí, concorda amb «un»)', answers:['cubell','poal'], theory:"«Cubo» és castellà. En català, el recipient s'anomena «cubell» o «poal», masculins, que concorden amb «un»." },
         { sentence:"Cada matí passa el camió de la *basura pel nostre carrer.", display:'terme català per a «basura» (femení singular, concorda amb «la»)', answers:['brossa'] },
       ],
-      theory:"«Brossa» (col·loquial) i «residus» (formal) equivalen a «basura»; «deixalles» i «escombraries» s'usen en plural («les deixalles»). Aquí cal un femení singular que concordi amb «la»: «brossa».", example:"Llença la brossa al contenidor. / Cal separar els residus orgànics." },
+      theory:"«Brossa» i «escombraries» volen dir el mateix; «escombraries» i «deixalles» s'usen en plural («les deixalles»). Aquí cal un femení singular que concordi amb «la»: «brossa».", example:"Llença la brossa al contenidor. / Cal separar els residus orgànics." },
 
     // ── ORACIONS DE RELATIU B1 ──
     { id:'b1-rel1', type:'fill', level:'b1', category:'Oracions de relatiu B1',
