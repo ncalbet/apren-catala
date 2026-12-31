@@ -6949,9 +6949,9 @@ const DATA = {
       theory:'En contextos de seguretat i gestió, verbs com «reforçar», «implementar», «activar» aporten precisió al discurs formal.', example:'Les autoritats van activar el protocol d\'emergència davant la situació.' },
     { id:'b2-lex6', type:'reorder', level:'b2', category:'Lèxic formal B2',
       question:'Ordena les paraules per formar una frase formal i ben construïda:',
-      text:'En registre formal, el verb sol anar al centre de la frase (subjecte + verb + complements). Les construccions passives i els substantius tècnics aporten precisió.',
+      text:'En registre formal, les construccions passives i els substantius tècnics aporten precisió.',
       parts:['un increment notable','es constata','de temperatura global','en les darreres dècades'],
-      correct:[1,0,2,3], theory:'Frases nominals formals: verb impersonal (passiva reflexa) + sintagma nominal complex. «Es constata» és marca de registre acadèmic.', example:'Es constata un increment notable de la temperatura global en les darreres dècades.' },
+      correct:[1,0,2,3], theory:'Passiva amb «es»: el subjecte («un increment notable») va darrere del verb.', example:'Es constata un increment notable de la temperatura global en les darreres dècades.' },
 
     // INTERFERÈNCIES
     { id:'b2-int1', type:'fill', level:'b2', category:'Interferències',
