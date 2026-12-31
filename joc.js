@@ -1,4 +1,4 @@
-// ══ JOC DIARI (des del 3/12/2026; encara no és encès) ══
+// ══ JOC DIARI (fet des del 3/12/2026; encès des del 24/12/2026) ══
 //
 // Dos reptes al dia (des del 21/12/2026): el 4×4 (16 paraules en 4 grups de 4) i el 3×3 (9
 // paraules en 3 grups de 3, més senzill). Tots dos amb 4 errors com a màxim (el quart acaba la

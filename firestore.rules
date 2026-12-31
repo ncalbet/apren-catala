@@ -10,10 +10,13 @@ rules_version = '2';
 // El repo és PÚBLIC: aquestes regles es poden llegir. No passa res, la seguretat no
 // depèn que siguin secretes. El que no pot sortir mai d'aquí és cap dada d'usuari.
 //
-// ⚠️ ORDRE DE DESPLEGAMENT (09/11/2026): primer el client (push de firebase.js i bump del
-// Service Worker), i aquestes regles un dia després. El client nou funciona amb les regles
-// velles; el client vell amb les regles noves no pot entrar a la lliga ni canviar el pseudònim
-// (escriu en l'ordre antic) fins que no es refresca. Qui ja hi és continua sumant punts.
+// ⚠️ L'ORDRE DE DESPLEGAMENT DEPÈN DEL CANVI: va primer el costat que funciona amb l'altre
+// encara vell.
+// - Regles més estrictes (09/11/2026, pseudònims de la lliga): primer el client (push de
+//   firebase.js i bump del Service Worker), i les regles un dia després. El client vell amb
+//   les regles noves no podia entrar a la lliga ni canviar el pseudònim.
+// - Permisos o camps nous (el joc diari, desembre del 2026): primer les regles, i després el
+//   client, que amb les regles velles no podria llegir ni desar res del joc.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -283,7 +286,7 @@ service cloud.firestore {
       }
     }
 
-    // ═══════════════════ JOC DIARI (des del 3/12/2026; encara no és encès) ═══════════════════
+    // ═══════════════════ JOC DIARI (fet des del 3/12/2026; encès des del 24/12/2026) ═══════════════════
     //
     // Dos reptes al dia: el 4×4 (16 paraules en 4 grups) i, des del 21/12, el 3×3 (9 paraules en 3
     // grups). Decisions: Catala/Documentacio/Producte/joc-diari.md. Tot el que és d'un dia va amb

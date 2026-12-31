@@ -464,7 +464,7 @@ window.fbLligaCompta = async () => {
   catch (e) { return null; }
 };
 
-// ── Joc diari (3/12/2026; encara no és encès) ──
+// ── Joc diari (3/12/2026; encès des del 24/12/2026) ──
 // El repte d'un dia (AAAAMMDD), del servidor o res. Les regles només deixen llegir el del dia
 // i no demanen sessió: es pot jugar sense compte. Torna null si no hi és o no es pot llegir.
 window.fbJocRepte = async (dia) => {
