@@ -6985,7 +6985,7 @@ const DATA = {
       theory:'«Realitzar» és correcte, però se n\'abusa: sovint n\'hi ha prou amb «fer». També hi van bé «dur a terme» o «efectuar». «Emprendre» o «iniciar» volen dir començar, no fer.', example:'Van dur a terme una investigació exhaustiva.' },
     { id:'b2-int4', type:'choice', level:'b2', category:'Interferències',
       question:'Quin ús del gerundi és incorrecte en català?',
-      text:'El gerundi pot indicar diferents relacions temporals amb el verb principal, però no totes són correctes en català. Identifica l\'ús que constitueix una interferència.',
+      text:'El gerundi pot indicar diferents relacions temporals amb el verb principal, però no totes són correctes en català. Identifica l\'ús que no és acceptable.',
       options:['Caminant pel parc, va pensar en ella. (simultani)','Va acabar la reunió, enviant l\'acta tot seguit. (posterior)','Essent una qüestió complexa, cal analitzar-la. (explicatiu)'],
       correct:1, variants:[
         { options:['Va acabar la reunió, enviant l\'acta tot seguit. (posterior)','Essent una qüestió complexa, cal analitzar-la. (explicatiu)','Caminant pel parc, va pensar en ella. (simultani)'], correct:0 },
