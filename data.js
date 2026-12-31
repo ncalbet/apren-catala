@@ -6991,7 +6991,7 @@ const DATA = {
         { options:['Va acabar la reunió, enviant l\'acta tot seguit. (posterior)','Essent una qüestió complexa, cal analitzar-la. (explicatiu)','Caminant pel parc, va pensar en ella. (simultani)'], correct:0 },
         { question:'Quina frase conté un ús incorrecte del gerundi en català?', options:['Cantant, va entrar a l\'aula.','Essent un cas greu, cal actuar aviat.','Va tancar l\'ordinador, marxant de seguida.'], correct:2 },
       ],
-      theory:'El gerundi de posterioritat (acció POSTERIOR a la principal) és un calc del castellà. Cal usar coordinades: «Va acabar la reunió i tot seguit envià l\'acta».', example:'✗ Va acabar el treball, enviant-lo. ✓ Va acabar el treball i l\'envià per correu.' },
+      theory:'El gerundi de posterioritat (acció POSTERIOR a la principal) no és acceptable. Cal usar coordinades: «Va acabar la reunió i tot seguit envià l\'acta».', example:'✗ Va acabar el treball, enviant-lo. ✓ Va acabar el treball i l\'envià per correu.' },
     { id:'b2-int5', type:'fill', level:'b2', category:'Interferències',
       question:'Substitueix «lo important» per la construcció catalana correcta:',
       sentence:'___ és que tothom participi activament en la presa de decisions.',
