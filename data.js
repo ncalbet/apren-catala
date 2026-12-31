@@ -1396,7 +1396,7 @@
           headers: ['Incorrecte (calc)', 'Correcte en català'],
           rows: [
             ['donar-se compte', 'adonar-se'],
-            ['a nivell de', 'quant a / pel que fa a / en matèria de'],
+            ['a nivell de', 'quant a / pel que fa a / en matèria de («a nivell del mar», d\'altura, és correcte)'],
             ['de cara a', 'per a / amb vista a / de cara a (admès en alguns contextos)'],
             ['tenir que + infinitiu', 'haver de + infinitiu'],
           ]
@@ -1425,7 +1425,7 @@
             ['*lo important', 'l\'important / el que és important', 'no acceptable en un text formal'],
             ['*el/la mateix/a', 'el mateix / la mateixa (cuidar l\'ús)', 'calc anafòric excessiu'],
             ['*en base a', 'basant-se en / a partir de', 'preposició calcada'],
-            ['*a nivell de', 'quant a / pel que fa a', 'calc preposicional'],
+            ['*a nivell de', 'quant a / pel que fa a', 'calc preposicional (d\'altura, és correcte: «a nivell del mar»)'],
             ['*moltes gràcies per tot', 'moltes gràcies per tot (correcte)', 'notar que «per» funciona aquí'],
           ]
         }
