@@ -5157,13 +5157,13 @@ const DATA = {
     { id:'b1-lq1', type:'choice', level:'b1', category:'Lèxic quotidià B1',
       question:'Quina és la paraula catalana correcta?',
       text:"He de trucar al ___ per demanar una cita mèdica.",
-      options:['médico','metge','doctor'],
+      options:['médico','metge','mèdic'],
       correct:1,
       variants:[
-        { text:'La ___ em va dir que havia de descansar més.', options:['doctora','médica','metgessa'], correct:2 },
-        { text:'En Joan treballa de ___ en un hospital de Barcelona.', options:['metge','médico','doctor'], correct:0 },
+        { text:'La ___ em va dir que havia de descansar més.', options:['mèdica','médica','metgessa'], correct:2 },
+        { text:'En Joan treballa de ___ en un hospital de Barcelona.', options:['metge','médico','mèdic'], correct:0 },
       ],
-      theory:"«Metge/metgessa» és el terme català estàndard per al professional sanitari. ✗ «Médico» és castellà. ✗ «Doctor» en català designa qui té un doctorat; per a qui exerceix la medicina, la forma estàndard és «metge/metgessa».", example:"La meva metgessa diu que haig de descansar més." },
+      theory:"En català, la persona és el «metge» o la «metgessa»; «mèdic» és un adjectiu: «un informe mèdic». «Doctor» i «doctora» també són correctes. ✗ «Médico» és castellà.", example:"La meva metgessa diu que haig de descansar més." },
 
     { id:'b1-lq2', type:'fill', level:'b1', category:'Lèxic quotidià B1',
       question:'Omple amb la paraula catalana adequada (evita el calc):',
