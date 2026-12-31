@@ -7322,7 +7322,7 @@ const DATA = {
         { options:['Li comunico que la reunió ha estat cancel·lada.','Et faig saber que la reunió s\'ha cancel·lat.','T\'aviso que la reunió s\'ha cancel·lat.'], correct:0 },
         { question:'Quina frase és adequada per a un correu professional formal?', options:['Et faig saber que la sol·licitud ha estat aprovada.','T\'aviso que la sol·licitud ha estat aprovada.','Li comunico que la sol·licitud ha estat aprovada.'], correct:2 },
       ],
-      theory:'En registre formal s\'usa el tractament de vostè (li, la, el) i verbs com «comunicar», «informar», «notificar». «Avisar» i «fer saber» pertanyen a registres menys formals.', example:'Li comunico que... / Li faig arribar... / Em plau informar-lo/la que...' },
+      theory:'Les altres dues opcions tracten de tu. En un correu formal, el tractament és de vostè (o de vós), i hi van bé verbs com «comunicar», «informar» o «notificar».', example:'Li comunico que... / Li faig arribar... / Em plau informar-lo/la que...' },
     // +1 INTERFERÈNCIES
     { id:'b2-int7', type:'choice', level:'b2', category:'Interferències',
       question:'Quina frase és correcta en català?',
