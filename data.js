@@ -9104,7 +9104,7 @@ const DATA = {
         { text:'La direcció vol ___ tot el departament abans de l\'estiu.', options:['restructurar','reestructurar','res-estructurar'], correct:1 },
         { text:'El president va arribar envoltat de ___.', options:['guardaspatlles','guarda-espatlles','guardaespatlles'], correct:2 },
       ],
-      theory:"Quan el segon element és un mot català que comença per e, aquesta e no es perd mai: esportiu → poliesportiu, estructura → reestructurar, espatlles → guardaespatlles. Fabra no ho havia fixat i s'escrivia de les dues maneres; l'ortografia del 2016 va triar sempre la forma amb e.", example:'Un poliesportiu municipal. / Cal reestructurar el deute. / Els guardaespatlles del cantant.' },
+      theory:"Quan el segon element és un mot català que comença per e, aquesta e es manté: esportiu → poliesportiu, estructura → reestructurar, espatlles → guardaespatlles. Fabra no ho havia fixat i s'escrivia de les dues maneres; l'ortografia del 2016 va triar, en general, la forma amb e. Hi ha excepcions: restablir, manuscrit, aeròstat.", example:'Un poliesportiu municipal. / Cal reestructurar el deute. / Els guardaespatlles del cantant.' },
 
     { id:'iec-ep2', type:'choice', level:'iec', category:'La e epentètica',
       question:'Quina forma és correcta?',
