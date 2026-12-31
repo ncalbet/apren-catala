@@ -7010,7 +7010,7 @@ const DATA = {
         { options:['a pesar de que','malgrat que','tot i que','per bé que'], correct:0 },
         { question:'Quina forma és genuïnament catalana per expressar concessió?', text:'Per expressar concessió (l\'equivalent de «aunque»), el català disposa de locucions pròpies, però aquí només una de les opcions és genuïna: les altres són calcs o deformacions. Tria la correcta.', options:['malgrat de que','incluso si','malgrat que','a pesar de que'], correct:2 },
       ],
-      theory:'«A pesar de» és una locució genuïna recollida al DIEC, però davant la conjunció «que» la preposició «de» cau: «a pesar que». Per això «a pesar de que» és incorrecte (coincideix amb la forma castellana). En registre formal es prefereixen «malgrat que», «tot i que» i «per bé que».',  example:'✗ A pesar de que plovia, van sortir. ✓ A pesar que plovia, van sortir. / ✓ Malgrat que plovia, van sortir.' },
+      theory:'«A pesar de» és una locució genuïna recollida al DIEC, però davant la conjunció «que» la preposició «de» cau: «a pesar que». Per això «a pesar de que» és incorrecte (coincideix amb la forma castellana). També són correctes «malgrat que», «tot i que» i «per bé que».',  example:'✗ A pesar de que plovia, van sortir. ✓ A pesar que plovia, van sortir. / ✓ Malgrat que plovia, van sortir.' },
 
     // PERÍFRASIS VERBALS
     { id:'b2-per1', type:'choice', level:'b2', category:'Perífrasis verbals',
