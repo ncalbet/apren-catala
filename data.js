@@ -5088,7 +5088,7 @@ const DATA = {
         { text:'Demà ___ trucar el meu amic per felicitar-lo.', options:['deixo de','penso','acabo de'], correct:1 },
         { text:'L\'any que ve ___ canviar de feina.', options:['acabo de','deixo de','penso'], correct:2 },
       ],
-      theory:"«Pensar + infinitiu» expressa intenció o pla. Atenció: «anar a + infinitiu» amb valor de futur («vaig a estudiar») és un calc del castellà; en català només és correcte en passat («anava a estudiar quan...»).", example:"Penso trucar-li aquesta tarda. / Pensem anar-hi aviat." },
+      theory:"«Pensar + infinitiu» expressa intenció o pla. Per parlar del futur, «vaig a estudiar» no és correcte: «estudiaré» o «penso estudiar». Sí que ho és si vol dir que hi vas: «vaig a estudiar a la biblioteca».", example:"Penso trucar-li aquesta tarda. / Pensem anar-hi aviat." },
 
     // ── SUBORDINADES B1 ──
     { id:'b1-sub1', type:'choice', level:'b1', category:'Subordinades B1',
