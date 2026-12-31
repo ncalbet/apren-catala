@@ -2282,7 +2282,7 @@
         icon: '✨',
         rules: [
           { label: 'Molt + adjectiu', example: '«És molt important.» — forma analítica (freqüent)' },
-          { label: 'Adjectiu + -íssim', example: '«És importantíssim.» — forma sintètica (registre elevat)' },
+          { label: 'Adjectiu + -íssim', example: '«És importantíssim.» — forma sintètica, amb una sola paraula' },
           { label: 'Tan i tant', example: '«tan» davant adj./adv. / «tant/tanta/tants/tantes» davant nom o verb.' },
         ]
       },
