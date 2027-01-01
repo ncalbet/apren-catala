@@ -519,6 +519,17 @@ function jocVolObrir() {
   try { return jocVisible() && new URLSearchParams(location.search).has('joc'); } catch (e) { return false; }
 }
 
+// ── La mesura de la porta (1/01/2027) ──
+// A lligamots.cat, la pàgina compta amb Umami qui comença, fins on arriba, qui acaba i qui
+// comparteix (portaMesura, a la porta). Aquí només se li diu què ha passat: la mida, els errors,
+// els grups i si hi ha la sessió iniciada o no. Mai cap identificador ni cap paraula triada.
+// A l'app no es compta res (Data Safety), ni a cap lloc les partides de prova.
+function jocMesura(que, dades = {}) {
+  if (!jocALaPorta() || jocModeProva() || typeof portaMesura !== 'function') return;
+  const compte = window.fbUser ? 'si' : window.fbUser === null ? 'no' : 'no-se-sap';
+  try { portaMesura(que, { ...dades, compte }); } catch (e) {}   // el joc no depèn mai de la mesura
+}
+
 // ── Pantalla ──
 // En obrir el joc surten dues targetes, una per tauler (4×4 i 3×3), amb com ha anat cada un
 // (decisió de l'usuari del 21/12). En tocar-ne una, surt el tauler i comença a comptar el temps:
@@ -678,7 +689,10 @@ async function renderJoc() {
     const m = _jocMida;
     p = jocPartides()[_jocRepte.clau];
     // Sense partida, comença ara mateix: el temps compta des que surt el tauler.
-    if (!p) { p = jocPartidaNova(_jocRepte.clau, Date.now()); jocDesaPartida(p); _jocSel = []; }
+    if (!p) {
+      p = jocPartidaNova(_jocRepte.clau, Date.now()); jocDesaPartida(p); _jocSel = [];
+      jocMesura('comenca', { mida: m });
+    }
     body.innerHTML = `<div class="joc">${jocCapcaleraHTML()}
       <div style="font-size:13px;color:var(--muted);margin-bottom:14px;">${_jocRepte.prova ? `Repte de prova ${m}×${m}: no compta per a res` : `${m}×${m} · Repte núm. ${_jocRepte.num}`}</div>
       ${p.fi === null ? jocTaulerHTML(p) : jocFinalHTML(p)}
@@ -1031,6 +1045,9 @@ function jocComprova() {
   const r = jocIntenta(p, _jocSel, Date.now());
   _jocMissatge = r.tipus === 'gairebe' ? JOC_MISSATGES.gairebe[jocMidaDe(p.clau)] : JOC_MISSATGES[r.tipus] || '';
   if (r.tipus !== 'repetit') { jocDesaPartida(r.partida); _jocSel = []; }
+  const mesura = { mida: jocMidaDe(p.clau), grups: r.partida.trobats.length, errors: r.partida.errors };
+  if (r.partida.fi !== null) jocMesura('acaba', { ...mesura, resolta: jocResolta(r.partida) ? 'si' : 'no' });
+  else if (r.tipus === 'encert') jocMesura('grup', mesura);
   if (r.partida.fi !== null) {
     _jocMissatge = '';
     _jocRanquing = null;   // el rànquing es torna a llegir, amb aquesta partida pujada
@@ -1100,11 +1117,13 @@ async function jocComparteix() {
   if (navigator.share) {
     // L'enllaç, al seu camp, com shareText d'index.html: si anava dins del text, el Chrome d'Android obria
     // un altre menú («Send to device»), sense WhatsApp ni les altres apps (24/12/2026).
-    try { await navigator.share({ title: JOC_NOM, text: JOC_TEXT_COMPARTIR, url }); return; }
+    try { await navigator.share({ title: JOC_NOM, text: JOC_TEXT_COMPARTIR, url }); jocMesura('comparteix'); return; }
     catch (e) { if (e && e.name === 'AbortError') return; }   // ha tancat el menú de compartir
   }
   // Sense menú de compartir, o si falla, es copia (24/12/2026; abans, si fallava, no es copiava res).
-  _jocMissatge = await jocCopia(`${JOC_TEXT_COMPARTIR}\n${url}`) ? JOC_COPIA.be : JOC_COPIA.malament;
+  const copiat = await jocCopia(`${JOC_TEXT_COMPARTIR}\n${url}`);
+  if (copiat) jocMesura('comparteix');
+  _jocMissatge = copiat ? JOC_COPIA.be : JOC_COPIA.malament;
   renderJoc();
 }
 // Copia un text. execCommand és obsolet, però és l'únic camí si el navegador no deixa fer servir el
